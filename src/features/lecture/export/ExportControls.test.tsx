@@ -23,7 +23,8 @@ vi.mock('@/ui/download', () => download);
 const script: LectureScript = {
   language: 'vi',
   level: 'explore',
-  scenes: [{ id: 'title', title: 'Giới thiệu', lines: [{ display: 'Xin chào.', spoken: 'Xin chào.' }], visual: { kind: 'title', projectName: 'Lá đậu', classNames: ['A'] } }],
+  images: [],
+  scenes: [{ id: 'title', title: 'Giới thiệu', step: null, lines: [{ display: 'Xin chào.', spoken: 'Xin chào.' }], visual: { kind: 'title', projectName: 'Lá đậu', classNames: ['A'] } }],
 };
 
 function job() {
@@ -33,7 +34,7 @@ function job() {
     script,
     timeline: buildTimeline(script, '16:9', [[90]]),
     burnSubtitles: true,
-    env: { t: i18n.getFixedT('vi'), language: 'vi', layout: frameLayout('16:9'), thumbs: new Map() },
+    env: { t: i18n.getFixedT('vi'), language: 'vi', layout: frameLayout('16:9'), images: new Map() },
     narration: null,
   };
 }

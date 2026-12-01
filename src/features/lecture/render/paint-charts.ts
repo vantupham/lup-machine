@@ -2,7 +2,7 @@ import { MOBILENET_SUMMARY } from '@/core/ml/network-summary';
 import { FUNNEL_HEIGHT, funnelLayout, INPUT_BOX } from '@/features/studio/image/lab/network-funnel';
 import { ease, fitOneLine, font } from './canvas-text';
 import { classColor, VIDEO_COLORS as C } from './palette';
-import { formatNumber, formatPercent, type Painter } from './paint-env';
+import { formatNumber, formatPercent, imageSource, type Painter } from './paint-env';
 
 const K = 'lecture.canvas';
 const FUNNEL = funnelLayout(MOBILENET_SUMMARY.blocks);
@@ -24,7 +24,7 @@ export const paintNetwork: Painter<'network'> = (ctx, visual, rect, progress, en
   ctx.strokeRect(X(INPUT_BOX.x), Y(inputY), INPUT_BOX.size * scale, INPUT_BOX.size * scale);
 
   const slabs = FUNNEL.stages.flatMap((s) => s.slabs);
-  const input = env.thumbs.get(0)?.[0];
+  const input = imageSource(env, visual.inputImageId);
   if (input) ctx.drawImage(input, X(INPUT_BOX.x), Y(inputY), INPUT_BOX.size * scale, INPUT_BOX.size * scale);
 
   const polygon = (points: readonly (readonly [number, number])[], color: string) => {

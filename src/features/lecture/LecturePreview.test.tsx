@@ -8,15 +8,16 @@ import { buildTimeline } from './script-timeline';
 const script: LectureScript = {
   language: 'vi',
   level: 'explore',
+  images: [],
   scenes: [
-    { id: 'title', title: 'Giới thiệu', lines: [{ display: 'Xin chào các em.', spoken: 'Xin chào các em.' }], visual: { kind: 'title', projectName: 'Lá đậu', classNames: ['A'] } },
-    { id: 'summary', title: 'Tóm lại', lines: [{ display: 'Hết bài.', spoken: 'Hết bài.' }], visual: { kind: 'summary', score: { split: 'test', accuracy: 0.5 }, confusion: null } },
+    { id: 'title', title: 'Giới thiệu', step: null, lines: [{ display: 'Xin chào các em.', spoken: 'Xin chào các em.' }], visual: { kind: 'title', projectName: 'Lá đậu', classNames: ['A'] } },
+    { id: 'summary', title: 'Tóm lại', step: null, lines: [{ display: 'Hết bài.', spoken: 'Hết bài.' }], visual: { kind: 'summary', score: { split: 'test', accuracy: 0.5 }, confusion: null } },
   ],
 };
 const timeline = buildTimeline(script, '16:9', [[3], [2]]);
 
 function renderPreview(aspect: '16:9' | '9:16' = '16:9') {
-  return render(<LecturePreview script={script} timeline={timeline} aspect={aspect} burnSubtitles thumbs={new Map()} thumbsPhase="ready" />);
+  return render(<LecturePreview script={script} timeline={timeline} aspect={aspect} burnSubtitles images={new Map()} imagesPhase="ready" />);
 }
 
 describe('LecturePreview', () => {

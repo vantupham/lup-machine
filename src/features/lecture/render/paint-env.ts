@@ -3,13 +3,21 @@ import type { SceneVisual } from '../lecture-script';
 import type { Ctx } from './canvas-text';
 import type { FrameLayout, Rect } from './frame-layout';
 
-/** Những thứ mọi hàm vẽ cảnh cần: chữ theo ngôn ngữ, cỡ chữ của khung, ảnh thu nhỏ đã làm mờ mặt. */
+/** Một ảnh thật đã làm mờ khuôn mặt, sẵn sàng vẽ lên khung hình. */
+export interface LectureImageAsset {
+  readonly source: CanvasImageSource;
+  /** Điểm ảnh RGBA (cạnh `size`) để hiện giá trị số; null khi không đọc được. */
+  readonly rgba: Uint8ClampedArray | null;
+  readonly size: number;
+}
+
+/** Những thứ mọi hàm vẽ cảnh cần: chữ theo ngôn ngữ, cỡ chữ của khung, ảnh thật đã làm mờ mặt. */
 export interface PaintEnv {
   readonly t: TFunction;
   readonly language: string;
   readonly layout: FrameLayout;
-  /** Ảnh thu nhỏ theo chỉ số lớp (đã làm mờ khuôn mặt); rỗng khi không có. */
-  readonly thumbs: ReadonlyMap<number, readonly CanvasImageSource[]>;
+  /** Ảnh theo id mẫu (đã làm mờ khuôn mặt); thiếu ảnh nào thì cảnh vẽ không có ảnh đó. */
+  readonly images: ReadonlyMap<string, LectureImageAsset>;
 }
 
 export type Painter<K extends SceneVisual['kind']> = (
@@ -27,4 +35,9 @@ export function formatNumber(env: PaintEnv, value: number, digits = 0): string {
 
 export function formatPercent(env: PaintEnv, fraction: number, digits = 1): string {
   return `${formatNumber(env, Number((fraction * 100).toFixed(digits)), digits)}%`;
+}
+
+/** Ảnh vẽ được theo id (bỏ qua id rỗng hoặc chưa tải). */
+export function imageSource(env: PaintEnv, id: string | null | undefined): CanvasImageSource | null {
+  return id ? (env.images.get(id)?.source ?? null) : null;
 }

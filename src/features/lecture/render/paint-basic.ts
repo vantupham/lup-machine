@@ -1,6 +1,6 @@
 import { DISPLAY, drawLines, ease, fitOneLine, font, wrapToWidth } from './canvas-text';
 import { classColor, VIDEO_COLORS as C } from './palette';
-import { formatNumber, formatPercent, type Painter } from './paint-env';
+import { formatNumber, formatPercent, imageSource, type Painter } from './paint-env';
 import type { FrameLayout, Rect } from './frame-layout';
 
 const K = 'lecture.canvas';
@@ -102,12 +102,16 @@ function dataRows(ctx: CanvasRenderingContext2D, names: readonly string[], rect:
 
 export const paintData: Painter<'data'> = (ctx, visual, rect, progress, env) => {
   const { fonts } = env.layout;
-  const rows = dataRows(ctx, visual.classes.map((c) => c.name), rect, fonts, env.thumbs.size > 0);
+  const hasThumbs = visual.thumbs.some((ids) => ids.some((id) => imageSource(env, id)));
+  const rows = dataRows(ctx, visual.classes.map((c) => c.name), rect, fonts, hasThumbs);
   const maxTotal = Math.max(1, ...visual.classes.map((c) => c.train + c.test));
   visual.classes.forEach((c, i) => {
     const row = rows[i]!;
     const grow = ease(progress, 0.03 + i * 0.05, 0.2 + i * 0.05);
-    (env.thumbs.get(i) ?? []).slice(0, 3).forEach((img, k) => ctx.drawImage(img, row.thumbs.x + k * (row.thumbs.size + 6), row.thumbs.y, row.thumbs.size, row.thumbs.size));
+    (visual.thumbs[i] ?? []).forEach((id, k) => {
+      const img = imageSource(env, id);
+      if (img) ctx.drawImage(img, row.thumbs.x + k * (row.thumbs.size + 6), row.thumbs.y, row.thumbs.size, row.thumbs.size);
+    });
     ctx.fillStyle = classColor(i);
     ctx.font = font(fonts.body, 600);
     ctx.textBaseline = 'middle';

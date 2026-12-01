@@ -57,9 +57,9 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
   const lecture = useImageLecture(projectId, projectName, classes, samples, { level, includeStudentWriting });
   const voice = useLectureNarration(projectId, level, lecture.script, aspect, useVoice);
   const timeline = voice.timeline;
-  const env = useMemo(() => ({ t, language: i18n.language, layout: frameLayout(aspect), thumbs: lecture.thumbs }), [t, i18n.language, aspect, lecture.thumbs]);
+  const env = useMemo(() => ({ t, language: i18n.language, layout: frameLayout(aspect), images: lecture.images }), [t, i18n.language, aspect, lecture.images]);
   /** Chờ ảnh thu nhỏ và soi kỹ xong để video xuất ra có đủ cảnh, đủ ảnh. */
-  const isReadyToExport = lecture.thumbsPhase !== 'loading' && lecture.deepStatus.phase !== 'running' && !voice.isPreparing && (voice.recorder.phase === 'idle' || voice.recorder.phase === 'error');
+  const isReadyToExport = lecture.imagesPhase !== 'loading' && lecture.deepStatus.phase !== 'running' && !voice.isPreparing && (voice.recorder.phase === 'idle' || voice.recorder.phase === 'error');
 
   const download = (kind: 'srt' | 'vtt') => {
     if (!timeline) return;
@@ -111,14 +111,14 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
           {lecture.deepStatus.phase === 'running' && <p>{t('lecture.panel.checking', { done: lecture.deepStatus.done, total: lecture.deepStatus.total })}</p>}
           {lecture.deepError && <p className="text-danger">{t('lecture.panel.checkError', { message: lecture.deepError })}</p>}
           {!lecture.hasEvaluation && <p className="text-muted">{t('lecture.panel.noEvaluation')}</p>}
-          {lecture.thumbsFailed && <p className="text-muted">{t('lecture.panel.thumbsError')}</p>}
+          {lecture.imagesFailed && <p className="text-muted">{t('lecture.panel.thumbsError')}</p>}
           {voice.voicesError && <p className="text-danger">{t('lecture.voice.loadError', { message: voice.voicesError })}</p>}
           {voice.skippedVoices > 0 && <p className="text-danger">{t('lecture.voice.skipped', { count: voice.skippedVoices })}</p>}
         </div>
 
         {lecture.script && timeline && (
           <>
-            <LecturePreview script={lecture.script} timeline={timeline} aspect={aspect} burnSubtitles={burnSubtitles} thumbs={lecture.thumbs} thumbsPhase={lecture.thumbsPhase} narration={voice.narration} />
+            <LecturePreview script={lecture.script} timeline={timeline} aspect={aspect} burnSubtitles={burnSubtitles} images={lecture.images} imagesPhase={lecture.imagesPhase} narration={voice.narration} />
             <ExportControls job={{ projectName, aspect, script: lecture.script, timeline, burnSubtitles, env, narration: voice.narration }} isReady={isReadyToExport} />
             <p className="text-sm text-muted">
               {voice.voicedScenes > 0 ? t('lecture.panel.voicedNote', { done: voice.voicedScenes, total: lecture.script.scenes.filter((s) => s.lines.length > 0).length }) : t('lecture.panel.silentNote')}
