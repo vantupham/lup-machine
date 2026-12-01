@@ -22,7 +22,11 @@ export type SceneId =
   | 'features'
   | 'embedding'
   | 'training'
+  | 'learning-step'
+  | 'prototypes'
   | 'evaluation'
+  | 'mistakes'
+  | 'cam'
   | 'experiments'
   | 'limits'
   | 'summary'
@@ -51,6 +55,14 @@ export interface DuplicateExample {
   readonly b: string;
   readonly isLeak: boolean;
   readonly diff: number;
+}
+
+/** Một ảnh Kiểm tra máy đoán sai. */
+export interface MistakeExample {
+  readonly imageId: string;
+  readonly actual: number;
+  readonly predicted: number;
+  readonly confidence: number;
 }
 
 /** Vùng ô vuông phóng to trên ảnh (điểm ảnh, trên ảnh 224 × 224). */
@@ -111,7 +123,35 @@ export type SceneVisual =
       readonly highlights: readonly string[];
     }
   | { readonly kind: 'training'; readonly metrics: readonly EpochMetrics[]; readonly epochs: number }
+  /** Bước 4 (Chuyên gia): một bước học thật trên một ảnh của lô đầu tiên — xác suất và sai số trước / sau. */
+  | {
+      readonly kind: 'learning-step';
+      readonly imageId: string;
+      readonly label: number;
+      readonly classNames: readonly string[];
+      readonly before: readonly number[];
+      readonly after: readonly number[];
+      readonly lossBefore: number;
+      readonly lossAfter: number;
+      readonly batchSize: number;
+    }
+  /** Bước 4: mỗi lớp vài ảnh Huấn luyện được mô hình cuối chấm điểm cao nhất cho chính lớp đó. */
+  | { readonly kind: 'prototypes'; readonly classNames: readonly string[]; readonly images: readonly (readonly string[])[] }
   | { readonly kind: 'evaluation'; readonly classNames: readonly string[]; readonly matrix: readonly (readonly number[])[]; readonly findings: readonly Finding[] }
+  /** Bước 5: ảnh Kiểm tra máy đoán sai thật (tin cậy cao nhất trước). */
+  | { readonly kind: 'mistakes'; readonly classNames: readonly string[]; readonly items: readonly MistakeExample[] }
+  /** Bước 5: bản đồ CAM 7 × 7 của lớp máy đoán, đặt chồng lên ảnh. */
+  | {
+      readonly kind: 'cam';
+      readonly imageId: string;
+      readonly classNames: readonly string[];
+      readonly actual: number;
+      readonly predicted: number;
+      readonly confidence: number;
+      /** Giá trị theo hàng (side × side), có dấu: dương ủng hộ lớp máy đoán. */
+      readonly map: readonly number[];
+      readonly side: number;
+    }
   | { readonly kind: 'experiments'; readonly runs: readonly { readonly number: number; readonly testAccuracy: number | null }[] }
   | { readonly kind: 'limits'; readonly classNames: readonly string[] }
   | {
@@ -154,6 +194,14 @@ export function creditPages(count: number): number {
   return Math.max(1, Math.ceil(count / CREDITS_PER_PAGE));
 }
 
+/**
+ * Số chữ số thập phân khi hiện độ tin: không bao giờ hiện "100%" khi máy chưa tin tuyệt đối
+ * (99,7% làm tròn thành 100% sẽ gây hiểu nhầm), cùng quy tắc với floorPercent của ứng dụng.
+ */
+export function confidenceDigits(p: number): number {
+  return p >= 0.995 && p < 1 ? 1 : 0;
+}
+
 /** Id các ảnh thật mà một cảnh vẽ ra. */
 export function visualImageIds(visual: SceneVisual): string[] {
   switch (visual.kind) {
@@ -169,6 +217,13 @@ export function visualImageIds(visual: SceneVisual): string[] {
       return visual.items.map((item) => item.imageId);
     case 'embedding':
       return [...visual.highlights];
+    case 'learning-step':
+    case 'cam':
+      return [visual.imageId];
+    case 'prototypes':
+      return visual.images.flat();
+    case 'mistakes':
+      return visual.items.map((item) => item.imageId);
     default:
       return [];
   }

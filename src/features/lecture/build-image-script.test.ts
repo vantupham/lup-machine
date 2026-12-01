@@ -85,6 +85,13 @@ function baseInput(overrides: Partial<ImageLectureInput> = {}): ImageLectureInpu
     },
     vectors: VECTORS,
     featureSummary: summarizeFeatures(ITEMS),
+    learningStep: { imageId: 'c1-2', label: 1, before: [0.3, 0.4, 0.3], after: [0.28, 0.45, 0.27], lossBefore: 0.916, lossAfter: 0.799, batchSize: 16 },
+    prototypes: [
+      ['c0-3', 'c0-1'],
+      ['c1-0', 'c1-2'],
+      ['c2-2', 'c2-0'],
+    ],
+    cam: { imageId: 'i9', actual: 1, predicted: 2, confidence: 0.91, map: Array.from({ length: 49 }, (_, i) => i - 20), side: 7 },
     modelCard: null,
     level: 'explore',
     includeStudentWriting: false,
@@ -103,11 +110,11 @@ describe('buildImageLecture', () => {
 
   test('đủ các cảnh theo thứ tự khi có dữ liệu cho từng cảnh', () => {
     const script = buildImageLecture(vi, 'vi', baseInput());
-    expect(sceneIds(script!)).toEqual(['title', 'data', 'pixels', 'quality', 'data-check', 'backgrounds', 'network', 'features', 'embedding', 'training', 'experiments', 'evaluation', 'limits', 'summary', 'credits', 'outro']);
+    expect(sceneIds(script!)).toEqual(['title', 'data', 'pixels', 'quality', 'data-check', 'backgrounds', 'network', 'features', 'embedding', 'training', 'prototypes', 'experiments', 'evaluation', 'mistakes', 'cam', 'limits', 'summary', 'credits', 'outro']);
   });
 
   test('bỏ cảnh Kiểm tra dữ liệu khi chưa soi, bỏ cảnh Thí nghiệm khi mới chạy một lần, bỏ Đánh giá khi không có dự đoán', () => {
-    const script = buildImageLecture(vi, 'vi', baseInput({ dataChecks: null, runs: [run(1, 0.722)], evaluation: null, vectors: new Map(), featureSummary: null }));
+    const script = buildImageLecture(vi, 'vi', baseInput({ dataChecks: null, runs: [run(1, 0.722)], evaluation: null, vectors: new Map(), featureSummary: null, learningStep: null, prototypes: null, cam: null }));
     expect(sceneIds(script!)).toEqual(['title', 'data', 'pixels', 'quality', 'network', 'training', 'limits', 'summary', 'credits', 'outro']);
   });
 
@@ -212,8 +219,11 @@ describe('buildImageLecture', () => {
       ['features', 3],
       ['embedding', 3],
       ['training', 4],
+      ['prototypes', 4],
       ['experiments', 4],
       ['evaluation', 5],
+      ['mistakes', 5],
+      ['cam', 5],
       ['limits', 6],
       ['summary', null],
       ['credits', null],
@@ -330,6 +340,57 @@ describe('buildImageLecture', () => {
     const script = buildImageLecture(vi, 'vi', baseInput({ vectors: new Map(), featureSummary: null }))!;
     expect(sceneIds(script)).not.toContain('features');
     expect(sceneIds(script)).not.toContain('embedding');
+  });
+
+  test('Một bước học chỉ có ở mức Chuyên gia, nói đúng số trước / sau', () => {
+    expect(sceneIds(buildImageLecture(vi, 'vi', baseInput())!)).not.toContain('learning-step');
+    const expert = buildImageLecture(vi, 'vi', baseInput({ level: 'expert' }))!;
+    const step = expert.scenes.find((s) => s.id === 'learning-step')!;
+    expect(step.step).toBe(4);
+    const text = step.lines.map((l) => l.display).join(' ');
+    expect(text).toContain('lô 16 ảnh');
+    expect(text).toContain('40%');
+    expect(text).toContain('0,92');
+    expect(text).toContain('45%');
+    expect(text).toContain('còn 0,8');
+    expect(text).toContain('50 epoch');
+  });
+
+  test('sai số huấn luyện tăng thì nói "tăng", không nói "giảm"', () => {
+    const rising = run(1, 0.5, { metrics: metrics(50, 0.6, 0.5).map((m, i) => ({ ...m, trainLoss: 0.5 + i * 0.01 })) });
+    const text = buildImageLecture(vi, 'vi', baseInput({ level: 'expert', runs: [rising] }))!.scenes.find((s) => s.id === 'training')!.lines.map((l) => l.display).join(' ');
+    expect(text).toContain('tăng từ 0,5 lên 0,99');
+    expect(text).not.toContain('giảm');
+  });
+
+  test('bước học làm sai số tăng thì không nói "còn" (dùng câu theo cả lô)', () => {
+    const odd = { imageId: 'c1-2', label: 1, before: [0.3, 0.4, 0.3], after: [0.4, 0.3, 0.3], lossBefore: 0.916, lossAfter: 1.204, batchSize: 16 };
+    const text = buildImageLecture(vi, 'vi', baseInput({ level: 'expert', learningStep: odd }))!.scenes.find((s) => s.id === 'learning-step')!.lines.map((l) => l.display).join(' ');
+    expect(text).not.toContain('sai số còn');
+    expect(text).toContain('theo cả lô');
+  });
+
+  test('độ tin 99,7% không bị làm tròn thành 100%', () => {
+    const cam = { imageId: 'i9', actual: 1, predicted: 2, confidence: 0.997, map: [0], side: 1 };
+    const evaluation = { items: [...items().filter((i) => i.id !== 'i9'), { id: 'i9', actual: 1, predicted: 2, confidence: 0.997 }] };
+    const script = buildImageLecture(vi, 'vi', baseInput({ cam, evaluation }))!;
+    const text = script.scenes.find((s) => s.id === 'mistakes')!.lines.map((l) => l.display).join(' ');
+    expect(text).toContain('99,7%');
+    expect(text).not.toContain('100%');
+  });
+
+  test('Ảnh đoán sai: ảnh thật, máy tin nhất trước; CAM nêu lớp thật và lớp máy đoán', () => {
+    const script = buildImageLecture(vi, 'vi', baseInput())!;
+    const mistakes = script.scenes.find((s) => s.id === 'mistakes')!;
+    if (mistakes.visual.kind !== 'mistakes') throw new Error('sai loại cảnh');
+    expect(mistakes.visual.items[0]).toEqual({ imageId: 'i9', actual: 1, predicted: 2, confidence: 0.91 });
+    expect(mistakes.visual.items).toHaveLength(4);
+    expect(mistakes.lines.map((l) => l.display).join(' ')).toContain('Có 5 ảnh kiểm tra máy đoán sai.');
+    const cam = script.scenes.find((s) => s.id === 'cam')!;
+    const text = cam.lines.map((l) => l.display).join(' ');
+    expect(text).toContain('về phía Đốm góc');
+    expect(text).toContain('thật ra là Gỉ sắt');
+    expect(script.images.map((r) => r.id)).toEqual(expect.arrayContaining(['i9', 'c0-3', 'c1-2']));
   });
 
   test('cảnh mang theo số liệu để dựng hình', () => {

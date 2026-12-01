@@ -42,11 +42,40 @@ export interface ImageLectureInput {
   readonly vectors: ReadonlyMap<string, ArrayLike<number>>;
   /** Bản đồ 2D và tỉ lệ "ảnh giống nhất cùng lớp" (null: chưa đủ vector). */
   readonly featureSummary: FeatureSummary | null;
+  /** Một bước học thật (lô đầu, epoch 1) phát lại từ lần chạy mới nhất (null: mô hình đang mở không khớp). */
+  readonly learningStep: LearningStepEvidence | null;
+  /** Ảnh Huấn luyện điểm cao nhất mỗi lớp theo mô hình cuối (null: mô hình đang mở không khớp). */
+  readonly prototypes: readonly (readonly string[])[] | null;
+  /** Bản đồ CAM thật của một ảnh Kiểm tra (null: chưa tính hoặc không có mô hình khớp). */
+  readonly cam: CamEvidence | null;
   readonly modelCard: ModelCardFields | null;
   readonly level: LectureLevel;
   /** Chữ học sinh tự viết (kết luận, thẻ mô hình): mặc định không đưa vào video. */
   readonly includeStudentWriting: boolean;
 }
+
+export interface LearningStepEvidence {
+  readonly imageId: string;
+  readonly label: number;
+  readonly before: readonly number[];
+  readonly after: readonly number[];
+  readonly lossBefore: number;
+  readonly lossAfter: number;
+  readonly batchSize: number;
+}
+
+export interface CamEvidence {
+  readonly imageId: string;
+  readonly actual: number;
+  readonly predicted: number;
+  readonly confidence: number;
+  readonly map: readonly number[];
+  readonly side: number;
+}
+
+/** Số ảnh đoán sai đặt trong cảnh Ảnh đoán sai; số ảnh tiêu biểu mỗi lớp. */
+export const MISTAKE_EXAMPLES = 4;
+export const PROTOTYPES_PER_CLASS = 3;
 
 /** Chênh Huấn luyện − Kiểm tra từ mức này trở lên thì nhắc chuyện học thuộc. */
 export const OVERFIT_GAP = 0.15;

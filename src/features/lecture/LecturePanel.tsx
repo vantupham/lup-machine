@@ -59,7 +59,7 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
   const timeline = voice.timeline;
   const env = useMemo(() => ({ t, language: i18n.language, layout: frameLayout(aspect), images: lecture.images }), [t, i18n.language, aspect, lecture.images]);
   /** Chờ ảnh thu nhỏ và soi kỹ xong để video xuất ra có đủ cảnh, đủ ảnh. */
-  const isReadyToExport = lecture.imagesPhase !== 'loading' && lecture.deepStatus.phase !== 'running' && !voice.isPreparing && (voice.recorder.phase === 'idle' || voice.recorder.phase === 'error');
+  const isReadyToExport = lecture.imagesPhase !== 'loading' && lecture.camPhase !== 'loading' && lecture.deepStatus.phase !== 'running' && !voice.isPreparing && (voice.recorder.phase === 'idle' || voice.recorder.phase === 'error');
 
   const download = (kind: 'srt' | 'vtt') => {
     if (!timeline) return;
