@@ -8,37 +8,48 @@ import { useImageLabContext } from '@/features/studio/image/lab/ImageLabContext'
 import { buildImageLecture } from './build-image-script';
 import { imageLectureInput } from './image-lecture-input';
 import type { LectureLevel } from './lecture-script';
-import { LectureThumbsCancelled, loadLectureThumbs } from './lecture-thumbs.browser';
+import { LectureImagesCancelled, loadLectureImages } from './lecture-images.browser';
+import type { LectureImageAsset } from './render/paint-env';
 
 export interface LectureOptions {
   readonly level: LectureLevel;
   readonly includeStudentWriting: boolean;
 }
 
-type Thumbs = { readonly phase: 'loading' } | { readonly phase: 'ready'; readonly map: ReadonlyMap<number, readonly CanvasImageSource[]> } | { readonly phase: 'error' };
+type ImagesPhase = 'loading' | 'ready' | 'error';
 
-const EMPTY_THUMBS: ReadonlyMap<number, readonly CanvasImageSource[]> = new Map();
+interface LoadedImages {
+  /** Danh sách id đã tải: kịch bản đổi ảnh thì coi như đang tải lại. */
+  readonly key: string;
+  readonly phase: 'ready' | 'error';
+  readonly map: ReadonlyMap<string, LectureImageAsset>;
+}
 
-/** Ảnh thu nhỏ đã làm mờ mặt, tải một lần khi mở bảng video. */
-function useThumbs(classes: readonly ClassRecord[], samples: readonly SampleRecord[]): Thumbs {
-  const [thumbs, setThumbs] = useState<Thumbs>({ phase: 'loading' });
+const NO_IMAGES: ReadonlyMap<string, LectureImageAsset> = new Map();
+
+/** Ảnh thật mà kịch bản dùng, đã làm mờ mặt; lỗi ở bất kỳ ảnh nào thì video không kèm ảnh nào. */
+function useLectureImages(samples: readonly SampleRecord[], ids: readonly string[]) {
+  const key = ids.join('|');
+  const [loaded, setLoaded] = useState<LoadedImages | null>(null);
   useEffect(() => {
     let isActive = true;
-    loadLectureThumbs(classes, samples, () => !isActive).then(
-      (map) => isActive && setThumbs({ phase: 'ready', map }),
+    loadLectureImages(samples, key ? key.split('|') : [], () => !isActive).then(
+      (map) => isActive && setLoaded({ key, phase: 'ready', map }),
       (error: unknown) => {
-        if (error instanceof LectureThumbsCancelled) return;
+        if (error instanceof LectureImagesCancelled) return;
         console.error('Không làm mờ được ảnh cho video', error);
-        if (isActive) setThumbs({ phase: 'error' });
+        if (isActive) setLoaded({ key, phase: 'error', map: NO_IMAGES });
       },
     );
     return () => {
       isActive = false;
     };
-    // Chỉ tải khi mở bảng: dữ liệu không đổi trong lúc bảng đang mở (hộp thoại che trang).
+    // Ảnh cố định theo id: chỉ tải lại khi danh sách ảnh đổi.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return thumbs;
+  }, [key]);
+  const isCurrent = loaded?.key === key;
+  const phase: ImagesPhase = isCurrent ? loaded.phase : 'loading';
+  return { phase, images: isCurrent ? loaded.map : NO_IMAGES };
 }
 
 function useModelCard(projectId: string): ModelCardFields | null {
@@ -63,7 +74,6 @@ export function useImageLecture(projectId: string, projectName: string, classes:
   const lab = useImageLabContext();
   const deep = useDeepChecks(classes, samples);
   const modelCard = useModelCard(projectId);
-  const thumbs = useThumbs(classes, samples);
 
   useEffect(() => {
     void deep.run();
@@ -96,14 +106,16 @@ export function useImageLecture(projectId: string, projectName: string, classes:
     [projectName, classes, samples, lab.experiments.runs, lab.currentRunNumber, lab.fingerprint, lab.isStale, lab.isTraining, lab.shownEpoch, lastEpoch, lab.predictions, isDeepReady, deep.duplicates, deep.backgrounds, modelCard, options.level, options.includeStudentWriting],
   );
   const script = useMemo(() => buildImageLecture(t, i18n.language, input), [t, i18n.language, input]);
+  const imageIds = useMemo(() => script?.images.map((ref) => ref.id) ?? [], [script]);
+  const images = useLectureImages(samples, imageIds);
 
   return {
     script,
     hasEvaluation: input.evaluation !== null,
     deepStatus: deep.status,
     deepError: deep.status.phase === 'error' ? deep.status.message : null,
-    thumbs: thumbs.phase === 'ready' ? thumbs.map : EMPTY_THUMBS,
-    thumbsFailed: thumbs.phase === 'error',
-    thumbsPhase: thumbs.phase,
+    images: images.images,
+    imagesFailed: images.phase === 'error',
+    imagesPhase: images.phase,
   };
 }

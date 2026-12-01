@@ -2357,15 +2357,17 @@
     "image": {
       "titles": {
         "title": "Giới thiệu",
-        "data": "Dữ liệu",
+        "data": "Ảnh của từng lớp",
         "data-check": "Soi kỹ dữ liệu",
-        "network": "Biến ảnh thành số",
+        "network": "Trích đặc trưng",
         "training": "Huấn luyện",
         "evaluation": "Đánh giá",
         "experiments": "Các lần thử",
         "limits": "Giới hạn",
         "summary": "Tóm lại",
-        "outro": "Kết thúc"
+        "outro": "Kết thúc",
+        "pixels": "Ảnh là một bảng số",
+        "credits": "Ghi công ảnh"
       },
       "title": {
         "intro": "Dự án {{name}} dạy máy phân biệt {{count}} lớp ảnh: {{classes}}.",
@@ -2426,6 +2428,11 @@
         "harder": "Bước tiếp theo: thử với ảnh khó hơn, chụp ở nơi khác và ánh sáng khác.",
         "question": "Câu hỏi cho cả lớp: khi dùng thật, mô hình sẽ gặp những ảnh nào nó chưa từng thấy?",
         "resultTrain": "Tóm lại, mô hình đoán đúng {{train}} ảnh huấn luyện. Cần thêm ảnh kiểm tra để biết nó làm bài mới ra sao."
+      },
+      "pixels": {
+        "grid": "Máy không nhìn thấy đồ vật trong ảnh: nó nhận một lưới {{side}} {{times}} {{side}} điểm ảnh.",
+        "numbers": "Mỗi điểm có ba số đỏ, lục, lam từ 0 đến 255, nên một ảnh là {{numbers}} con số.",
+        "patch": "Ô phóng to bên cạnh là {{patch}} {{times}} {{patch}} điểm ở giữa ảnh, kèm ba số của từng điểm."
       }
     },
     "canvas": {
@@ -2452,7 +2459,19 @@
       "harder": "Thử ảnh khó hơn, chụp ở nơi khác và ánh sáng khác.",
       "question": "Khi dùng thật, mô hình sẽ gặp những ảnh nào nó chưa từng thấy?",
       "outro": "Trải nghiệm huấn luyện mô hình AI tại LUP Machine",
-      "outroUrl": "https://vantupham.github.io/lup-machine"
+      "outroUrl": "https://vantupham.github.io/lup-machine",
+      "stepLabel": "Bước {{n}}/{{total}}",
+      "steps": {
+        "1": "Dữ liệu",
+        "2": "Kiểm tra dữ liệu",
+        "3": "Biểu diễn",
+        "4": "Huấn luyện",
+        "5": "Đánh giá",
+        "6": "Sử dụng"
+      },
+      "pixelCaption": "{{side}} × {{side}} điểm × 3 màu = {{numbers}} số",
+      "creditLine": "Ảnh: {{list}}",
+      "creditsLead": "Các ảnh thật trong video dùng theo giấy phép mở:"
     },
     "panel": {
       "open": "Video bài giảng",

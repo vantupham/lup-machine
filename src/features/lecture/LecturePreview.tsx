@@ -5,15 +5,16 @@ import type { AspectRatio, LectureScript } from './lecture-script';
 import type { LectureTimeline } from './script-timeline';
 import { frameLayout } from './render/frame-layout';
 import { renderFrame, sceneAt } from './render/render-frame';
+import type { LectureImageAsset } from './render/paint-env';
 
 interface LecturePreviewProps {
   readonly script: LectureScript;
   readonly timeline: LectureTimeline;
   readonly aspect: AspectRatio;
   readonly burnSubtitles: boolean;
-  readonly thumbs: ReadonlyMap<number, readonly CanvasImageSource[]>;
-  /** Trạng thái tải ảnh thu nhỏ (ghi lên canvas để kiểm thử chờ được). */
-  readonly thumbsPhase: 'loading' | 'ready' | 'error';
+  readonly images: ReadonlyMap<string, LectureImageAsset>;
+  /** Trạng thái tải ảnh (ghi lên canvas để kiểm thử chờ được). */
+  readonly imagesPhase: 'loading' | 'ready' | 'error';
   /** Dải lời đọc đã trộn (null: xem trước không tiếng). */
   readonly narration?: AudioBuffer | null;
 }
@@ -24,7 +25,7 @@ function clock(seconds: number): string {
 }
 
 /** Xem trước video ngay trên canvas: cùng hàm vẽ với lúc xuất tệp, nên xem sao xuất vậy. */
-export function LecturePreview({ script, timeline, aspect, burnSubtitles, thumbs, thumbsPhase, narration = null }: LecturePreviewProps) {
+export function LecturePreview({ script, timeline, aspect, burnSubtitles, images, imagesPhase, narration = null }: LecturePreviewProps) {
   const { t, i18n } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [time, setTime] = useState(0);
@@ -46,8 +47,8 @@ export function LecturePreview({ script, timeline, aspect, burnSubtitles, thumbs
   useEffect(() => {
     const ctx = canvasRef.current?.getContext('2d');
     if (!ctx) return;
-    renderFrame(ctx, { script, timeline, time: shownTime, burnSubtitles }, { t, language: i18n.language, layout, thumbs });
-  }, [script, timeline, shownTime, burnSubtitles, t, i18n.language, layout, thumbs]);
+    renderFrame(ctx, { script, timeline, time: shownTime, burnSubtitles }, { t, language: i18n.language, layout, images });
+  }, [script, timeline, shownTime, burnSubtitles, t, i18n.language, layout, images]);
 
   useEffect(() => {
     if (!isRunning) return;
@@ -108,7 +109,7 @@ export function LecturePreview({ script, timeline, aspect, burnSubtitles, thumbs
         role="img"
         aria-label={t('lecture.panel.preview', { scene: scene?.title ?? '' })}
         data-aspect={aspect}
-        data-thumbs={thumbsPhase}
+        data-thumbs={imagesPhase}
         className={`mx-auto block rounded border border-rule bg-paper ${aspect === '16:9' ? 'w-full' : 'h-[60vh] max-w-full'}`}
       />
       <div className="flex items-center gap-3">

@@ -77,7 +77,7 @@ export function buildTimeline(script: LectureScript, aspect: AspectRatio, lineSe
     if (lineSeconds && seconds?.length !== scene.lines.length) throw new RangeError(`Cảnh ${scene.id}: số thời lượng không khớp số câu`);
     if (s > 0) clock += SCENE_GAP;
     const start = clock;
-    if (scene.lines.length === 0) clock += SILENT_SCENE_SECONDS;
+    if (scene.lines.length === 0) clock += scene.holdSeconds ?? SILENT_SCENE_SECONDS;
     scene.lines.forEach((line, l) => {
       if (l > 0) clock += LINE_GAP;
       const duration = seconds?.[l] ?? estimateSpeechSeconds(line.spoken);

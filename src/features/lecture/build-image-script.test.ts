@@ -1,6 +1,6 @@
 import i18n from '@/i18n';
 import type { ScoredItem } from '@/core/ml/findings';
-import { buildImageLecture, type ImageLectureInput, type LectureRun } from './build-image-script';
+import { buildImageLecture, pickThumbs, type ImageLectureInput, type LectureRun } from './build-image-script';
 import type { LectureScript } from './lecture-script';
 
 const vi = i18n.getFixedT('vi');
@@ -51,6 +51,14 @@ function baseInput(overrides: Partial<ImageLectureInput> = {}): ImageLectureInpu
       { train: 24, test: 6 },
       { train: 24, test: 6 },
     ],
+    images: [0, 1, 2].flatMap((c) =>
+      Array.from({ length: 5 }, (_, i) => ({
+        id: `c${c}-${i}`,
+        classIndex: c,
+        split: i < 4 ? ('train' as const) : ('test' as const),
+        credit: c === 0 ? { author: 'Tác giả A', source: 'https://example.org/a', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' } : null,
+      })),
+    ),
     runs: [run(1, 0.611), run(2, 0.722, { guess: { testAccuracy: 0.8 }, conclusion: 'Em nghĩ cần thêm ảnh gỉ sắt.' })],
     evaluation: { items: items() },
     dataChecks: { sameSplitPairs: 0, leakPairs: 2, shortcut: null },
@@ -72,12 +80,12 @@ describe('buildImageLecture', () => {
 
   test('đủ các cảnh theo thứ tự khi có dữ liệu cho từng cảnh', () => {
     const script = buildImageLecture(vi, 'vi', baseInput());
-    expect(sceneIds(script!)).toEqual(['title', 'data', 'data-check', 'network', 'training', 'evaluation', 'experiments', 'limits', 'summary', 'outro']);
+    expect(sceneIds(script!)).toEqual(['title', 'data', 'pixels', 'data-check', 'network', 'training', 'experiments', 'evaluation', 'limits', 'summary', 'credits', 'outro']);
   });
 
   test('bỏ cảnh Kiểm tra dữ liệu khi chưa soi, bỏ cảnh Thí nghiệm khi mới chạy một lần, bỏ Đánh giá khi không có dự đoán', () => {
     const script = buildImageLecture(vi, 'vi', baseInput({ dataChecks: null, runs: [run(1, 0.722)], evaluation: null }));
-    expect(sceneIds(script!)).toEqual(['title', 'data', 'network', 'training', 'limits', 'summary', 'outro']);
+    expect(sceneIds(script!)).toEqual(['title', 'data', 'pixels', 'network', 'training', 'limits', 'summary', 'credits', 'outro']);
   });
 
   test('không còn biến {{...}} chưa điền, ở cả hai ngôn ngữ và hai mức', () => {
@@ -166,6 +174,58 @@ describe('buildImageLecture', () => {
     const script = buildImageLecture(vi, 'vi', baseInput())!;
     const outro = script.scenes.at(-1)!;
     expect(outro).toMatchObject({ id: 'outro', lines: [], visual: { kind: 'outro' } });
+  });
+
+  test('mỗi cảnh gắn đúng bước của Studio, đi theo thứ tự 1 → 6', () => {
+    const script = buildImageLecture(vi, 'vi', baseInput())!;
+    expect(script.scenes.map((s) => [s.id, s.step])).toEqual([
+      ['title', null],
+      ['data', 1],
+      ['pixels', 1],
+      ['data-check', 2],
+      ['network', 3],
+      ['training', 4],
+      ['experiments', 4],
+      ['evaluation', 5],
+      ['limits', 6],
+      ['summary', null],
+      ['credits', null],
+      ['outro', null],
+    ]);
+    const steps = script.scenes.flatMap((s) => (s.step === null ? [] : [s.step]));
+    expect(steps).toEqual([...steps].sort((a, b) => a - b));
+  });
+
+  test('ảnh minh họa: 3 ảnh Huấn luyện đầu tiên mỗi lớp, cố định theo thứ tự trong Studio', () => {
+    const script = buildImageLecture(vi, 'vi', baseInput())!;
+    const data = script.scenes.find((s) => s.id === 'data')!.visual;
+    expect(data.kind === 'data' && data.thumbs).toEqual([
+      ['c0-0', 'c0-1', 'c0-2'],
+      ['c1-0', 'c1-1', 'c1-2'],
+      ['c2-0', 'c2-1', 'c2-2'],
+    ]);
+    const pixels = script.scenes.find((s) => s.id === 'pixels')!.visual;
+    expect(pixels).toMatchObject({ kind: 'pixels', imageId: 'c0-0', side: 224, patch: { x: 110, y: 110, size: 4 } });
+    expect(pickThumbs([{ id: 't', classIndex: 0, split: 'test', credit: null }, { id: 'h', classIndex: 0, split: 'train', credit: null }], 2)).toEqual([['h', 't'], []]);
+  });
+
+  test('ghi công: chỉ ảnh có giấy phép đã dùng, mỗi tác giả một lần; không có thì bỏ cảnh', () => {
+    const script = buildImageLecture(vi, 'vi', baseInput())!;
+    expect(script.images.map((r) => r.id)).toContain('c0-0');
+    const credits = script.scenes.find((s) => s.id === 'credits')!;
+    expect(credits.lines).toEqual([]);
+    expect(credits.visual).toEqual({ kind: 'credits', credits: [expect.objectContaining({ author: 'Tác giả A', license: 'CC BY 2.0' })] });
+    expect(credits.holdSeconds).toBeGreaterThan(3);
+    const own = buildImageLecture(vi, 'vi', baseInput({ images: baseInput().images.map((img) => ({ ...img, credit: null })) }))!;
+    expect(sceneIds(own)).not.toContain('credits');
+  });
+
+  test('cảnh Ảnh là một bảng số: lời đọc không có chữ số, có phép nhân đọc thành chữ', () => {
+    const lines = buildImageLecture(vi, 'vi', baseInput({ level: 'expert' }))!.scenes.find((s) => s.id === 'pixels')!.lines;
+    expect(lines.map((l) => l.display).join(' ')).toContain('224 × 224');
+    expect(lines.map((l) => l.display).join(' ')).toContain('150.528');
+    expect(lines[0]!.spoken).toContain('hai trăm hai mươi tư nhân hai trăm hai mươi tư');
+    expect(lines).toHaveLength(3);
   });
 
   test('cảnh mang theo số liệu để dựng hình', () => {

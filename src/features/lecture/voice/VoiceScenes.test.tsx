@@ -9,9 +9,10 @@ import type { RecorderState } from './useVoiceRecorder';
 const script: LectureScript = {
   language: 'vi',
   level: 'explore',
+  images: [],
   scenes: [
-    { id: 'title', title: 'Giới thiệu', lines: [{ display: 'Xin chào các em.', spoken: 'Xin chào các em.' }], visual: { kind: 'title', projectName: 'Lá đậu', classNames: ['A'] } },
-    { id: 'summary', title: 'Tóm lại', lines: [{ display: 'Hết bài.', spoken: 'Hết bài.' }], visual: { kind: 'summary', score: { split: 'test', accuracy: 0.5 }, confusion: null } },
+    { id: 'title', title: 'Giới thiệu', step: null, lines: [{ display: 'Xin chào các em.', spoken: 'Xin chào các em.' }], visual: { kind: 'title', projectName: 'Lá đậu', classNames: ['A'] } },
+    { id: 'summary', title: 'Tóm lại', step: null, lines: [{ display: 'Hết bài.', spoken: 'Hết bài.' }], visual: { kind: 'summary', score: { split: 'test', accuracy: 0.5 }, confusion: null } },
   ],
 };
 

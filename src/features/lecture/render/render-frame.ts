@@ -1,10 +1,11 @@
 import type { Cue } from '@/core/lecture/subtitles';
-import type { LectureScene, LectureScript, SceneVisual } from '../lecture-script';
+import { LECTURE_STEPS, uniqueCredits, visualImageIds, type LectureScene, type LectureScript, type SceneVisual } from '../lecture-script';
 import type { LectureTimeline } from '../script-timeline';
 import { drawLines, fitOneLine, font, wrapToWidth, type Ctx } from './canvas-text';
 import { VIDEO_COLORS as C } from './palette';
 import { paintData, paintDataCheck, paintLimits, paintOutro, paintSummary, paintTitle } from './paint-basic';
 import { paintEvaluation, paintExperiments, paintNetwork, paintTraining } from './paint-charts';
+import { paintCredits, paintPixels } from './paint-step1';
 import type { PaintEnv } from './paint-env';
 import type { Rect } from './frame-layout';
 
@@ -39,6 +40,10 @@ function paintVisual(ctx: Ctx, visual: SceneVisual, rect: Rect, progress: number
       return paintTitle(ctx, visual, rect, progress, env);
     case 'data':
       return paintData(ctx, visual, rect, progress, env);
+    case 'pixels':
+      return paintPixels(ctx, visual, rect, progress, env);
+    case 'credits':
+      return paintCredits(ctx, visual, rect, progress, env);
     case 'data-check':
       return paintDataCheck(ctx, visual, rect, progress, env);
     case 'network':
@@ -58,23 +63,65 @@ function paintVisual(ctx: Ctx, visual: SceneVisual, rect: Rect, progress: number
   }
 }
 
-function paintHeader(ctx: Ctx, scene: LectureScene, index: number, total: number, env: PaintEnv): void {
+/**
+ * Thanh tiêu đề: nhãn "Bước n/6" giống thanh bước trong Studio, tên cảnh, và 6 vạch tiến độ
+ * (vạch của các bước đã qua tô màu). Cảnh ngoài 6 bước (mở đầu, tổng kết) chỉ có tên cảnh.
+ */
+function paintHeader(ctx: Ctx, scene: LectureScene, env: PaintEnv): void {
   const { header, fonts } = env.layout;
-  const dot = fonts.small * 0.3;
-  const dotsW = total * dot * 3;
-  ctx.fillStyle = C.ink;
-  ctx.font = font(fonts.title, 700);
+  const midY = header.y + header.h / 2;
+  const segW = fonts.small * 1.1;
+  const segGap = fonts.small * 0.3;
+  // Khổ dọc hẹp: nhãn "Bước n/6" đã đủ, bỏ 6 vạch để tên cảnh không bị cắt.
+  const hasBars = scene.step !== null && env.layout.size.width > env.layout.size.height;
+  const barsW = hasBars ? LECTURE_STEPS * segW + (LECTURE_STEPS - 1) * segGap : 0;
+  let x = header.x;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.fillText(fitOneLine(ctx, scene.title, header.w - dotsW - fonts.body), header.x, header.y + header.h / 2);
-  for (let i = 0; i < total; i++) {
-    ctx.fillStyle = i <= index ? C.primary : C.rule;
+  if (scene.step) {
+    ctx.font = font(fonts.small, 700);
+    const label = env.t('lecture.canvas.stepLabel', { n: scene.step, total: LECTURE_STEPS });
+    const padX = fonts.small * 0.6;
+    const pillW = ctx.measureText(label).width + padX * 2;
+    const pillH = fonts.small * 1.6;
+    ctx.fillStyle = C.primary;
     ctx.beginPath();
-    ctx.arc(header.x + header.w - dotsW + i * dot * 3 + dot, header.y + header.h / 2, dot, 0, Math.PI * 2);
+    ctx.roundRect(x, midY - pillH / 2, pillW, pillH, pillH / 2);
     ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(label, x + padX, midY);
+    x += pillW + fonts.small * 0.8;
+    for (let i = 0; hasBars && i < LECTURE_STEPS; i++) {
+      ctx.fillStyle = i < scene.step ? C.primary : C.rule;
+      ctx.fillRect(header.x + header.w - barsW + i * (segW + segGap), midY - 3, segW, 6);
+    }
   }
+  // Tên cảnh: thu nhỏ chữ (tới cỡ chữ thân bài) trước khi phải cắt bớt.
+  const room = header.x + header.w - barsW - (hasBars ? fonts.body : 0) - x;
+  let titleSize = fonts.title;
+  ctx.font = font(titleSize, 700);
+  while (titleSize > fonts.body && ctx.measureText(scene.title).width > room) ctx.font = font(--titleSize, 700);
+  ctx.fillStyle = C.ink;
+  ctx.fillText(fitOneLine(ctx, scene.title, room), x, midY);
   ctx.fillStyle = C.rule;
   ctx.fillRect(header.x, header.y + header.h - 2, header.w, 2);
+}
+
+/** Dòng ghi công nhỏ ngay dưới hình, khi cảnh đang hiện ảnh có giấy phép (CC BY yêu cầu ghi tác giả, giấy phép). */
+function paintCreditLine(ctx: Ctx, script: LectureScript, scene: LectureScene, env: PaintEnv): void {
+  const ids = new Set(visualImageIds(scene.visual));
+  const credits = uniqueCredits(script.images.filter((ref) => ids.has(ref.id)).map((ref) => ref.credit));
+  if (credits.length === 0) return;
+  const { visual, fonts } = env.layout;
+  const byLicense = new Map<string, string[]>();
+  for (const c of credits) byLicense.set(c.license, [...(byLicense.get(c.license) ?? []), c.author]);
+  const list = [...byLicense].map(([license, authors]) => `${authors.join(', ')} (${license})`).join('; ');
+  ctx.font = font(Math.round(fonts.small * 0.75));
+  ctx.fillStyle = C.muted;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'top';
+  ctx.fillText(fitOneLine(ctx, env.t('lecture.canvas.creditLine', { list }), visual.w), visual.x + visual.w, visual.y + visual.h + 2);
+  ctx.textAlign = 'left';
 }
 
 function paintSubtitle(ctx: Ctx, cue: Cue, env: PaintEnv): void {
@@ -109,7 +156,7 @@ export function renderFrame(ctx: Ctx, input: FrameInput, env: PaintEnv): void {
     if (scene) {
       // Cảnh kết chiếm cả khung, không có thanh tiêu đề cảnh.
       const isOutro = scene.visual.kind === 'outro';
-      if (!isOutro) paintHeader(ctx, scene, index, input.script.scenes.length, env);
+      if (!isOutro) paintHeader(ctx, scene, env);
       ctx.save();
       try {
         ctx.textAlign = 'left';
@@ -117,6 +164,7 @@ export function renderFrame(ctx: Ctx, input: FrameInput, env: PaintEnv): void {
       } finally {
         ctx.restore();
       }
+      paintCreditLine(ctx, input.script, scene, env);
     }
     const cue = input.burnSubtitles ? cueAt(input.timeline.cues, input.time) : null;
     if (cue) paintSubtitle(ctx, cue, env);
