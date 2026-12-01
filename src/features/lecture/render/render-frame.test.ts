@@ -1,7 +1,7 @@
 import i18n from '@/i18n';
 import type { ScoredItem } from '@/core/ml/findings';
 import { buildImageLecture, type ImageLectureInput } from '../build-image-script';
-import type { AspectRatio, LectureScript } from '../lecture-script';
+import { creditPages, type AspectRatio, type LectureScript } from '../lecture-script';
 import { buildTimeline } from '../script-timeline';
 import { frameLayout, FRAME_SIZES } from './frame-layout';
 import { cueAt, renderFrame, sceneAt } from './render-frame';
@@ -72,6 +72,11 @@ function script(): LectureScript {
       { train: 3, test: 2 },
       { train: 3, test: 1 },
     ],
+    images: [
+      { id: 'a1', classIndex: 0, split: 'train', credit: { author: 'Nguyễn Văn A', source: 'https://example.org/a1', license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' } },
+      { id: 'b1', classIndex: 1, split: 'train', credit: null },
+      { id: 'c1', classIndex: 2, split: 'train', credit: null },
+    ],
     runs: [run(1), run(2)],
     evaluation: { items: items() },
     dataChecks: { sameSplitPairs: 1, leakPairs: 0, shortcut: { a: 'Lá khỏe', b: 'Gỉ sắt', accuracy: 0.95 } },
@@ -83,7 +88,7 @@ function script(): LectureScript {
 }
 
 function env(aspect: AspectRatio): PaintEnv {
-  return { t: i18n.getFixedT('vi'), language: 'vi', layout: frameLayout(aspect), thumbs: new Map([[0, [{} as CanvasImageSource]]]) };
+  return { t: i18n.getFixedT('vi'), language: 'vi', layout: frameLayout(aspect), images: new Map([['a1', { source: {} as CanvasImageSource, rgba: new Uint8ClampedArray(224 * 224 * 4).fill(200), size: 224 }]]) };
 }
 
 describe('frameLayout', () => {
@@ -133,7 +138,7 @@ describe('renderFrame', () => {
   test.each(['16:9', '9:16'] as const)('%s: vẽ được mọi cảnh ở đầu, giữa, cuối, toạ độ luôn hữu hạn', (aspect) => {
     const s = script();
     const timeline = buildTimeline(s, aspect);
-    expect(s.scenes.map((x) => x.visual.kind)).toEqual(['title', 'data', 'data-check', 'network', 'training', 'evaluation', 'experiments', 'limits', 'summary', 'outro']);
+    expect(s.scenes.map((x) => x.visual.kind)).toEqual(['title', 'data', 'pixels', 'data-check', 'network', 'training', 'experiments', 'evaluation', 'limits', 'summary', 'credits', 'outro']);
     for (const scene of timeline.scenes) {
       for (const f of [0, 0.5, 1]) {
         const { ctx, texts, badCoords } = fakeContext();
@@ -185,6 +190,65 @@ describe('renderFrame', () => {
     // "LUP Machine" luôn nằm trọn trên một dòng (dấu cách không ngắt).
     expect(texts.some((x) => x.text.endsWith(`LUP${String.fromCharCode(0xa0)}Machine`))).toBe(true);
     expect(texts.some((x) => x.text === s.scenes.at(-1)!.title)).toBe(false);
+  });
+
+  test('thanh tiêu đề có nhãn Bước n/6 ở các cảnh thuộc 6 bước', () => {
+    const s = script();
+    const timeline = buildTimeline(s, '16:9');
+    const index = s.scenes.findIndex((x) => x.id === 'network');
+    const { ctx, texts } = fakeContext();
+    renderFrame(ctx, { script: s, timeline, time: timeline.scenes[index]!.start + 0.1, burnSubtitles: false }, env('16:9'));
+    expect(texts.map((x) => x.text)).toContain('Bước 3/6');
+    const title = fakeContext();
+    renderFrame(title.ctx, { script: s, timeline, time: 0, burnSubtitles: false }, env('16:9'));
+    expect(title.texts.some((x) => x.text.startsWith('Bước'))).toBe(false);
+  });
+
+  test('cảnh có ảnh mang giấy phép thì ghi công ngay trên khung; cảnh ghi công liệt kê tác giả và nguồn', () => {
+    const s = script();
+    const timeline = buildTimeline(s, '16:9');
+    const at = (id: string) => timeline.scenes[s.scenes.findIndex((x) => x.id === id)]!;
+    const data = fakeContext();
+    renderFrame(data.ctx, { script: s, timeline, time: at('data').end, burnSubtitles: false }, env('16:9'));
+    expect(data.texts.map((x) => x.text)).toContain('Ảnh: Nguyễn Văn A (CC BY 2.0)');
+    const credits = fakeContext();
+    renderFrame(credits.ctx, { script: s, timeline, time: at('credits').end, burnSubtitles: false }, env('16:9'));
+    const all = credits.texts.map((x) => x.text).join(' | ');
+    expect(all).toContain('Nguyễn Văn A · CC BY 2.0');
+    expect(all).toContain('https://example.org/a1');
+  });
+
+  test('nhiều tác giả: cảnh ghi công lật trang, mọi tác giả đều hiện và nằm trong khung', () => {
+    const credits = Array.from({ length: 30 }, (_, i) => ({ author: `Tác giả ${i + 1}`, source: `https://example.org/${i}`, license: 'CC BY 2.0', licenseUrl: '' }));
+    const scene = { id: 'credits' as const, title: 'Ghi công ảnh', step: null, lines: [], visual: { kind: 'credits' as const, credits }, holdSeconds: creditPages(30) * 4 };
+    const s: LectureScript = { language: 'vi', level: 'explore', images: [], scenes: [scene] };
+    const timeline = buildTimeline(s, '9:16');
+    const seen = new Set<string>();
+    const layout = frameLayout('9:16');
+    for (let p = 0; p < creditPages(30); p++) {
+      const { ctx, texts, badCoords } = fakeContext();
+      renderFrame(ctx, { script: s, timeline, time: ((p + 0.5) / creditPages(30)) * timeline.duration, burnSubtitles: false }, env('9:16'));
+      expect(badCoords).toEqual([]);
+      for (const t of texts) {
+        if (t.text.startsWith('Tác giả')) {
+          seen.add(t.text);
+          expect(t.y).toBeLessThan(layout.visual.y + layout.visual.h);
+        }
+      }
+    }
+    expect(seen.size).toBe(30);
+  });
+
+  test('cảnh Ảnh là một bảng số hiện đúng ba số đỏ, lục, lam đọc từ ảnh', () => {
+    const s = script();
+    const timeline = buildTimeline(s, '9:16');
+    const index = s.scenes.findIndex((x) => x.id === 'pixels');
+    const { ctx, texts, badCoords } = fakeContext();
+    renderFrame(ctx, { script: s, timeline, time: timeline.scenes[index]!.end, burnSubtitles: false }, env('9:16'));
+    expect(badCoords).toEqual([]);
+    // Ảnh giả toàn giá trị 200: 4 × 4 điểm × 3 số.
+    expect(texts.filter((x) => x.text === '200')).toHaveLength(48);
+    expect(texts.map((x) => x.text).join(' ')).toContain('224 × 224 điểm × 3 màu = 150.528 số');
   });
 
   test('cảnh Đánh giá vẽ đủ ô ma trận với số đếm thật', () => {

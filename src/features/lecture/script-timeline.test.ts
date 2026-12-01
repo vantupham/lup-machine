@@ -5,10 +5,12 @@ import type { LectureScript } from './lecture-script';
 const script: LectureScript = {
   language: 'vi',
   level: 'explore',
+  images: [],
   scenes: [
     {
       id: 'title',
       title: 'Giới thiệu',
+      step: null,
       lines: [
         { display: 'Dự án Lá đậu dạy máy phân biệt 3 lớp ảnh.', spoken: 'Dự án Lá đậu dạy máy phân biệt ba lớp ảnh.' },
         { display: 'Video này kể lại máy đã học như thế nào.', spoken: 'Video này kể lại máy đã học như thế nào.' },
@@ -18,6 +20,7 @@ const script: LectureScript = {
     {
       id: 'summary',
       title: 'Tóm lại',
+      step: null,
       lines: [{ display: 'Tóm lại, mô hình đoán đúng 72,2% ảnh kiểm tra.', spoken: 'Tóm lại, mô hình đoán đúng bảy mươi hai phẩy hai phần trăm ảnh kiểm tra.' }],
       visual: { kind: 'summary', score: { split: 'test', accuracy: 0.722 }, confusion: null },
     },
@@ -91,7 +94,7 @@ describe('buildTimeline', () => {
   test('cảnh không có lời (cảnh kết) vẫn hiện một khoảng cố định, không có phụ đề', () => {
     const withOutro: LectureScript = {
       ...script,
-      scenes: [...script.scenes, { id: 'outro', title: 'Kết thúc', lines: [], visual: { kind: 'outro' } }],
+      scenes: [...script.scenes, { id: 'outro', title: 'Kết thúc', step: null, lines: [], visual: { kind: 'outro' } }],
     };
     const plain = buildTimeline(script, '16:9');
     const timeline = buildTimeline(withOutro, '16:9');

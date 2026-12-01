@@ -2357,15 +2357,17 @@
     "image": {
       "titles": {
         "title": "Introduction",
-        "data": "Data",
+        "data": "Images per class",
         "data-check": "Data check",
-        "network": "Images into numbers",
+        "network": "Feature extraction",
         "training": "Training",
         "evaluation": "Evaluation",
         "experiments": "Experiments",
         "limits": "Limits",
         "summary": "Summary",
-        "outro": "The end"
+        "outro": "The end",
+        "pixels": "An image is a table of numbers",
+        "credits": "Image credits"
       },
       "title": {
         "intro": "The project {{name}} teaches a computer to tell {{count}} image classes apart: {{classes}}.",
@@ -2426,6 +2428,11 @@
         "harder": "Next step: try harder images, taken in other places and other light.",
         "question": "Question for the class: in real use, which images will the model meet that it has never seen?",
         "resultTrain": "In short, the model got {{train}} of training images right. Add test images to see how it handles new ones."
+      },
+      "pixels": {
+        "grid": "The computer does not see the object: it receives a grid of {{side}} {{times}} {{side}} pixels.",
+        "numbers": "Each pixel has three numbers for red, green and blue from 0 to 255, so one image is {{numbers}} numbers.",
+        "patch": "The zoomed box shows {{patch}} {{times}} {{patch}} pixels from the centre, with the three numbers of each pixel."
       }
     },
     "canvas": {
@@ -2452,7 +2459,19 @@
       "harder": "Try harder images, taken in other places and other light.",
       "question": "In real use, which images will the model meet that it has never seen?",
       "outro": "Train your own AI model at LUP Machine",
-      "outroUrl": "https://vantupham.github.io/lup-machine"
+      "outroUrl": "https://vantupham.github.io/lup-machine",
+      "stepLabel": "Step {{n}}/{{total}}",
+      "steps": {
+        "1": "Data",
+        "2": "Data check",
+        "3": "Representation",
+        "4": "Training",
+        "5": "Evaluation",
+        "6": "Use"
+      },
+      "pixelCaption": "{{side}} × {{side}} pixels × 3 colours = {{numbers}} numbers",
+      "creditLine": "Photos: {{list}}",
+      "creditsLead": "Real photos in this video are used under open licences:"
     },
     "panel": {
       "open": "Lecture video",

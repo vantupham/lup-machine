@@ -67,10 +67,16 @@ export function imageLectureInput(sources: ImageLectureSources): ImageLectureInp
   const classNames = sources.classes.map((c) => c.name);
   const count = (classId: string, split: 'train' | 'test') => sources.samples.filter((s) => s.classId === classId && s.split === split).length;
   const counts = sources.classes.map((c) => ({ train: count(c.id, 'train'), test: count(c.id, 'test') }));
+  const classIndex = new Map(sources.classes.map((c, i) => [c.id, i]));
+  const images = sources.samples.flatMap((s) => {
+    const index = classIndex.get(s.classId);
+    return index === undefined ? [] : [{ id: s.id, classIndex: index, split: s.split, credit: s.credit ?? null }];
+  });
   return {
     projectName: sources.projectName,
     classNames,
     counts,
+    images,
     runs: [...sources.runs].reverse(),
     evaluation: testEvaluation(sources),
     dataChecks: summarizeDeepCheck(sources.deepCheck, classNames),
