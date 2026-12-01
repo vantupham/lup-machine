@@ -3,7 +3,9 @@ import { LECTURE_STEPS, uniqueCredits, visualImageIds, type LectureScene, type L
 import type { LectureTimeline } from '../script-timeline';
 import { drawLines, fitOneLine, font, wrapToWidth, type Ctx } from './canvas-text';
 import { VIDEO_COLORS as C } from './palette';
-import { paintData, paintDataCheck, paintLimits, paintOutro, paintSummary, paintTitle } from './paint-basic';
+import { paintData, paintLimits, paintOutro, paintSummary, paintTitle } from './paint-basic';
+import { paintBackgrounds, paintDataCheck, paintQuality } from './paint-step2';
+import { paintEmbedding, paintFeatures } from './paint-step3';
 import { paintEvaluation, paintExperiments, paintNetwork, paintTraining } from './paint-charts';
 import { paintCredits, paintPixels } from './paint-step1';
 import type { PaintEnv } from './paint-env';
@@ -44,8 +46,16 @@ function paintVisual(ctx: Ctx, visual: SceneVisual, rect: Rect, progress: number
       return paintPixels(ctx, visual, rect, progress, env);
     case 'credits':
       return paintCredits(ctx, visual, rect, progress, env);
+    case 'quality':
+      return paintQuality(ctx, visual, rect, progress, env);
     case 'data-check':
       return paintDataCheck(ctx, visual, rect, progress, env);
+    case 'backgrounds':
+      return paintBackgrounds(ctx, visual, rect, progress, env);
+    case 'features':
+      return paintFeatures(ctx, visual, rect, progress, env);
+    case 'embedding':
+      return paintEmbedding(ctx, visual, rect, progress, env);
     case 'network':
       return paintNetwork(ctx, visual, rect, progress, env);
     case 'training':

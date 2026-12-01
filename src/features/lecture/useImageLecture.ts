@@ -6,7 +6,8 @@ import { useRepositories } from '@/storage/repository-context';
 import { useDeepChecks } from '@/features/studio/image/deep-check/useDeepChecks';
 import { useImageLabContext } from '@/features/studio/image/lab/ImageLabContext';
 import { buildImageLecture } from './build-image-script';
-import { imageLectureInput } from './image-lecture-input';
+import { featureItems, imageLectureInput } from './image-lecture-input';
+import { summarizeFeatures } from '@/core/lecture/feature-summary';
 import type { LectureLevel } from './lecture-script';
 import { LectureImagesCancelled, loadLectureImages } from './lecture-images.browser';
 import type { LectureImageAsset } from './render/paint-env';
@@ -82,6 +83,8 @@ export function useImageLecture(projectId: string, projectName: string, classes:
   }, []);
 
   const isDeepReady = deep.status.phase === 'idle' && deep.hasMeasured && deep.missingCount === 0;
+  // Bản đồ 2D + "ảnh giống nhất": chỉ tính lại khi vector đổi (không phụ thuộc lựa chọn của bảng).
+  const featureSummary = useMemo(() => summarizeFeatures(featureItems(classes, samples, lab.features)), [classes, samples, lab.features]);
   const lastEpoch = lab.snapshots.at(-1)?.epoch ?? null;
   const input = useMemo(
     () =>
@@ -98,12 +101,14 @@ export function useImageLecture(projectId: string, projectName: string, classes:
           isFinalEpoch: lab.shownEpoch !== null && lab.shownEpoch === lastEpoch,
           predictions: lab.predictions,
         },
-        deepCheck: isDeepReady ? { duplicates: deep.duplicates, backgrounds: deep.backgrounds } : null,
+        deepCheck: isDeepReady ? { duplicates: deep.duplicates, backgrounds: deep.backgrounds, images: deep.images } : null,
+        vectors: lab.features,
+        featureSummary,
         modelCard,
         level: options.level,
         includeStudentWriting: options.includeStudentWriting,
       }),
-    [projectName, classes, samples, lab.experiments.runs, lab.currentRunNumber, lab.fingerprint, lab.isStale, lab.isTraining, lab.shownEpoch, lastEpoch, lab.predictions, isDeepReady, deep.duplicates, deep.backgrounds, modelCard, options.level, options.includeStudentWriting],
+    [projectName, classes, samples, lab.experiments.runs, lab.currentRunNumber, lab.fingerprint, lab.isStale, lab.isTraining, lab.shownEpoch, lastEpoch, lab.predictions, isDeepReady, deep.duplicates, deep.backgrounds, deep.images, lab.features, featureSummary, modelCard, options.level, options.includeStudentWriting],
   );
   const script = useMemo(() => buildImageLecture(t, i18n.language, input), [t, i18n.language, input]);
   const imageIds = useMemo(() => script?.images.map((ref) => ref.id) ?? [], [script]);

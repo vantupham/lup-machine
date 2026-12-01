@@ -78,12 +78,18 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
     await dialog.getByRole('slider', { name: 'Vị trí trong video' }).fill(String(seconds));
     await page.locator('canvas[data-aspect]').screenshot({ path: `${shots}/${name}.png` });
   };
-  for (const s of [2, 12, 30, 45, 60, 75, 90, 111, 120]) await shoot(`lecture-16x9-${s}`, s);
+  /** Mốc chụp đều 7 giây một ảnh dọc cả video (chỉ khi bật chụp ảnh): đủ để soát từng cảnh. */
+  const shotTimes = async () => {
+    if (!shots) return [];
+    const max = Number(await dialog.getByRole('slider', { name: 'Vị trí trong video' }).getAttribute('max'));
+    return Array.from({ length: Math.floor(max / 7) + 1 }, (_, i) => Math.min(max, 2 + i * 7));
+  };
+  for (const s of await shotTimes()) await shoot(`lecture-16x9-${String(Math.round(s)).padStart(3, '0')}`, s);
 
   await dialog.getByRole('radio', { name: '9:16 (điện thoại)' }).check();
   await expect(dialog.locator('canvas[data-aspect="9:16"]')).toHaveAttribute('height', '1280');
   expect(await canvasColors(page)).toBeGreaterThan(3);
-  for (const s of [2, 12, 30, 60, 90, 120]) await shoot(`lecture-9x16-${s}`, s);
+  for (const s of await shotTimes()) await shoot(`lecture-9x16-${String(Math.round(s)).padStart(3, '0')}`, s);
 
   // Xuất video thật (WebCodecs H.264 trong Chromium) rồi đọc lại tệp MP4 bằng mediabunny.
   await dialog.getByRole('radio', { name: '16:9 (máy chiếu)' }).check();
