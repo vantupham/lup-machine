@@ -15,8 +15,12 @@ export type SceneId =
   | 'title'
   | 'data'
   | 'pixels'
+  | 'quality'
   | 'data-check'
+  | 'backgrounds'
   | 'network'
+  | 'features'
+  | 'embedding'
   | 'training'
   | 'evaluation'
   | 'experiments'
@@ -41,6 +45,14 @@ export interface LectureImageRef {
   readonly credit: ImageCredit | null;
 }
 
+/** Một cặp ảnh gần trùng tìm được khi soi kỹ (id hai ảnh, số bit dấu vân tay khác nhau). */
+export interface DuplicateExample {
+  readonly a: string;
+  readonly b: string;
+  readonly isLeak: boolean;
+  readonly diff: number;
+}
+
 /** Vùng ô vuông phóng to trên ảnh (điểm ảnh, trên ảnh 224 × 224). */
 export interface PixelPatch {
   readonly x: number;
@@ -58,7 +70,22 @@ export type SceneVisual =
       readonly thumbs: readonly (readonly string[])[];
     }
   | { readonly kind: 'pixels'; readonly imageId: string | null; readonly side: number; readonly patch: PixelPatch }
-  | { readonly kind: 'data-check'; readonly sameSplitPairs: number; readonly leakPairs: number; readonly shortcutAccuracy: number | null }
+  /** Bước 2: các quy tắc của trợ lý soát dữ liệu, mỗi dòng đạt / chưa đạt với số thật. */
+  | { readonly kind: 'quality'; readonly rows: readonly { readonly ok: boolean; readonly text: string }[] }
+  | {
+      readonly kind: 'data-check';
+      readonly sameSplitPairs: number;
+      readonly leakPairs: number;
+      /** Vài cặp ảnh gần trùng thật để đặt cạnh nhau (rò rỉ trước). */
+      readonly pairs: readonly DuplicateExample[];
+    }
+  /** Bước 2: độ sáng nền của từng ảnh Huấn luyện theo lớp, kèm ngưỡng tốt nhất của cặp lớp dễ tách nhất. */
+  | {
+      readonly kind: 'backgrounds';
+      readonly classNames: readonly string[];
+      readonly values: readonly (readonly number[])[];
+      readonly best: { readonly a: number; readonly b: number; readonly accuracy: number; readonly cut: number; readonly isShortcut: boolean } | null;
+    }
   | {
       readonly kind: 'network';
       readonly totalLayers: number;
@@ -67,6 +94,21 @@ export type SceneVisual =
       readonly denseParams: number;
       readonly classNames: readonly string[];
       readonly inputImageId: string | null;
+    }
+  /** Bước 3: vector đặc trưng thật của vài ảnh và độ giống cosine giữa chúng. */
+  | {
+      readonly kind: 'features';
+      readonly items: readonly { readonly imageId: string; readonly classIndex: number; readonly values: readonly number[] }[];
+      /** Độ giống giữa ảnh 1 với ảnh 2 (cùng lớp) và ảnh 1 với ảnh 3 (khác lớp). */
+      readonly sameClass: number;
+      readonly otherClass: number;
+    }
+  /** Bước 3: bản đồ 2D (PCA) của mọi ảnh, tô màu theo lớp; vài ảnh minh họa đặt cạnh chấm của nó. */
+  | {
+      readonly kind: 'embedding';
+      readonly classNames: readonly string[];
+      readonly points: readonly { readonly id: string; readonly label: number; readonly x: number; readonly y: number }[];
+      readonly highlights: readonly string[];
     }
   | { readonly kind: 'training'; readonly metrics: readonly EpochMetrics[]; readonly epochs: number }
   | { readonly kind: 'evaluation'; readonly classNames: readonly string[]; readonly matrix: readonly (readonly number[])[]; readonly findings: readonly Finding[] }
@@ -121,6 +163,12 @@ export function visualImageIds(visual: SceneVisual): string[] {
       return visual.imageId ? [visual.imageId] : [];
     case 'network':
       return visual.inputImageId ? [visual.inputImageId] : [];
+    case 'data-check':
+      return visual.pairs.flatMap((p) => [p.a, p.b]);
+    case 'features':
+      return visual.items.map((item) => item.imageId);
+    case 'embedding':
+      return [...visual.highlights];
     default:
       return [];
   }

@@ -1,6 +1,7 @@
 import i18n from '@/i18n';
 import type { ScoredItem } from '@/core/ml/findings';
 import { buildImageLecture, type ImageLectureInput } from '../build-image-script';
+import { summarizeFeatures } from '@/core/lecture/feature-summary';
 import { creditPages, type AspectRatio, type LectureScript } from '../lecture-script';
 import { buildTimeline } from '../script-timeline';
 import { frameLayout, FRAME_SIZES } from './frame-layout';
@@ -79,7 +80,29 @@ function script(): LectureScript {
     ],
     runs: [run(1), run(2)],
     evaluation: { items: items() },
-    dataChecks: { sameSplitPairs: 1, leakPairs: 0, shortcut: { a: 'Lá khỏe', b: 'Gỉ sắt', accuracy: 0.95 } },
+    dataChecks: {
+      sameSplitPairs: 1,
+      leakPairs: 0,
+      pairs: [{ a: 'a1', b: 'b1', isLeak: false, diff: 6 }],
+      borders: [
+        { label: 0, border: 200 },
+        { label: 0, border: 210 },
+        { label: 1, border: 40 },
+        { label: 1, border: 60 },
+        { label: 2, border: 120 },
+      ],
+      background: { a: 0, b: 1, accuracy: 1, cut: 130, isShortcut: true },
+    },
+    vectors: new Map([
+      ['a1', Float32Array.from([1, 0, 0, 0.2])],
+      ['b1', Float32Array.from([0, 1, 0, 0.1])],
+      ['c1', Float32Array.from([0, 0, 1, 0.3])],
+    ]),
+    featureSummary: summarizeFeatures([
+      { id: 'a1', label: 0, vector: Float32Array.from([1, 0, 0, 0.2]) },
+      { id: 'b1', label: 1, vector: Float32Array.from([0, 1, 0, 0.1]) },
+      { id: 'c1', label: 2, vector: Float32Array.from([0, 0, 1, 0.3]) },
+    ]),
     modelCard: null,
     level: 'expert',
     includeStudentWriting: false,
@@ -138,7 +161,7 @@ describe('renderFrame', () => {
   test.each(['16:9', '9:16'] as const)('%s: vẽ được mọi cảnh ở đầu, giữa, cuối, toạ độ luôn hữu hạn', (aspect) => {
     const s = script();
     const timeline = buildTimeline(s, aspect);
-    expect(s.scenes.map((x) => x.visual.kind)).toEqual(['title', 'data', 'pixels', 'data-check', 'network', 'training', 'experiments', 'evaluation', 'limits', 'summary', 'credits', 'outro']);
+    expect(s.scenes.map((x) => x.visual.kind)).toEqual(['title', 'data', 'pixels', 'quality', 'data-check', 'backgrounds', 'network', 'embedding', 'training', 'experiments', 'evaluation', 'limits', 'summary', 'credits', 'outro']);
     for (const scene of timeline.scenes) {
       for (const f of [0, 0.5, 1]) {
         const { ctx, texts, badCoords } = fakeContext();
@@ -237,6 +260,31 @@ describe('renderFrame', () => {
       }
     }
     expect(seen.size).toBe(30);
+  });
+
+  test.each(['16:9', '9:16'] as const)('%s: cảnh Vector đặc trưng vẽ đủ ô, có độ giống cosine, toạ độ hữu hạn', (aspect) => {
+    const values = (k: number) => Array.from({ length: 1280 }, (_, i) => ((i * (k + 3)) % 17) / 17);
+    const scene = {
+      id: 'features' as const,
+      title: 'Vector đặc trưng',
+      step: 3 as const,
+      lines: [{ display: 'Ba ảnh.', spoken: 'Ba ảnh.' }],
+      visual: {
+        kind: 'features' as const,
+        items: [0, 1, 2].map((k) => ({ imageId: `x${k}`, classIndex: k === 2 ? 1 : 0, values: values(k) })),
+        sameClass: 0.873,
+        otherClass: 0.412,
+      },
+    };
+    const s: LectureScript = { language: 'vi', level: 'explore', images: [], scenes: [scene] };
+    const timeline = buildTimeline(s, aspect);
+    const { ctx, texts, badCoords } = fakeContext();
+    renderFrame(ctx, { script: s, timeline, time: timeline.duration, burnSubtitles: false }, env(aspect));
+    expect(badCoords).toEqual([]);
+    const all = texts.map((x) => x.text).join(' | ');
+    expect(all).toContain('0,87');
+    expect(all).toContain('0,41');
+    expect(all).toContain('1.280 số đặc trưng');
   });
 
   test('cảnh Ảnh là một bảng số hiện đúng ba số đỏ, lục, lam đọc từ ảnh', () => {

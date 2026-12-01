@@ -3,7 +3,8 @@ import type { ClassPairBackground, DuplicatePair } from '@/core/data/deep-checks
 import type { ClassRecord, RunRecord, SampleRecord } from '@/storage/db';
 import type { ModelCardFields } from '@/storage/schemas/model-card';
 import type { SamplePrediction } from '@/features/studio/image/lab/lab-data';
-import type { ImageLectureInput } from './build-image-script';
+import type { FeatureSummary } from '@/core/lecture/feature-summary';
+import type { ImageLectureInput, LectureDataChecks } from './image-lecture-types';
 import type { LectureLevel } from './lecture-script';
 
 /** Mô hình đang mở trong trang (ImageLab): chỉ dùng dự đoán khi đúng là lần chạy mới nhất, ở epoch cuối. */
@@ -18,8 +19,11 @@ export interface CurrentModel {
 }
 
 export interface DeepCheckSummary {
+  /** Chỉ số a, b của cặp ảnh trỏ vào `images`. */
   readonly duplicates: readonly DuplicatePair[];
   readonly backgrounds: readonly ClassPairBackground[];
+  /** Các ảnh đã đo (cùng thứ tự với chỉ số trong duplicates). */
+  readonly images: readonly { readonly id: string; readonly label: number; readonly split: 'train' | 'test'; readonly border: number }[];
 }
 
 export interface ImageLectureSources {
@@ -31,9 +35,33 @@ export interface ImageLectureSources {
   readonly current: CurrentModel;
   /** null: chưa soi xong. */
   readonly deepCheck: DeepCheckSummary | null;
+  /** Vector đặc trưng theo id ảnh (đã trích ở bước 3). */
+  readonly vectors: ReadonlyMap<string, ArrayLike<number>>;
+  readonly featureSummary: FeatureSummary | null;
   readonly modelCard: ModelCardFields | null;
   readonly level: LectureLevel;
   readonly includeStudentWriting: boolean;
+}
+
+/** Bản đồ 2D tính trên tối đa chừng này ảnh (chọn đều theo thứ tự): PCA và so từng cặp vẫn nhanh. */
+export const MAP_MAX_POINTS = 300;
+
+/** Các ảnh đã có vector, theo thứ tự trong Studio; quá nhiều thì lấy đều cách quãng (cố định, không ngẫu nhiên). */
+export function featureItems(
+  classes: readonly ClassRecord[],
+  samples: readonly SampleRecord[],
+  vectors: ReadonlyMap<string, ArrayLike<number>>,
+  max = MAP_MAX_POINTS,
+): { readonly id: string; readonly label: number; readonly vector: ArrayLike<number> }[] {
+  const index = new Map(classes.map((c, i) => [c.id, i]));
+  const all = samples.flatMap((s) => {
+    const label = index.get(s.classId);
+    const vector = vectors.get(s.id);
+    return label === undefined || !vector ? [] : [{ id: s.id, label, vector }];
+  });
+  if (all.length <= max) return all;
+  const step = all.length / max;
+  return Array.from({ length: max }, (_, i) => all[Math.floor(i * step)]!);
 }
 
 /** Dự đoán trên tập Kiểm tra của mô hình đang mở, nếu nó khớp lần chạy mới nhất trong nhật ký. */
@@ -52,13 +80,21 @@ export function testEvaluation(sources: Pick<ImageLectureSources, 'samples' | 'r
   return items.length > 0 ? { items } : null;
 }
 
-function summarizeDeepCheck(check: DeepCheckSummary | null, classNames: readonly string[]): ImageLectureInput['dataChecks'] {
+/** Kết quả soi kỹ theo id ảnh; cặp lớp tách tốt nhất bằng nền (lối tắt được ưu tiên, rồi độ chính xác). */
+export function summarizeDeepCheck(check: DeepCheckSummary | null): LectureDataChecks | null {
   if (!check) return null;
-  const shortcut = check.backgrounds.filter((b) => b.isShortcut).sort((x, y) => y.accuracy - x.accuracy)[0];
+  const best = [...check.backgrounds].sort((x, y) => Number(y.isShortcut) - Number(x.isShortcut) || y.accuracy - x.accuracy)[0];
+  const idOf = (index: number) => check.images[index]?.id;
   return {
     leakPairs: check.duplicates.filter((p) => p.isLeak).length,
     sameSplitPairs: check.duplicates.filter((p) => !p.isLeak).length,
-    shortcut: shortcut ? { a: classNames[shortcut.a] ?? '', b: classNames[shortcut.b] ?? '', accuracy: shortcut.accuracy } : null,
+    pairs: check.duplicates.flatMap((p) => {
+      const a = idOf(p.a);
+      const b = idOf(p.b);
+      return a && b ? [{ a, b, isLeak: p.isLeak, diff: p.diff }] : [];
+    }),
+    borders: check.images.filter((img) => img.split === 'train').map((img) => ({ label: img.label, border: img.border })),
+    background: best ? { a: best.a, b: best.b, accuracy: best.accuracy, cut: best.cut, isShortcut: best.isShortcut } : null,
   };
 }
 
@@ -79,7 +115,9 @@ export function imageLectureInput(sources: ImageLectureSources): ImageLectureInp
     images,
     runs: [...sources.runs].reverse(),
     evaluation: testEvaluation(sources),
-    dataChecks: summarizeDeepCheck(sources.deepCheck, classNames),
+    dataChecks: summarizeDeepCheck(sources.deepCheck),
+    vectors: sources.vectors,
+    featureSummary: sources.featureSummary,
     modelCard: sources.modelCard,
     level: sources.level,
     includeStudentWriting: sources.includeStudentWriting,

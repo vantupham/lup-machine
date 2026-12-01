@@ -2367,7 +2367,11 @@
         "summary": "Tóm lại",
         "outro": "Kết thúc",
         "pixels": "Ảnh là một bảng số",
-        "credits": "Ghi công ảnh"
+        "credits": "Ghi công ảnh",
+        "quality": "Soát dữ liệu",
+        "backgrounds": "Độ sáng nền",
+        "features": "Vector đặc trưng",
+        "embedding": "Bản đồ các ảnh"
       },
       "title": {
         "intro": "Dự án {{name}} dạy máy phân biệt {{count}} lớp ảnh: {{classes}}.",
@@ -2376,15 +2380,15 @@
       "data": {
         "total": "Dự án có {{total}} ảnh: {{train}} ảnh để huấn luyện, {{test}} ảnh để kiểm tra.",
         "perClass": "{{name}}: {{train}} ảnh huấn luyện, {{test}} ảnh kiểm tra.",
-        "imbalance": "{{big}} nhiều ảnh gấp {{ratio}} lần {{small}}, máy dễ nghiêng về lớp nhiều ảnh.",
         "noTest": "Chưa có ảnh kiểm tra nên chưa biết máy làm bài mới tốt đến đâu.",
         "why": "Ảnh kiểm tra giống đề thi: máy không được nhìn thấy chúng khi học."
       },
       "check": {
-        "ok": "Soi kỹ từng ảnh không thấy ảnh gần trùng hay lối tắt nền.",
+        "ok": "Soi kỹ từng ảnh, không có cặp ảnh nào gần như trùng nhau.",
         "leak": "Có {{count}} cặp ảnh kiểm tra gần trùng ảnh huấn luyện, nên điểm kiểm tra có thể cao giả.",
         "same": "Có {{count}} cặp ảnh gần trùng trong cùng một tập, chúng ít giúp máy học thêm.",
-        "shortcut": "Chỉ nhìn độ sáng nền đã phân biệt {{a}} và {{b}} đúng {{percent}} ảnh huấn luyện. Máy có thể học nền thay vì vật."
+        "shortcut": "Chỉ nhìn độ sáng nền đã phân biệt {{a}} và {{b}} đúng {{percent}} ảnh huấn luyện. Máy có thể học nền thay vì vật.",
+        "how": "Hai ảnh coi là gần trùng khi dấu vân tay 16 {{times}} 16 điểm của chúng khác nhau không quá {{bits}} bit."
       },
       "network": {
         "features": "Mỗi ảnh đi qua {{model}}, một mạng đã học sẵn từ rất nhiều ảnh, để thành {{dim}} con số đặc trưng.",
@@ -2433,6 +2437,32 @@
         "grid": "Máy không nhìn thấy đồ vật trong ảnh: nó nhận một lưới {{side}} {{times}} {{side}} điểm ảnh.",
         "numbers": "Mỗi điểm có ba số đỏ, lục, lam từ 0 đến 255, nên một ảnh là {{numbers}} con số.",
         "patch": "Ô phóng to bên cạnh là {{patch}} {{times}} {{patch}} điểm ở giữa ảnh, kèm ba số của từng điểm."
+      },
+      "quality": {
+        "lead": "Trước khi huấn luyện, trợ lý soát dữ liệu kiểm tra {{count}} điều.",
+        "allOk": "Cả bốn điều đều đạt.",
+        "classes": "Dự án có {{count}} lớp, cần ít nhất 2 lớp.",
+        "samples": "Lớp ít ảnh huấn luyện nhất là {{name}} với {{count}} ảnh, nên có từ {{minimum}} ảnh.",
+        "balance": "{{big}} nhiều ảnh gấp {{ratio}} lần {{small}}, nên không quá {{limit}} lần.",
+        "test": "{{done}}/{{total}} lớp có ảnh kiểm tra.",
+        "samplesAll": "Lớp nào cũng có ít nhất {{count}} ảnh huấn luyện, nên có từ {{minimum}} ảnh.",
+        "balanced": "Các lớp có số ảnh huấn luyện bằng nhau, nên không chênh quá {{limit}} lần."
+      },
+      "backgrounds": {
+        "lead": "Mỗi chấm là độ sáng viền của một ảnh huấn luyện, từ 0 là tối đến 255 là sáng.",
+        "noShortcut": "Chỉ nhìn độ sáng nền thì phân biệt {{a}} và {{b}} đúng {{percent}} ảnh, chưa đủ thành lối tắt."
+      },
+      "features": {
+        "lead": "{{model}} biến mỗi ảnh thành {{dim}} con số đặc trưng. Ô càng sáng, số càng lớn.",
+        "compare": "Hai ảnh {{a}} giống nhau {{same}}, còn ảnh {{a}} và ảnh {{b}} chỉ giống {{other}}.",
+        "compareOdd": "Lần này ảnh {{a}} lại giống ảnh {{b}} ({{other}}) hơn ảnh {{a}} còn lại ({{same}}).",
+        "cosine": "Độ giống ở đây là cosine của hai vector: 1 là cùng hướng, 0 là không liên quan.",
+        "close": "Hai cặp ảnh giống nhau gần bằng nhau ({{same}} và {{other}}): chỉ nhìn đặc trưng, ảnh {{a}} và ảnh {{b}} còn khó tách."
+      },
+      "embedding": {
+        "lead": "Thu {{dim}} con số về 2 chiều thì mỗi ảnh thành một chấm, ảnh giống nhau nằm gần nhau.",
+        "nearest": "Với {{percent}} số ảnh, ảnh giống nó nhất cùng lớp với nó.",
+        "pca": "Hai trục PCA giữ được {{percent}} sự khác nhau giữa các ảnh."
       }
     },
     "canvas": {
@@ -2471,7 +2501,16 @@
       },
       "pixelCaption": "{{side}} × {{side}} điểm × 3 màu = {{numbers}} số",
       "creditLine": "Ảnh: {{list}}",
-      "creditsLead": "Các ảnh thật trong video dùng theo giấy phép mở:"
+      "creditsLead": "Các ảnh thật trong video dùng theo giấy phép mở:",
+      "pairLeak": "Ảnh Kiểm tra gần trùng ảnh Huấn luyện",
+      "pairSame": "Gần trùng trong cùng một tập",
+      "pairDiff": "dấu vân tay lệch {{bits}} bit",
+      "noPairs": "Không có cặp ảnh nào gần trùng",
+      "backgroundsAxis": "Độ sáng viền ảnh Huấn luyện (0 tối, 255 sáng)",
+      "cutLabel": "ngưỡng {{cut}}",
+      "similarTo": "giống ảnh 1",
+      "featureCaption": "{{dim}} số đặc trưng mỗi ảnh, ô sáng là số lớn",
+      "mapCaption": "Mỗi chấm là một ảnh (PCA 2 chiều)"
     },
     "panel": {
       "open": "Video bài giảng",
