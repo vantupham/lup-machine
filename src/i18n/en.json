@@ -2375,7 +2375,15 @@
         "learning-step": "One learning step",
         "prototypes": "Typical images",
         "mistakes": "Wrong guesses",
-        "cam": "Where the model looks"
+        "cam": "Where the model looks",
+        "new-image": "A new image",
+        "odd-image": "An odd image",
+        "notes-1": "Student notes",
+        "notes-2": "Student notes",
+        "notes-3": "Student notes",
+        "notes-4": "Student notes",
+        "notes-5": "Student notes",
+        "notes-6": "Student notes"
       },
       "title": {
         "intro": "The project {{name}} teaches a computer to tell {{count}} image classes apart: {{classes}}.",
@@ -2488,6 +2496,19 @@
         "mistake": "This image is really {{actual}}, so the red areas show where the model looked by mistake.",
         "correct": "Here the model is right: {{actual}}, with {{percent}} confidence.",
         "how": "Each cell sums {{dim}} activations of that region multiplied by the weights of class {{predicted}}."
+      },
+      "newImage": {
+        "lead": "Now we use the model on an image it never learned from: a {{actual}} image from the test set.",
+        "right": "It guesses {{predicted}} with {{percent}} confidence, which is right.",
+        "wrong": "It guesses {{predicted}} with {{percent}} confidence, which is wrong: the image is {{actual}}.",
+        "how": "Confidence is the softmax probability of the chosen class; all class probabilities add up to 100%."
+      },
+      "oddImage": {
+        "lead": "Given a plain grey image that belongs to no class, the model still picks {{predicted}} with {{percent}} confidence.",
+        "why": "The model only knows {{count}} classes, so it always picks one of them, even when the image fits none."
+      },
+      "notes": {
+        "lead": "The students' notes for this step: {{text}}"
       }
     },
     "canvas": {
@@ -2546,7 +2567,11 @@
       "guessLabel": "Guess: {{name}} ({{percent}})",
       "camLegend": "red: supports {{name}}, blue: against",
       "guessName": "Guess: {{name}}",
-      "confidenceLabel": "{{percent}} confident"
+      "confidenceLabel": "{{percent}} confident",
+      "notesTitle": "Student notes, step {{n}}",
+      "grayLabel": "Plain grey image ({{value}}, {{value}}, {{value}})",
+      "rightBadge": "Right",
+      "wrongBadge": "Wrong"
     },
     "panel": {
       "open": "Lecture video",

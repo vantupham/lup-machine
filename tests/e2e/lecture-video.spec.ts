@@ -97,6 +97,10 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   await expect(dialog.getByText(/^Một bước học: máy xem một lô \d+ ảnh\./)).toBeVisible();
   await dialog.getByRole('radio', { name: 'Khám phá' }).check();
   await expect(dialog.getByRole('heading', { name: 'Máy nhìn vào đâu' })).toBeVisible({ timeout: 60_000 });
+  // Bước 6: ảnh mới (ảnh Kiểm tra thật) và ảnh lạ toàn màu xám đo bằng MobileNet thật.
+  await expect(dialog.getByRole('heading', { name: 'Thử với ảnh mới' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Thử với ảnh lạ' })).toBeVisible({ timeout: 60_000 });
+  await expect(dialog.getByText(/máy vẫn chọn .+ với độ tin [\d,]+%\./)).toBeVisible();
 
   // Xuất video thật (WebCodecs H.264 trong Chromium) rồi đọc lại tệp MP4 bằng mediabunny.
   await dialog.getByRole('radio', { name: '16:9 (máy chiếu)' }).check();

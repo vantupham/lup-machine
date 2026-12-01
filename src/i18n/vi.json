@@ -2375,7 +2375,15 @@
         "learning-step": "Một bước học",
         "prototypes": "Ảnh tiêu biểu",
         "mistakes": "Ảnh đoán sai",
-        "cam": "Máy nhìn vào đâu"
+        "cam": "Máy nhìn vào đâu",
+        "new-image": "Thử với ảnh mới",
+        "odd-image": "Thử với ảnh lạ",
+        "notes-1": "Ghi chép của học sinh",
+        "notes-2": "Ghi chép của học sinh",
+        "notes-3": "Ghi chép của học sinh",
+        "notes-4": "Ghi chép của học sinh",
+        "notes-5": "Ghi chép của học sinh",
+        "notes-6": "Ghi chép của học sinh"
       },
       "title": {
         "intro": "Dự án {{name}} dạy máy phân biệt {{count}} lớp ảnh: {{classes}}.",
@@ -2488,6 +2496,19 @@
         "mistake": "Ảnh này thật ra là {{actual}}, nên vùng đỏ cho biết máy đã nhìn nhầm vào đâu.",
         "correct": "Ở ảnh này máy đoán đúng {{actual}} với độ tin {{percent}}.",
         "how": "Mỗi ô là tổng {{dim}} kích hoạt của vùng đó nhân với trọng số của lớp {{predicted}}."
+      },
+      "newImage": {
+        "lead": "Bây giờ dùng mô hình với một ảnh nó chưa từng học: một ảnh {{actual}} trong tập kiểm tra.",
+        "right": "Máy đoán {{predicted}} với độ tin {{percent}}, đúng.",
+        "wrong": "Máy đoán {{predicted}} với độ tin {{percent}}, sai: ảnh này là {{actual}}.",
+        "how": "Độ tin là xác suất softmax của lớp máy chọn; xác suất các lớp cộng lại bằng 100%."
+      },
+      "oddImage": {
+        "lead": "Với một ảnh chỉ toàn màu xám, không thuộc lớp nào, máy vẫn chọn {{predicted}} với độ tin {{percent}}.",
+        "why": "Mô hình chỉ biết {{count}} lớp nên luôn chọn một trong số đó, kể cả khi ảnh chẳng thuộc lớp nào."
+      },
+      "notes": {
+        "lead": "Ghi chép của học sinh ở bước này: {{text}}"
       }
     },
     "canvas": {
@@ -2546,7 +2567,11 @@
       "guessLabel": "Máy đoán: {{name}} ({{percent}})",
       "camLegend": "đỏ: ủng hộ {{name}}, xanh: chống lại",
       "guessName": "Máy đoán: {{name}}",
-      "confidenceLabel": "tin {{percent}}"
+      "confidenceLabel": "tin {{percent}}",
+      "notesTitle": "Ghi chép của học sinh, bước {{n}}",
+      "grayLabel": "Ảnh toàn màu xám ({{value}}, {{value}}, {{value}})",
+      "rightBadge": "Đúng",
+      "wrongBadge": "Sai"
     },
     "panel": {
       "open": "Video bài giảng",

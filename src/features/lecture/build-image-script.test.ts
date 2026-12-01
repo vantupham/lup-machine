@@ -92,6 +92,13 @@ function baseInput(overrides: Partial<ImageLectureInput> = {}): ImageLectureInpu
       ['c2-2', 'c2-0'],
     ],
     cam: { imageId: 'i9', actual: 1, predicted: 2, confidence: 0.91, map: Array.from({ length: 49 }, (_, i) => i - 20), side: 7 },
+    newImage: { imageId: 'c0-4', actual: 0, probabilities: [0.86, 0.09, 0.05] },
+    oddImage: { gray: 128, probabilities: [0.12, 0.7, 0.18] },
+    notes: [
+      { step: 'data', text: 'Em chụp thêm 10 ảnh lá khỏe.' },
+      { step: 'evaluate', text: 'Gỉ sắt hay bị nhầm.' },
+      { step: 'use', text: '   ' },
+    ],
     modelCard: null,
     level: 'explore',
     includeStudentWriting: false,
@@ -110,11 +117,11 @@ describe('buildImageLecture', () => {
 
   test('đủ các cảnh theo thứ tự khi có dữ liệu cho từng cảnh', () => {
     const script = buildImageLecture(vi, 'vi', baseInput());
-    expect(sceneIds(script!)).toEqual(['title', 'data', 'pixels', 'quality', 'data-check', 'backgrounds', 'network', 'features', 'embedding', 'training', 'prototypes', 'experiments', 'evaluation', 'mistakes', 'cam', 'limits', 'summary', 'credits', 'outro']);
+    expect(sceneIds(script!)).toEqual(['title', 'data', 'pixels', 'quality', 'data-check', 'backgrounds', 'network', 'features', 'embedding', 'training', 'prototypes', 'experiments', 'evaluation', 'mistakes', 'cam', 'new-image', 'odd-image', 'limits', 'summary', 'credits', 'outro']);
   });
 
   test('bỏ cảnh Kiểm tra dữ liệu khi chưa soi, bỏ cảnh Thí nghiệm khi mới chạy một lần, bỏ Đánh giá khi không có dự đoán', () => {
-    const script = buildImageLecture(vi, 'vi', baseInput({ dataChecks: null, runs: [run(1, 0.722)], evaluation: null, vectors: new Map(), featureSummary: null, learningStep: null, prototypes: null, cam: null }));
+    const script = buildImageLecture(vi, 'vi', baseInput({ dataChecks: null, runs: [run(1, 0.722)], evaluation: null, vectors: new Map(), featureSummary: null, learningStep: null, prototypes: null, cam: null, newImage: null, oddImage: null }));
     expect(sceneIds(script!)).toEqual(['title', 'data', 'pixels', 'quality', 'network', 'training', 'limits', 'summary', 'credits', 'outro']);
   });
 
@@ -224,6 +231,8 @@ describe('buildImageLecture', () => {
       ['evaluation', 5],
       ['mistakes', 5],
       ['cam', 5],
+      ['new-image', 6],
+      ['odd-image', 6],
       ['limits', 6],
       ['summary', null],
       ['credits', null],
@@ -391,6 +400,43 @@ describe('buildImageLecture', () => {
     expect(text).toContain('về phía Đốm góc');
     expect(text).toContain('thật ra là Gỉ sắt');
     expect(script.images.map((r) => r.id)).toEqual(expect.arrayContaining(['i9', 'c0-3', 'c1-2']));
+  });
+
+  test('Bước 6: ảnh mới đoán đúng / sai đọc đúng; ảnh lạ nêu lớp máy vẫn chọn; Giới hạn không nhắc lại', () => {
+    const script = buildImageLecture(vi, 'vi', baseInput())!;
+    const fresh = script.scenes.find((s) => s.id === 'new-image')!;
+    expect(fresh.lines.map((l) => l.display).join(' ')).toContain('Máy đoán Lá khỏe với độ tin 86%, đúng.');
+    const odd = script.scenes.find((s) => s.id === 'odd-image')!;
+    expect(odd.lines.map((l) => l.display).join(' ')).toContain('máy vẫn chọn Gỉ sắt với độ tin 70%');
+    expect(script.scenes.find((s) => s.id === 'limits')!.lines.map((l) => l.display).join(' ')).not.toContain('chỉ biết 3 lớp này');
+    const wrong = buildImageLecture(vi, 'vi', baseInput({ newImage: { imageId: 'c1-4', actual: 1, probabilities: [0.6, 0.3, 0.1] } }))!;
+    expect(wrong.scenes.find((s) => s.id === 'new-image')!.lines.map((l) => l.display).join(' ')).toContain('sai: ảnh này là Gỉ sắt');
+    expect(script.images.map((r) => r.id)).toContain('c0-4');
+  });
+
+  test('ghi chép: mặc định không có; bật lên thì đặt ngay sau cảnh cuối của đúng bước, bỏ ghi chép rỗng', () => {
+    expect(sceneIds(buildImageLecture(vi, 'vi', baseInput())!).some((id) => id.startsWith('notes-'))).toBe(false);
+    const script = buildImageLecture(vi, 'vi', baseInput({ includeStudentWriting: true }))!;
+    const ids = sceneIds(script);
+    expect(ids.indexOf('notes-1')).toBe(ids.indexOf('pixels') + 1);
+    expect(ids.indexOf('notes-5')).toBe(ids.indexOf('cam') + 1);
+    expect(ids).not.toContain('notes-6');
+    const note = script.scenes.find((s) => s.id === 'notes-1')!;
+    expect(note.step).toBe(1);
+    expect(note.lines[0]!.display).toContain('Em chụp thêm 10 ảnh lá khỏe.');
+    expect(note.lines[0]!.spoken).toContain('mười ảnh');
+  });
+
+  test('tắt ô chữ học sinh viết: dự án có ghi chép cũng không có chữ nào của ghi chép trong video', () => {
+    const text = allText(buildImageLecture(vi, 'vi', baseInput({ includeStudentWriting: false }))!);
+    expect(text).not.toContain('Em chụp thêm');
+    expect(text).not.toContain('Gỉ sắt hay bị nhầm.');
+  });
+
+  test('ghi chép có chuỗi giống lệnh dịch $t(...) vẫn giữ nguyên chữ (i18next không lồng dịch trong biến)', () => {
+    const notes = [{ step: 'data', text: 'Thử $t(lecture.image.title.goal) xem.' }];
+    const note = buildImageLecture(vi, 'vi', baseInput({ includeStudentWriting: true, notes }))!.scenes.find((s) => s.id === 'notes-1')!;
+    expect(note.lines[0]!.display).toContain('Thử $t(lecture.image.title.goal) xem.');
   });
 
   test('cảnh mang theo số liệu để dựng hình', () => {

@@ -105,10 +105,13 @@ function script(): LectureScript {
     ]),
     learningStep: { imageId: 'a1', label: 0, before: [0.4, 0.3, 0.3], after: [0.5, 0.25, 0.25], lossBefore: 0.92, lossAfter: 0.69, batchSize: 16 },
     prototypes: [['a1'], ['b1'], ['c1']],
+    newImage: { imageId: 'a1', actual: 0, probabilities: [0.8, 0.15, 0.05] },
+    oddImage: { gray: 128, probabilities: [0.2, 0.5, 0.3] },
+    notes: [{ step: 'check', text: 'Nền ảnh lá khỏe sáng hơn hẳn, cần chụp thêm nền tối.' }],
     cam: { imageId: 'b', actual: 1, predicted: 0, confidence: 0.85, map: Array.from({ length: 49 }, (_, i) => (i % 7) - 3), side: 7 },
     modelCard: null,
     level: 'expert',
-    includeStudentWriting: false,
+    includeStudentWriting: true,
   };
   return buildImageLecture(i18n.getFixedT('vi'), 'vi', input)!;
 }
@@ -164,7 +167,7 @@ describe('renderFrame', () => {
   test.each(['16:9', '9:16'] as const)('%s: vẽ được mọi cảnh ở đầu, giữa, cuối, toạ độ luôn hữu hạn', (aspect) => {
     const s = script();
     const timeline = buildTimeline(s, aspect);
-    expect(s.scenes.map((x) => x.visual.kind)).toEqual(['title', 'data', 'pixels', 'quality', 'data-check', 'backgrounds', 'network', 'embedding', 'training', 'learning-step', 'prototypes', 'experiments', 'evaluation', 'mistakes', 'cam', 'limits', 'summary', 'credits', 'outro']);
+    expect(s.scenes.map((x) => x.visual.kind)).toEqual(['title', 'data', 'pixels', 'quality', 'data-check', 'backgrounds', 'notes', 'network', 'embedding', 'training', 'learning-step', 'prototypes', 'experiments', 'evaluation', 'mistakes', 'cam', 'new-image', 'odd-image', 'limits', 'summary', 'credits', 'outro']);
     for (const scene of timeline.scenes) {
       for (const f of [0, 0.5, 1]) {
         const { ctx, texts, badCoords } = fakeContext();
