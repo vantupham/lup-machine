@@ -1,6 +1,6 @@
 import type { ClassRecord, RunRecord, SampleRecord } from '@/storage/db';
 import type { SamplePrediction } from '@/features/studio/image/lab/lab-data';
-import { imageLectureInput, testEvaluation, type ImageLectureSources } from './image-lecture-input';
+import { featureItems, imageLectureInput, testEvaluation, type ImageLectureSources } from './image-lecture-input';
 
 const classes: ClassRecord[] = [
   { id: 'c1', projectId: 'p', name: 'Mèo', order: 0, createdAt: '' },
@@ -48,6 +48,8 @@ function sources(overrides: Partial<ImageLectureSources> = {}): ImageLectureSour
       ]),
     },
     deepCheck: null,
+    vectors: new Map(),
+    featureSummary: null,
     modelCard: null,
     level: 'explore',
     includeStudentWriting: false,
@@ -98,10 +100,46 @@ describe('imageLectureInput', () => {
             { a: 0, b: 1, accuracy: 0.95, cut: 100, gap: 60, brighter: 1, isShortcut: true },
             { a: 0, b: 1, accuracy: 0.7, cut: 100, gap: 10, brighter: 0, isShortcut: false },
           ],
+          images: [
+            { id: 'a', label: 0, split: 'train', border: 30 },
+            { id: 'b', label: 0, split: 'test', border: 35 },
+            { id: 'c', label: 1, split: 'train', border: 200 },
+            { id: 'd', label: 1, split: 'train', border: 210 },
+            { id: 'e', label: 1, split: 'test', border: 190 },
+          ],
         },
       }),
     );
-    expect(input.dataChecks).toEqual({ leakPairs: 2, sameSplitPairs: 1, shortcut: { a: 'Mèo', b: 'Chó', accuracy: 0.95 } });
+    expect(input.dataChecks).toEqual({
+      leakPairs: 2,
+      sameSplitPairs: 1,
+      pairs: [
+        { a: 'a', b: 'b', isLeak: true, diff: 3 },
+        { a: 'c', b: 'd', isLeak: false, diff: 5 },
+        { a: 'b', b: 'e', isLeak: true, diff: 2 },
+      ],
+      // Chỉ ảnh Huấn luyện.
+      borders: [
+        { label: 0, border: 30 },
+        { label: 1, border: 200 },
+        { label: 1, border: 210 },
+      ],
+      background: { a: 0, b: 1, accuracy: 0.95, cut: 100, isShortcut: true },
+    });
+  });
+
+  test('bản đồ: chỉ ảnh đã có vector, theo thứ tự Studio; quá nhiều thì lấy đều cách quãng', () => {
+    const vectors = new Map([
+      ['a', Float32Array.from([1])],
+      ['c', Float32Array.from([2])],
+      ['e', Float32Array.from([3])],
+    ]);
+    expect(featureItems(classes, samples, vectors).map((i) => [i.id, i.label])).toEqual([
+      ['a', 0],
+      ['c', 1],
+      ['e', 1],
+    ]);
+    expect(featureItems(classes, samples, vectors, 2).map((i) => i.id)).toEqual(['a', 'c']);
   });
 
   test('chưa soi xong thì không có cảnh Soi kỹ', () => {

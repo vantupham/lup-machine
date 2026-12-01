@@ -2367,7 +2367,11 @@
         "summary": "Summary",
         "outro": "The end",
         "pixels": "An image is a table of numbers",
-        "credits": "Image credits"
+        "credits": "Image credits",
+        "quality": "Data review",
+        "backgrounds": "Background brightness",
+        "features": "Feature vectors",
+        "embedding": "Map of images"
       },
       "title": {
         "intro": "The project {{name}} teaches a computer to tell {{count}} image classes apart: {{classes}}.",
@@ -2376,15 +2380,15 @@
       "data": {
         "total": "The project has {{total}} images: {{train}} for training and {{test}} for testing.",
         "perClass": "{{name}}: {{train}} training images, {{test}} test images.",
-        "imbalance": "{{big}} has {{ratio}} times as many images as {{small}}, so the model may lean towards it.",
         "noTest": "There are no test images yet, so we cannot tell how well it handles new images.",
         "why": "Test images are like an exam: the computer never sees them while learning."
       },
       "check": {
-        "ok": "The image check found no near duplicates and no background shortcut.",
+        "ok": "Checking every image found no near-duplicate pairs.",
         "leak": "{{count}} pairs of test images nearly match training images, so the test score may be too high.",
         "same": "{{count}} pairs of near-duplicate images sit in the same split and add little.",
-        "shortcut": "Background brightness alone separates {{a}} and {{b}} for {{percent}} of training images. The model may learn the background instead of the object."
+        "shortcut": "Background brightness alone separates {{a}} and {{b}} for {{percent}} of training images. The model may learn the background instead of the object.",
+        "how": "Two images count as near duplicates when their 16 {{times}} 16 fingerprints differ by at most {{bits}} bits."
       },
       "network": {
         "features": "Each image goes through {{model}}, a network already trained on many images, and becomes {{dim}} feature numbers.",
@@ -2433,6 +2437,32 @@
         "grid": "The computer does not see the object: it receives a grid of {{side}} {{times}} {{side}} pixels.",
         "numbers": "Each pixel has three numbers for red, green and blue from 0 to 255, so one image is {{numbers}} numbers.",
         "patch": "The zoomed box shows {{patch}} {{times}} {{patch}} pixels from the centre, with the three numbers of each pixel."
+      },
+      "quality": {
+        "lead": "Before training, the data assistant checks {{count}} things.",
+        "allOk": "All four checks pass.",
+        "classes": "The project has {{count}} classes; at least 2 are needed.",
+        "samples": "The class with the fewest training images is {{name}} with {{count}}; {{minimum}} or more is better.",
+        "balance": "{{big}} has {{ratio}} times as many images as {{small}}; keep it within {{limit}} times.",
+        "test": "{{done}}/{{total}} classes have test images.",
+        "samplesAll": "Every class has at least {{count}} training images; {{minimum}} or more is better.",
+        "balanced": "All classes have the same number of training images; keep them within {{limit}} times."
+      },
+      "backgrounds": {
+        "lead": "Each dot is the border brightness of one training image, from 0 (dark) to 255 (bright).",
+        "noShortcut": "Background brightness alone separates {{a}} and {{b}} for {{percent}} of images, not enough for a shortcut."
+      },
+      "features": {
+        "lead": "{{model}} turns each image into {{dim}} feature numbers. Brighter cells mean larger numbers.",
+        "compare": "The two {{a}} images have similarity {{same}}, while the {{a}} and {{b}} images have only {{other}}.",
+        "compareOdd": "This time the {{a}} image is closer to the {{b}} image ({{other}}) than to the other {{a}} image ({{same}}).",
+        "cosine": "Similarity here is the cosine of two vectors: 1 means the same direction, 0 means unrelated.",
+        "close": "Both pairs are almost equally similar ({{same}} and {{other}}): by features alone, {{a}} and {{b}} images are hard to tell apart."
+      },
+      "embedding": {
+        "lead": "Squeezing {{dim}} numbers into 2 dimensions turns each image into a dot; similar images sit close together.",
+        "nearest": "For {{percent}} of images, the most similar image is in the same class.",
+        "pca": "The two PCA axes keep {{percent}} of the differences between images."
       }
     },
     "canvas": {
@@ -2471,7 +2501,16 @@
       },
       "pixelCaption": "{{side}} × {{side}} pixels × 3 colours = {{numbers}} numbers",
       "creditLine": "Photos: {{list}}",
-      "creditsLead": "Real photos in this video are used under open licences:"
+      "creditsLead": "Real photos in this video are used under open licences:",
+      "pairLeak": "Test image nearly matches a training image",
+      "pairSame": "Near duplicates in the same split",
+      "pairDiff": "fingerprints differ by {{bits}} bits",
+      "noPairs": "No near-duplicate pairs",
+      "backgroundsAxis": "Border brightness of training images (0 dark, 255 bright)",
+      "cutLabel": "cut {{cut}}",
+      "similarTo": "similar to image 1",
+      "featureCaption": "{{dim}} feature numbers per image, bright = large",
+      "mapCaption": "Each dot is one image (2D PCA)"
     },
     "panel": {
       "open": "Lecture video",

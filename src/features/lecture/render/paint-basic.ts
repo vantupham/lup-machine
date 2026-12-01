@@ -142,46 +142,6 @@ export const paintData: Painter<'data'> = (ctx, visual, rect, progress, env) => 
   ctx.fillText(env.t(`${K}.test`), testX + fonts.small * 1.4, ly);
 };
 
-/** Thẻ số lớn: một con số và dòng giải thích (màu cảnh báo khi > 0). */
-function drawStatCard(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, value: string, label: string, isWarning: boolean, fonts: { hero: number; small: number }): void {
-  ctx.fillStyle = C.surface;
-  ctx.strokeStyle = C.rule;
-  ctx.lineWidth = 2;
-  ctx.fillRect(x, y, w, h);
-  ctx.strokeRect(x, y, w, h);
-  ctx.textAlign = 'center';
-  ctx.fillStyle = isWarning ? C.danger : C.accent;
-  ctx.font = font(Math.round(fonts.hero * 0.6), 700);
-  ctx.textBaseline = 'middle';
-  ctx.fillText(value, x + w / 2, y + h * 0.38);
-  ctx.fillStyle = C.ink;
-  ctx.font = font(fonts.small);
-  drawLines(ctx, wrapToWidth(ctx, label, w * 0.86), x + w / 2, y + h * 0.62, fonts.small * 1.3);
-  ctx.textAlign = 'left';
-}
-
-export const paintDataCheck: Painter<'data-check'> = (ctx, visual, rect, progress, env) => {
-  const { fonts } = env.layout;
-  const cards = [
-    { value: formatNumber(env, visual.leakPairs), label: env.t(`${K}.leakPairs`), isWarning: visual.leakPairs > 0 },
-    { value: formatNumber(env, visual.sameSplitPairs), label: env.t(`${K}.samePairs`), isWarning: visual.sameSplitPairs > 0 },
-    visual.shortcutAccuracy === null
-      ? { value: env.t(`${K}.none`), label: env.t(`${K}.shortcut`), isWarning: false }
-      : { value: formatPercent(env, visual.shortcutAccuracy, 0), label: env.t(`${K}.shortcut`), isWarning: true },
-  ];
-  const isRow = rect.w > rect.h;
-  const gap = fonts.body;
-  const w = isRow ? (rect.w - gap * 2) / 3 : rect.w * 0.8;
-  const h = isRow ? Math.min(rect.h * 0.75, w * 0.8) : (rect.h - gap * 2) / 3;
-  cards.forEach((card, i) => {
-    ctx.globalAlpha = ease(progress, i * 0.06, 0.12 + i * 0.06);
-    const x = isRow ? rect.x + i * (w + gap) : rect.x + (rect.w - w) / 2;
-    const y = isRow ? rect.y + (rect.h - h) / 2 : rect.y + i * (h + gap);
-    drawStatCard(ctx, x, y, w, h, card.value, card.label, card.isWarning, fonts);
-  });
-  ctx.globalAlpha = 1;
-};
-
 export const paintLimits: Painter<'limits'> = (ctx, visual, rect, progress, env) => {
   const { fonts } = env.layout;
   const box = Math.min(rect.w, rect.h) * 0.32;

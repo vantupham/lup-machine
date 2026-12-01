@@ -1,9 +1,21 @@
 import i18n from '@/i18n';
 import type { ScoredItem } from '@/core/ml/findings';
 import { buildImageLecture, pickThumbs, type ImageLectureInput, type LectureRun } from './build-image-script';
+import { summarizeFeatures } from '@/core/lecture/feature-summary';
 import type { LectureScript } from './lecture-script';
 
 const vi = i18n.getFixedT('vi');
+
+/** Vector giả có cấu trúc: mỗi lớp nổi ở một nhóm chiều riêng (ảnh cùng lớp giống nhau hơn). */
+const ITEMS = [0, 1, 2].flatMap((c) =>
+  Array.from({ length: 5 }, (_, i) => {
+    const v = new Float32Array(12);
+    for (let j = 0; j < 4; j++) v[c * 4 + j] = 1 + 0.1 * ((i + j) % 3);
+    v[(c * 4 + 5) % 12] = 0.2 * i;
+    return { id: `c${c}-${i}`, label: c, vector: v };
+  }),
+);
+const VECTORS = new Map(ITEMS.map((item) => [item.id, item.vector]));
 const en = i18n.getFixedT('en');
 
 function metrics(epochs: number, finalTrain: number, finalTest: number | null) {
@@ -61,7 +73,18 @@ function baseInput(overrides: Partial<ImageLectureInput> = {}): ImageLectureInpu
     ),
     runs: [run(1, 0.611), run(2, 0.722, { guess: { testAccuracy: 0.8 }, conclusion: 'Em nghĩ cần thêm ảnh gỉ sắt.' })],
     evaluation: { items: items() },
-    dataChecks: { sameSplitPairs: 0, leakPairs: 2, shortcut: null },
+    dataChecks: {
+      sameSplitPairs: 0,
+      leakPairs: 2,
+      pairs: [
+        { a: 'c0-4', b: 'c0-3', isLeak: true, diff: 4 },
+        { a: 'c1-4', b: 'c1-2', isLeak: true, diff: 9 },
+      ],
+      borders: [0, 1, 2].flatMap((label) => [40, 60, 80, 100].map((b) => ({ label, border: b + label * 5 }))),
+      background: { a: 0, b: 2, accuracy: 0.625, cut: 70, isShortcut: false },
+    },
+    vectors: VECTORS,
+    featureSummary: summarizeFeatures(ITEMS),
     modelCard: null,
     level: 'explore',
     includeStudentWriting: false,
@@ -80,12 +103,12 @@ describe('buildImageLecture', () => {
 
   test('đủ các cảnh theo thứ tự khi có dữ liệu cho từng cảnh', () => {
     const script = buildImageLecture(vi, 'vi', baseInput());
-    expect(sceneIds(script!)).toEqual(['title', 'data', 'pixels', 'data-check', 'network', 'training', 'experiments', 'evaluation', 'limits', 'summary', 'credits', 'outro']);
+    expect(sceneIds(script!)).toEqual(['title', 'data', 'pixels', 'quality', 'data-check', 'backgrounds', 'network', 'features', 'embedding', 'training', 'experiments', 'evaluation', 'limits', 'summary', 'credits', 'outro']);
   });
 
   test('bỏ cảnh Kiểm tra dữ liệu khi chưa soi, bỏ cảnh Thí nghiệm khi mới chạy một lần, bỏ Đánh giá khi không có dự đoán', () => {
-    const script = buildImageLecture(vi, 'vi', baseInput({ dataChecks: null, runs: [run(1, 0.722)], evaluation: null }));
-    expect(sceneIds(script!)).toEqual(['title', 'data', 'pixels', 'network', 'training', 'limits', 'summary', 'credits', 'outro']);
+    const script = buildImageLecture(vi, 'vi', baseInput({ dataChecks: null, runs: [run(1, 0.722)], evaluation: null, vectors: new Map(), featureSummary: null }));
+    expect(sceneIds(script!)).toEqual(['title', 'data', 'pixels', 'quality', 'network', 'training', 'limits', 'summary', 'credits', 'outro']);
   });
 
   test('không còn biến {{...}} chưa điền, ở cả hai ngôn ngữ và hai mức', () => {
@@ -182,8 +205,12 @@ describe('buildImageLecture', () => {
       ['title', null],
       ['data', 1],
       ['pixels', 1],
+      ['quality', 2],
       ['data-check', 2],
+      ['backgrounds', 2],
       ['network', 3],
+      ['features', 3],
+      ['embedding', 3],
       ['training', 4],
       ['experiments', 4],
       ['evaluation', 5],
@@ -226,6 +253,83 @@ describe('buildImageLecture', () => {
     expect(lines.map((l) => l.display).join(' ')).toContain('150.528');
     expect(lines[0]!.spoken).toContain('hai trăm hai mươi tư nhân hai trăm hai mươi tư');
     expect(lines).toHaveLength(3);
+  });
+
+  test('Soát dữ liệu: đúng ngưỡng của trợ lý trong Studio; chưa đạt thì đọc lý do', () => {
+    const ok = buildImageLecture(vi, 'vi', baseInput())!.scenes.find((s) => s.id === 'quality')!;
+    // Mỗi lớp 24 ảnh huấn luyện, 6 ảnh kiểm tra: cả bốn quy tắc đều đạt.
+    expect(ok.visual).toMatchObject({ kind: 'quality', rows: [{ ok: true }, { ok: true }, { ok: true }, { ok: true }] });
+    expect(ok.lines.map((l) => l.display)).toContain('Cả bốn điều đều đạt.');
+    if (ok.visual.kind !== 'quality') throw new Error('sai loại cảnh');
+    expect(ok.visual.rows.map((r) => r.text)).toEqual([
+      'Dự án có 3 lớp, cần ít nhất 2 lớp.',
+      'Lớp nào cũng có ít nhất 24 ảnh huấn luyện, nên có từ 10 ảnh.',
+      'Các lớp có số ảnh huấn luyện bằng nhau, nên không chênh quá 2 lần.',
+      '3/3 lớp có ảnh kiểm tra.',
+    ]);
+    const few = buildImageLecture(vi, 'vi', baseInput({ counts: [{ train: 30, test: 6 }, { train: 6, test: 0 }, { train: 24, test: 6 }] }))!.scenes.find((s) => s.id === 'quality')!;
+    const text = few.lines.map((l) => l.display).join(' ');
+    expect(text).toContain('Gỉ sắt');
+    expect(text).toContain('6 ảnh');
+    expect(text).toContain('gấp 5 lần');
+    expect(text).toContain('2/3 lớp có ảnh kiểm tra');
+  });
+
+  test('Soi kỹ: đặt cặp ảnh rò rỉ thật cạnh nhau; Độ sáng nền: giá trị từng ảnh theo lớp', () => {
+    const script = buildImageLecture(vi, 'vi', baseInput({ level: 'expert' }))!;
+    const check = script.scenes.find((s) => s.id === 'data-check')!;
+    expect(check.visual).toMatchObject({ kind: 'data-check', pairs: [{ a: 'c0-4', b: 'c0-3', isLeak: true }, { a: 'c1-4', b: 'c1-2' }] });
+    expect(check.lines.map((l) => l.display).join(' ')).toContain('16 × 16');
+    expect(script.images.map((r) => r.id)).toEqual(expect.arrayContaining(['c0-4', 'c0-3', 'c1-4', 'c1-2']));
+    const bg = script.scenes.find((s) => s.id === 'backgrounds')!;
+    expect(bg.visual).toMatchObject({ kind: 'backgrounds', values: [[40, 60, 80, 100], [45, 65, 85, 105], [50, 70, 90, 110]] });
+    expect(bg.lines.map((l) => l.display).join(' ')).toContain('chưa đủ thành lối tắt');
+  });
+
+  test('Vector đặc trưng: ba ảnh thật, độ giống cosine đo được; cùng lớp giống hơn khác lớp', () => {
+    const script = buildImageLecture(vi, 'vi', baseInput({ level: 'expert' }))!;
+    const visual = script.scenes.find((s) => s.id === 'features')!.visual;
+    if (visual.kind !== 'features') throw new Error('sai loại cảnh');
+    expect(visual.items.map((i) => i.imageId)).toEqual(['c0-0', 'c0-1', 'c1-0']);
+    expect(visual.items[0]!.values).toHaveLength(12);
+    expect(visual.sameClass).toBeGreaterThan(visual.otherClass);
+    const text = script.scenes.find((s) => s.id === 'features')!.lines.map((l) => l.display).join(' ');
+    expect(text).toContain('chỉ giống');
+    expect(text).toContain('cosine');
+  });
+
+  test('Bản đồ các ảnh: mọi ảnh có vector, 3 ảnh minh họa; tỉ lệ ảnh giống nhất cùng lớp', () => {
+    const script = buildImageLecture(vi, 'vi', baseInput({ level: 'expert' }))!;
+    const scene = script.scenes.find((s) => s.id === 'embedding')!;
+    expect(scene.visual).toMatchObject({ kind: 'embedding', highlights: ['c0-0', 'c1-0', 'c2-0'] });
+    if (scene.visual.kind === 'embedding') expect(scene.visual.points).toHaveLength(15);
+    const text = scene.lines.map((l) => l.display).join(' ');
+    expect(text).toContain('100% số ảnh');
+    expect(text).toContain('PCA');
+  });
+
+  test('hai độ giống gần bằng nhau thì không nói "chỉ giống" (dùng câu trung tính)', () => {
+    const same = Float32Array.from([1, 0.02, 0]);
+    const vectors = new Map<string, ArrayLike<number>>([
+      ['c0-0', Float32Array.from([1, 0, 0])],
+      ['c0-1', same],
+      ['c1-0', Float32Array.from([1, 0.021, 0])],
+    ]);
+    const text = buildImageLecture(vi, 'vi', baseInput({ vectors }))!.scenes.find((s) => s.id === 'features')!.lines.map((l) => l.display).join(' ');
+    expect(text).not.toContain('chỉ giống');
+    expect(text).toContain('gần bằng nhau');
+  });
+
+  test('cân bằng chỉ xét lớp có ảnh; tỉ lệ vượt ngưỡng không hiện thành đúng ngưỡng', () => {
+    const scene = buildImageLecture(vi, 'vi', baseInput({ counts: [{ train: 51, test: 5 }, { train: 25, test: 5 }, { train: 0, test: 0 }] }))!.scenes.find((s) => s.id === 'quality')!;
+    const text = scene.lines.map((l) => l.display).join(' ');
+    expect(text).toContain('gấp 2,04 lần');
+  });
+
+  test('chưa có vector (chưa trích đặc trưng) thì bỏ hai cảnh Vector và Bản đồ', () => {
+    const script = buildImageLecture(vi, 'vi', baseInput({ vectors: new Map(), featureSummary: null }))!;
+    expect(sceneIds(script)).not.toContain('features');
+    expect(sceneIds(script)).not.toContain('embedding');
   });
 
   test('cảnh mang theo số liệu để dựng hình', () => {
