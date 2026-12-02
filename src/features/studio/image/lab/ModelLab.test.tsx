@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import i18n from '@/i18n';
 import { FEATURE_MODEL_ID } from '@/core/ml/feature-model';
@@ -57,10 +57,13 @@ vi.mock('../feature-loader.browser', () => ({
   })),
 }));
 
-// Huấn luyện 50 epoch kèm vẽ lại biểu đồ trong jsdom mất vài giây.
 // Huấn luyện 50 epoch trong jsdom mất vài giây, và lâu hơn nhiều khi cả bộ kiểm thử chạy song song.
 vi.setConfig({ testTimeout: 40_000 });
 const SLOW_WAIT = { timeout: 25_000 };
+// Mỗi lần render ModelLab có ~1000 nút DOM: trên CI (nhiều tệp chạy song song) một lượt findBy/waitFor
+// có thể quá 1 giây mặc định dù giao diện không sai. Đã lỗi chập chờn 3 lần ở 3 test khác nhau
+// ("tất cả ảnh đã có vector", "các lớp đã đổi", "Chạy lại lần 1"): cho mọi lượt chờ 10 giây.
+configure({ asyncUtilTimeout: 10_000 });
 
 let repos: TestRepositories;
 let projectId: string;
