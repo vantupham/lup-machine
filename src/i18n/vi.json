@@ -2847,7 +2847,29 @@
       "styleChildNote": "Kiểu trẻ em là giọng máy được nâng cao độ, không phải giọng một em bé thật.",
       "styleAdult": "Người lớn",
       "style": "Kiểu giọng máy",
-      "creditsTitle": "Ghi công"
+      "creditsTitle": "Ghi công",
+      "dialogue": "Hỏi–đáp: bạn nhỏ hỏi (giọng kiểu trẻ em), giọng người lớn trả lời",
+      "childAsks": "Bạn nhỏ hỏi: {{question}}"
+    },
+    "dialogue": {
+      "data": "Máy học bằng gì vậy?",
+      "pixels": "Máy có nhìn thấy chiếc lá giống mình không?",
+      "quality": "Sao phải soát dữ liệu trước khi học?",
+      "data-check": "Ảnh bị trùng thì có sao không?",
+      "backgrounds": "Máy có nhìn nhầm vào nền không?",
+      "network": "Máy tìm dấu hiệu trong ảnh bằng cách nào?",
+      "features": "Dấu hiệu của mỗi ảnh trông thế nào?",
+      "embedding": "Ảnh giống nhau có nằm gần nhau không?",
+      "training": "Máy học xong thì giỏi chưa?",
+      "prototypes": "Máy thấy ảnh nào đúng chất nhất?",
+      "experiments": "Học lại nhiều lần có giỏi hơn không?",
+      "evaluation": "Máy làm bài kiểm tra được bao nhiêu?",
+      "mistakes": "Máy có đoán sai không?",
+      "cam": "Sao máy lại đoán sai vậy?",
+      "new-image": "Cho máy xem ảnh mới thì sao?",
+      "odd-image": "Nếu ảnh chẳng giống loại nào thì máy làm sao?",
+      "limits": "Vậy máy có lúc nào sai không?",
+      "summary": "Vậy tóm lại máy giỏi đến đâu?"
     }
   }
 }

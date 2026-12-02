@@ -30,6 +30,17 @@ function renderScenes(recorder: RecorderState, voices = new Map<string, SceneVoi
 }
 
 describe('VoiceScenes', () => {
+  test('hỏi–đáp: câu hỏi của bạn nhỏ ghi rõ, không tính vào lời người dùng tự thu (không báo "lời đã đổi")', () => {
+    const asked: LectureScript = {
+      ...script,
+      scenes: [{ ...script.scenes[0]!, lines: [{ display: 'Máy học bằng gì vậy?', spoken: 'Máy học bằng gì vậy?', speaker: 'child' }, ...script.scenes[0]!.lines] }, script.scenes[1]!],
+    };
+    const handlers = { onRecord: vi.fn(), onStop: vi.fn(), onRemove: vi.fn() };
+    render(<VoiceScenes script={asked} voices={new Map([['title', voice('title', 'Xin chào các em.')]])} recorder={{ phase: 'idle' }} {...handlers} />);
+    expect(screen.getByText('Bạn nhỏ hỏi: Máy học bằng gì vậy?')).toBeInTheDocument();
+    expect(screen.queryByText('Lời đã đổi sau khi thu. Nên thu lại cảnh này.')).not.toBeInTheDocument();
+  });
+
   test('cảnh chưa thu mà giọng máy đọc thay thì ghi rõ; cảnh đã thu thì không', () => {
     renderScenes({ phase: 'idle' }, new Map([['title', voice('title', 'Xin chào các em.')]]), new Set(['title', 'summary']));
     expect(screen.getAllByText('Giọng máy đọc cảnh này (chưa thu giọng).')).toHaveLength(1);

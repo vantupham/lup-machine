@@ -1,7 +1,7 @@
 import i18n from '@/i18n';
 import type { ImageCredit } from '@/storage/db';
 import type { LectureScene, LectureScript } from '../lecture-script';
-import { addVoiceCredits, canUseMachineVoice, machineRequests, voiceCredits } from './machine-voice';
+import { addVoiceCredits, canUseMachineVoice, machineRequests, voiceCredits, withDialogue } from './machine-voice';
 
 const vi = i18n.getFixedT('vi');
 
@@ -25,8 +25,8 @@ describe('machineRequests', () => {
 
   test('đọc lời spoken (số viết bằng chữ) của cả cảnh, bỏ cảnh không lời', () => {
     expect(machineRequests(s, new Set())).toEqual([
-      { sceneId: 'title', text: 'Lá bảy mươi hai phẩy hai phần trăm Xin chào.' },
-      { sceneId: 'data', text: 'Ba lớp.' },
+      { sceneId: 'title', segments: [{ text: 'Lá bảy mươi hai phẩy hai phần trăm Xin chào.' }] },
+      { sceneId: 'data', segments: [{ text: 'Ba lớp.' }] },
     ]);
   });
 
@@ -38,6 +38,30 @@ describe('machineRequests', () => {
     expect(machineRequests(script(s.scenes, 'en'), new Set())).toEqual([]);
     expect(canUseMachineVoice('vi-VN')).toBe(true);
     expect(canUseMachineVoice('en')).toBe(false);
+  });
+});
+
+describe('withDialogue: hỏi–đáp', () => {
+  const s = script([scene('title', [line('Xin chào.')]), scene('data', [line('Ba lớp.'), line('Mỗi lớp 30 ảnh.')]), scene('cam', [line('Chỗ đỏ.')]), scene('outro', [])]);
+
+  test('mỗi cảnh chính mở đầu bằng câu hỏi của bạn nhỏ; mở đầu và cảnh kết không có', () => {
+    const d = withDialogue(s, new Set(), vi);
+    expect(d.scenes[1]!.lines[0]).toEqual({ display: 'Máy học bằng gì vậy?', spoken: 'Máy học bằng gì vậy?', speaker: 'child' });
+    expect(d.scenes[2]!.lines[0]!.display).toBe('Sao máy lại đoán sai vậy?');
+    expect(d.scenes[0]!.lines).toEqual(s.scenes[0]!.lines);
+    expect(d.scenes[3]!.lines).toEqual([]);
+    // Không sửa kịch bản cũ.
+    expect(s.scenes[1]!.lines).toHaveLength(2);
+  });
+
+  test('cảnh đã có giọng thu giữ nguyên lời (bản thu khớp lời cũ); tiếng Anh vẫn hỏi–đáp nhưng giọng máy không đọc', () => {
+    expect(withDialogue(s, new Set(['data']), vi).scenes[1]!.lines).toEqual(s.scenes[1]!.lines);
+    expect(withDialogue({ ...s, language: 'en' }, new Set(), vi)).toEqual({ ...s, language: 'en' });
+  });
+
+  test('giọng máy đọc theo từng người nói: câu hỏi (trẻ em) rồi lời giảng gộp liền', () => {
+    const [data] = machineRequests(withDialogue(s, new Set(), vi), new Set(['title', 'cam']));
+    expect(data).toEqual({ sceneId: 'data', segments: [{ text: 'Máy học bằng gì vậy?', speaker: 'child' }, { text: 'Ba lớp. Mỗi lớp 30 ảnh.' }] });
   });
 });
 
