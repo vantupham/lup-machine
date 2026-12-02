@@ -7,9 +7,9 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/vantupham/lup-machine.git"
+    "url": "https://github.com/vantupham/lupmachine.git"
   },
-  "homepage": "https://vantupham.github.io/lup-machine/",
+  "homepage": "https://vantupham.github.io/lupmachine/",
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26"
   },

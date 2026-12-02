@@ -215,7 +215,7 @@ describe('renderFrame', () => {
     expect(badCoords).toEqual([]);
     const all = texts.map((x) => x.text).join(' ');
     expect(all).toContain('Trải nghiệm huấn luyện mô hình AI');
-    expect(all).toContain('https://vantupham.github.io/lup-machine');
+    expect(all).toContain('https://vantupham.github.io/lupmachine');
     // "LUP Machine" luôn nằm trọn trên một dòng (dấu cách không ngắt).
     expect(texts.some((x) => x.text.endsWith(`LUP${String.fromCharCode(0xa0)}Machine`))).toBe(true);
     expect(texts.some((x) => x.text === s.scenes.at(-1)!.title)).toBe(false);

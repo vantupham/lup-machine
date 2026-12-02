@@ -5,8 +5,8 @@ import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath, URL } from 'node:url';
 import { serviceWorkerPlugin } from './build/service-worker.ts';
 
-// GitHub Pages phục vụ trang tại https://vantupham.github.io/lup-machine/
-const BASE_PATH = '/lup-machine/';
+// GitHub Pages phục vụ trang tại https://vantupham.github.io/lupmachine/
+const BASE_PATH = '/lupmachine/';
 
 /**
  * Chính sách bảo mật nội dung (CSP). GitHub Pages không cho đặt HTTP header,
