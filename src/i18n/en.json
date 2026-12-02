@@ -2847,7 +2847,29 @@
       "styleChildNote": "The child-like style is the computer voice pitched up, not a real child’s voice.",
       "styleAdult": "Adult",
       "style": "Computer voice style",
-      "creditsTitle": "Credits"
+      "creditsTitle": "Credits",
+      "dialogue": "Q&A: a child asks (child-like voice), an adult voice answers",
+      "childAsks": "A child asks: {{question}}"
+    },
+    "dialogue": {
+      "data": "What does the computer learn from?",
+      "pixels": "Does it see the leaf like we do?",
+      "quality": "Why check the data before learning?",
+      "data-check": "Do duplicate pictures matter?",
+      "backgrounds": "Could it be looking at the background?",
+      "network": "How does it find clues in a picture?",
+      "features": "What do the clues of a picture look like?",
+      "embedding": "Do similar pictures end up close together?",
+      "training": "Is it good once it has studied?",
+      "prototypes": "Which pictures look most typical to it?",
+      "experiments": "Does training again make it better?",
+      "evaluation": "How well did it do on the test?",
+      "mistakes": "Does it ever guess wrong?",
+      "cam": "Why did it guess wrong?",
+      "new-image": "What about a picture it has never seen?",
+      "odd-image": "What if a picture is not like any kind?",
+      "limits": "So can it be wrong sometimes?",
+      "summary": "So how good is it in the end?"
     }
   }
 }

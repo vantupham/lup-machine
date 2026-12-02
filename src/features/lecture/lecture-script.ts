@@ -9,6 +9,8 @@ export type LectureLevel = 'explore' | 'expert';
 export interface NarrationLine {
   readonly display: string;
   readonly spoken: string;
+  /** 'child': câu hỏi của bạn nhỏ trong chế độ hỏi–đáp (giọng máy kiểu trẻ em đọc); mặc định là lời giảng. */
+  readonly speaker?: 'child';
 }
 
 export type SceneId =

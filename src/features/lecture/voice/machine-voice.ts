@@ -5,15 +5,33 @@
 import type { TFunction } from 'i18next';
 import type { VoiceStyle } from '@/core/tts/voice-style';
 import type { ImageCredit } from '@/storage/db';
-import { CREDITS_PAGE_SECONDS, creditPages, type LectureScene, type LectureScript } from '../lecture-script';
+import { CREDITS_PAGE_SECONDS, creditPages, type LectureScene, type LectureScript, type NarrationLine } from '../lecture-script';
 
 /** Giọng đọc của video: không có giọng (chỉ phụ đề), chỉ giọng thu, hoặc giọng thu + giọng máy cho cảnh chưa thu. */
 export type VoiceMode = 'none' | 'recorded' | 'machine';
 
+/** Một đoạn lời liền nhau cùng một người nói. */
+export interface MachineSegment {
+  /** Lời đọc (số đã viết bằng chữ). */
+  readonly text: string;
+  /** 'child': câu hỏi của bạn nhỏ (hỏi–đáp); không có: lời giảng. */
+  readonly speaker?: 'child';
+}
+
 export interface MachineRequest {
   readonly sceneId: string;
-  /** Lời đọc của cả cảnh (số đã viết bằng chữ). */
-  readonly text: string;
+  readonly segments: readonly MachineSegment[];
+}
+
+/** Gộp các câu liền nhau cùng người nói thành một đoạn (đọc liền mạch, ít lần chạy mô hình). */
+function segmentsOf(scene: LectureScene): MachineSegment[] {
+  const segments: MachineSegment[] = [];
+  for (const line of scene.lines) {
+    const last = segments.at(-1);
+    if (last && last.speaker === line.speaker) segments[segments.length - 1] = { ...last, text: `${last.text} ${line.spoken}` };
+    else segments.push(line.speaker ? { text: line.spoken, speaker: line.speaker } : { text: line.spoken });
+  }
+  return segments;
 }
 
 /** Giọng máy hiện chỉ có tiếng Việt (giọng Piper vais1000). */
@@ -26,7 +44,30 @@ export function machineRequests(script: LectureScript, recorded: ReadonlySet<str
   if (!canUseMachineVoice(script.language)) return [];
   return script.scenes
     .filter((scene) => scene.lines.length > 0 && !recorded.has(scene.id))
-    .map((scene) => ({ sceneId: scene.id, text: scene.lines.map((line) => line.spoken).join(' ') }));
+    .map((scene) => ({ sceneId: scene.id, segments: segmentsOf(scene) }));
+}
+
+/** Cảnh có câu hỏi của bạn nhỏ trong chế độ hỏi–đáp (câu hỏi ở lecture.dialogue.<cảnh>). */
+const DIALOGUE_SCENES = new Set([
+  'data', 'pixels', 'quality', 'data-check', 'backgrounds', 'network', 'features', 'embedding', 'training',
+  'prototypes', 'experiments', 'evaluation', 'mistakes', 'cam', 'new-image', 'odd-image', 'limits', 'summary',
+]);
+
+/**
+ * Hỏi–đáp: mở đầu mỗi cảnh chính bằng một câu hỏi ngắn của bạn nhỏ (giọng máy kiểu trẻ em),
+ * lời giảng là câu trả lời (giọng người lớn). Chỉ thêm vào cảnh chưa có giọng thu: bản thu đã khớp lời cũ.
+ * Trả về kịch bản mới, không sửa kịch bản cũ.
+ */
+export function withDialogue(script: LectureScript, recorded: ReadonlySet<string>, t: TFunction): LectureScript {
+  if (!canUseMachineVoice(script.language)) return script;
+  const scenes = script.scenes.map((scene) => {
+    if (!DIALOGUE_SCENES.has(scene.id) || scene.lines.length === 0 || recorded.has(scene.id)) return scene;
+    const question = t(`lecture.dialogue.${scene.id}`, { defaultValue: '' });
+    if (question === '') return scene;
+    const line: NarrationLine = { display: question, spoken: question, speaker: 'child' };
+    return { ...scene, lines: [line, ...scene.lines] };
+  });
+  return { ...script, scenes };
 }
 
 /** Ghi công giọng máy (yêu cầu của CC BY): dữ liệu giọng, giọng gốc để tinh chỉnh, và bản giọng Piper. */

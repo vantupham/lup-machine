@@ -11,9 +11,15 @@ export interface SceneVoice {
   readonly buffer: AudioBuffer;
 }
 
-/** Lời của cảnh dùng để nhận ra "lời đã đổi sau khi thu". */
+/**
+ * Lời của cảnh mà người dùng tự đọc khi thu (để nhắc chữ và nhận ra "lời đã đổi sau khi thu"):
+ * bỏ câu hỏi của bạn nhỏ trong chế độ hỏi–đáp, câu đó do giọng máy đọc.
+ */
 export function sceneText(scene: LectureScene): string {
-  return scene.lines.map((line) => line.display).join(' ');
+  return scene.lines
+    .filter((line) => line.speaker !== 'child')
+    .map((line) => line.display)
+    .join(' ');
 }
 
 const EMPTY: ReadonlyMap<string, SceneVoice> = new Map();

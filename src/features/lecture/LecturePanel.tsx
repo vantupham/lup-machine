@@ -92,7 +92,11 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
   const lecture = useImageLecture(projectId, projectName, classes, samples, { level: isShort ? 'explore' : level, includeStudentWriting: isShort ? false : includeStudentWriting });
   const baseScript = useMemo(() => (isShort ? buildShortLecture(lecture.script, t, i18n.language) : lecture.script), [isShort, lecture.script, t, i18n.language]);
   const [machineStyle, setMachineStyle] = useState<VoiceStyle>('adult');
-  const voice = useLectureNarration(projectId, isShort ? 'short' : level, baseScript, aspect, voiceMode, machineStyle);
+  const [dialogue, setDialogue] = useState(true);
+  // Hỏi–đáp: bạn nhỏ hỏi bằng giọng kiểu trẻ em, lời giảng luôn giọng người lớn cho dễ phân biệt.
+  // Bản ngắn không hỏi–đáp: lời đã cô đọng, thêm câu hỏi làm video dài ra và lệch ý.
+  const isDialogue = dialogue && !isShort;
+  const voice = useLectureNarration(projectId, isShort ? 'short' : level, baseScript, aspect, voiceMode, isDialogue ? 'adult' : machineStyle, isDialogue);
   /** Kịch bản đã thêm ghi công giọng máy (nếu video dùng giọng máy). */
   const script = voice.script;
   const timeline = voice.timeline;
@@ -194,7 +198,13 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
               ...(canMachine ? [{ value: 'machine' as const, label: t('lecture.voice.modeMachine') }] : []),
             ]}
           />
-          {voiceMode === 'machine' && (
+          {voiceMode === 'machine' && !isShort && (
+            <label className="flex items-center gap-1.5">
+              <input type="checkbox" checked={dialogue} onChange={(e) => setDialogue(e.target.checked)} />
+              {t('lecture.voice.dialogue')}
+            </label>
+          )}
+          {voiceMode === 'machine' && !isDialogue && (
             <Choice
               legend={t('lecture.voice.style')}
               name="lecture-voice-style"
@@ -206,7 +216,7 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
               ]}
             />
           )}
-          {voiceMode === 'machine' && machineStyle === 'child' && <p className="text-muted">{t('lecture.voice.styleChildNote')}</p>}
+          {voiceMode === 'machine' && (isDialogue || machineStyle === 'child') && <p className="text-muted">{t('lecture.voice.styleChildNote')}</p>}
           <p className="text-muted">{t(canMachine ? 'lecture.voice.machineAbout' : 'lecture.voice.machineOnlyVi')}</p>
         </div>
 
