@@ -1,4 +1,5 @@
 import { normalizeLoudness } from '@/core/lecture/loudness';
+import { composeSoundtrack } from '@/core/lecture/soundtrack';
 import type { LectureTimeline } from '../script-timeline';
 
 /** Tần số lấy mẫu của dải lời đọc trong video (chuẩn của AAC/Opus). */
@@ -17,12 +18,37 @@ export function toAudioBuffer(samples: Float32Array, sampleRate: number): AudioB
   return buffer;
 }
 
+/** Nhạc nền và hiệu ứng (bật: luôn có dải âm thanh, kể cả video không lời). */
+export interface SoundtrackOptions {
+  /** Lúc con số chính của cảnh bật lên (giây): tiếng "ting". */
+  readonly chimeTimes: readonly number[];
+  /** Chọn vòng hợp âm (vd. băm tên dự án). */
+  readonly seed: number;
+}
+
 /**
  * Trộn giọng từng cảnh thành MỘT dải lời đọc dài bằng cả video: bản thu của cảnh i bắt đầu đúng lúc cảnh i bắt đầu.
  * Âm lượng được chuẩn hóa (xem core/lecture/loudness). Không có cảnh nào được thu thì trả null (video không lời).
  */
-export async function mixNarration(timeline: LectureTimeline, voices: ReadonlyMap<number, AudioBuffer>): Promise<AudioBuffer | null> {
-  if (voices.size === 0 || timeline.duration <= 0) return null;
+export async function mixNarration(timeline: LectureTimeline, voices: ReadonlyMap<number, AudioBuffer>, soundtrack: SoundtrackOptions | null = null): Promise<AudioBuffer | null> {
+  if (timeline.duration <= 0) return null;
+  const narration = voices.size > 0 ? await mixVoices(timeline, voices) : null;
+  if (!soundtrack) return narration;
+  const samples = composeSoundtrack({
+    sampleRate: NARRATION_SAMPLE_RATE,
+    duration: timeline.duration,
+    narration: narration ? narration.getChannelData(0) : null,
+    sceneStarts: timeline.scenes.map((s) => s.start),
+    chimeTimes: soundtrack.chimeTimes,
+    seed: soundtrack.seed,
+  });
+  const out = new AudioBuffer({ length: samples.length, numberOfChannels: 1, sampleRate: NARRATION_SAMPLE_RATE });
+  out.copyToChannel(samples as Float32Array<ArrayBuffer>, 0);
+  return out;
+}
+
+/** Lời đọc của các cảnh, mỗi bản đặt đúng lúc cảnh bắt đầu, chuẩn âm lượng. */
+async function mixVoices(timeline: LectureTimeline, voices: ReadonlyMap<number, AudioBuffer>): Promise<AudioBuffer> {
   const length = Math.ceil(timeline.duration * NARRATION_SAMPLE_RATE);
   const ctx = new OfflineAudioContext(1, length, NARRATION_SAMPLE_RATE);
   for (const [index, buffer] of voices) {

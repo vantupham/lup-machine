@@ -9,7 +9,9 @@ import { sceneText, useLectureVoices, type SceneVoice } from './useLectureVoices
 import { useVoiceRecorder, type RecordingTarget } from './useVoiceRecorder';
 import { addVoiceCredits, machineRequests, voiceCredits, withDialogue, type VoiceMode } from './machine-voice';
 import { useMachineVoices } from './useMachineVoices';
-import { mixNarration, toAudioBuffer } from './voice-audio.browser';
+import { seedOf } from '@/core/lecture/soundtrack';
+import { sceneCallout } from '../render/frame-style';
+import { mixNarration, toAudioBuffer, type SoundtrackOptions } from './voice-audio.browser';
 
 const NO_VOICES: ReadonlyMap<string, SceneVoice> = new Map();
 
@@ -22,6 +24,8 @@ interface VoiceTarget extends RecordingTarget {
 type Mixed = { readonly timeline: LectureTimeline; readonly buffer: AudioBuffer | null } | { readonly timeline: LectureTimeline; readonly error: string };
 
 const NO_REQUESTS: readonly never[] = [];
+/** Nhãn con số bật lên ở khoảng 24% thời lượng cảnh (xem calloutPop): "ting" đúng lúc đó. */
+const CHIME_AT = 0.24;
 
 /**
  * Giọng đọc của video: bản thu từng cảnh (lưu trên máy), giọng máy cho cảnh chưa thu (nếu chọn),
@@ -37,8 +41,13 @@ export function useLectureNarration(
   machineStyle: VoiceStyle = 'adult',
   /** Hỏi–đáp: bạn nhỏ hỏi (giọng máy kiểu trẻ em), lời giảng trả lời. Chỉ khi dùng giọng máy. */
   dialogue = false,
+  /**
+   * Nhạc nền và hiệu ứng âm thanh (tự tạo): chuỗi chọn giai điệu (vd. tên dự án); null là tắt.
+   * Là chuỗi, không phải object: object mới mỗi lần vẽ sẽ làm trộn lại liên tục (vòng lặp vô tận).
+   */
+  musicSeed: string | null = null,
 ) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const voices = useLectureVoices(projectId, level);
   const recorder = useVoiceRecorder<VoiceTarget>(voices.save);
   const recorded = mode === 'none' ? NO_VOICES : voices.voices;
@@ -86,11 +95,21 @@ export function useLectureNarration(
     return map;
   }, [script, active]);
 
+  /** "Ting" lúc con số chính của cảnh bật lên (cùng thời điểm với nhãn trên hình). */
+  const soundtrack = useMemo<SoundtrackOptions | null>(() => {
+    if (musicSeed === null || !script || !timeline) return null;
+    const chimeTimes = timeline.scenes.flatMap((s, i) => {
+      const scene = script.scenes[i];
+      return scene && sceneCallout(scene.visual, i18n.language) ? [s.start + CHIME_AT * ((timeline.scenes[i + 1]?.start ?? s.end) - s.start)] : [];
+    });
+    return { chimeTimes, seed: seedOf(musicSeed) };
+  }, [musicSeed, script, timeline, i18n.language]);
+
   const [mixed, setMixed] = useState<Mixed | null>(null);
   useEffect(() => {
     if (!timeline) return;
     let isActive = true;
-    mixNarration(timeline, byIndex).then(
+    mixNarration(timeline, byIndex, soundtrack).then(
       (buffer) => isActive && setMixed({ timeline, buffer }),
       (e: unknown) => {
         console.error('Không trộn được giọng đọc', e);
@@ -100,14 +119,15 @@ export function useLectureNarration(
     return () => {
       isActive = false;
     };
-  }, [timeline, byIndex]);
+  }, [timeline, byIndex, soundtrack]);
 
   const current = mixed && mixed.timeline === timeline ? mixed : null;
   const narration = current && 'buffer' in current ? current.buffer : null;
   const mixError = current && 'error' in current ? current.error : null;
   const voicedScenes = byIndex.size;
   /** Đang tải bản thu, đang tạo giọng máy hoặc đang trộn: tạm chưa xuất (tránh xuất nhầm video thiếu lời). */
-  const isPreparing = mode !== 'none' && (voices.isLoading || machine.isPreparing || (voicedScenes > 0 && current === null));
+  const isPreparing =
+    (mode !== 'none' && (voices.isLoading || machine.isPreparing || (voicedScenes > 0 && current === null))) || (soundtrack !== null && current === null);
 
   return {
     voices: voices.voices,

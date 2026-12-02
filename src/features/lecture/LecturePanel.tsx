@@ -65,6 +65,8 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
   const [aspect, setAspect] = useState<AspectRatio>('16:9');
   const [format, setFormat] = useState<'full' | 'short'>('full');
   const [resolution, setResolution] = useState<Resolution>('720p');
+  /** Nhạc nền và hiệu ứng: mặc định bật ở bản ngắn (mạng xã hội), tắt ở bài giảng trên lớp. */
+  const [withMusic, setWithMusic] = useState(false);
   const [level, setLevel] = useState<LectureLevel>('explore');
   const isShort = format === 'short';
   /** Khổ và độ phân giải người dùng đã chọn cho bài giảng đầy đủ: quay lại từ bản ngắn thì trả lại đúng như cũ. */
@@ -73,6 +75,7 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
   const chooseFormat = (next: 'full' | 'short') => {
     if (next === format) return;
     setFormat(next);
+    setWithMusic(next === 'short');
     if (next === 'short') {
       setFullChoice({ aspect, resolution });
       setAspect('9:16');
@@ -96,7 +99,7 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
   // Hỏi–đáp: bạn nhỏ hỏi bằng giọng kiểu trẻ em, lời giảng luôn giọng người lớn cho dễ phân biệt.
   // Bản ngắn không hỏi–đáp: lời đã cô đọng, thêm câu hỏi làm video dài ra và lệch ý.
   const isDialogue = dialogue && !isShort;
-  const voice = useLectureNarration(projectId, isShort ? 'short' : level, baseScript, aspect, voiceMode, isDialogue ? 'adult' : machineStyle, isDialogue);
+  const voice = useLectureNarration(projectId, isShort ? 'short' : level, baseScript, aspect, voiceMode, isDialogue ? 'adult' : machineStyle, isDialogue, withMusic ? projectName : null);
   /** Kịch bản đã thêm ghi công giọng máy (nếu video dùng giọng máy). */
   const script = voice.script;
   const timeline = voice.timeline;
@@ -187,6 +190,10 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
           </div>
         </div>
         <div className="space-y-1 text-sm">
+          <label className="flex items-center gap-1.5">
+            <input type="checkbox" checked={withMusic} onChange={(e) => setWithMusic(e.target.checked)} />
+            {t('lecture.panel.music')}
+          </label>
           <Choice
             legend={t('lecture.voice.mode')}
             name="lecture-voice"
