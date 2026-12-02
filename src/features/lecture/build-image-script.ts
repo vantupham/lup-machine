@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import { findInsights, type Finding, type ScoredItem } from '@/core/ml/findings';
 import { lectureFormat } from './lecture-format';
+import { plainFirst } from './plain-language';
 import { CREDITS_PAGE_SECONDS, creditPages, uniqueCredits, visualImageIds, type LectureImageRef, type LectureScene, type LectureScript, type NarrationLine } from './lecture-script';
 import { OVERFIT_GAP, type ImageLectureInput } from './image-lecture-types';
 import { K, lastMetrics, pickThumbs, scene, type Ctx } from './scene-context';
@@ -168,9 +169,12 @@ export function buildImageLecture(t: TFunction, language: string, input: ImageLe
   if (!run) return null;
   const items = input.evaluation?.items ?? [];
   const thumbs = pickThumbs(input.images, input.classNames.length);
+  // Khám phá: câu dễ hiểu, ví dụ gần gũi, lời đọc làm tròn số; Chuyên gia giữ thuật ngữ và số chính xác.
+  const isPlain = input.level === 'explore';
+  const tt = isPlain ? plainFirst(t) : t;
   const ctx: Ctx = {
-    t,
-    f: lectureFormat(t, language),
+    t: tt,
+    f: lectureFormat(tt, language, { plainSpeech: isPlain }),
     input,
     run,
     findings: findInsights(items, input.classNames.length),
