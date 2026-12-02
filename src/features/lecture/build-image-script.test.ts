@@ -119,12 +119,12 @@ describe('buildImageLecture', () => {
 
   test('đủ các cảnh theo thứ tự khi có dữ liệu cho từng cảnh', () => {
     const script = buildImageLecture(vi, 'vi', baseInput());
-    expect(sceneIds(script!)).toEqual(['title', 'data', 'pixels', 'quality', 'data-check', 'backgrounds', 'network', 'features', 'embedding', 'training', 'prototypes', 'experiments', 'evaluation', 'mistakes', 'cam', 'new-image', 'odd-image', 'limits', 'summary', 'credits', 'outro']);
+    expect(sceneIds(script!)).toEqual(['cover', 'title', 'data', 'pixels', 'quality', 'data-check', 'backgrounds', 'network', 'features', 'embedding', 'training', 'prototypes', 'experiments', 'evaluation', 'mistakes', 'cam', 'new-image', 'odd-image', 'limits', 'summary', 'credits', 'outro']);
   });
 
   test('bỏ cảnh Kiểm tra dữ liệu khi chưa soi, bỏ cảnh Thí nghiệm khi mới chạy một lần, bỏ Đánh giá khi không có dự đoán', () => {
     const script = buildImageLecture(vi, 'vi', baseInput({ dataChecks: null, runs: [run(1, 0.722)], evaluation: null, vectors: new Map(), featureSummary: null, learningStep: null, prototypes: null, cam: null, newImage: null, oddImage: null }));
-    expect(sceneIds(script!)).toEqual(['title', 'data', 'pixels', 'quality', 'network', 'training', 'limits', 'summary', 'credits', 'outro']);
+    expect(sceneIds(script!)).toEqual(['cover', 'title', 'data', 'pixels', 'quality', 'network', 'training', 'limits', 'summary', 'credits', 'outro']);
   });
 
   test('không còn biến {{...}} chưa điền, ở cả hai ngôn ngữ và hai mức', () => {
@@ -221,14 +221,20 @@ describe('buildImageLecture', () => {
 
   test('cảnh mở đầu có một ảnh thật mỗi lớp (đưa vào danh sách ảnh để làm mờ mặt và ghi công)', () => {
     const script = buildImageLecture(vi, 'vi', baseInput())!;
-    const title = script.scenes[0]!;
+    const title = script.scenes.find((s) => s.id === 'title')!;
     if (title.visual.kind !== 'title') throw new Error('sai loại cảnh');
     expect(title.visual.imageIds).toEqual(['c0-0', 'c1-0', 'c2-0']);
     // Nhiều lớp: tối đa 4 ảnh (vừa một hàng trên khổ dọc).
     const many = buildImageLecture(vi, 'vi', baseInput({ classNames: ['A', 'B', 'C', 'D', 'E', 'F'], images: ['A', 'B', 'C', 'D', 'E', 'F'].map((_, i) => ({ id: `m${i}`, classIndex: i, split: 'train' as const, credit: null })) }))!;
-    const manyTitle = many.scenes[0]!.visual;
+    const manyTitle = many.scenes.find((s) => s.id === 'title')!.visual;
     expect(manyTitle.kind === 'title' ? manyTitle.imageIds : null).toEqual(['m0', 'm1', 'm2', 'm3']);
     expect(script.images.map((r) => r.id)).toEqual(expect.arrayContaining(['c0-0', 'c1-0', 'c2-0']));
+  });
+
+  test('bìa đầu video: tên dự án, các lớp, ảnh thật mỗi lớp; không lời, hiện 2,5 giây', () => {
+    const script = buildImageLecture(vi, 'vi', baseInput())!;
+    const cover = script.scenes[0]!;
+    expect(cover).toMatchObject({ id: 'cover', lines: [], holdSeconds: 2.5, visual: { kind: 'cover', projectName: 'Bác sĩ lá đậu', imageIds: ['c0-0', 'c1-0', 'c2-0'] } });
   });
 
   test('tiếng Anh: lời đọc trùng phụ đề', () => {
@@ -298,6 +304,7 @@ describe('buildImageLecture', () => {
   test('mỗi cảnh gắn đúng bước của Studio, đi theo thứ tự 1 → 6', () => {
     const script = buildImageLecture(vi, 'vi', baseInput())!;
     expect(script.scenes.map((s) => [s.id, s.step])).toEqual([
+      ['cover', null],
       ['title', null],
       ['data', 1],
       ['pixels', 1],

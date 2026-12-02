@@ -3,7 +3,7 @@ import { LECTURE_STEPS, uniqueCredits, visualImageIds, type LectureScene, type L
 import type { LectureTimeline } from '../script-timeline';
 import { drawLines, fitOneLine, font, wrapToWidth, type Ctx } from './canvas-text';
 import { VIDEO_COLORS as C } from './palette';
-import { paintData, paintLimits, paintOutro, paintSummary, paintTitle } from './paint-basic';
+import { paintCover, paintData, paintLimits, paintOutro, paintSummary, paintTitle } from './paint-basic';
 import { paintBackgrounds, paintDataCheck, paintQuality } from './paint-step2';
 import { paintEmbedding, paintFeatures } from './paint-step3';
 import { paintCam, paintLearningStep, paintMistakes, paintPrototypes } from './paint-step45';
@@ -42,6 +42,8 @@ export function cueAt(cues: readonly Cue[], time: number): Cue | null {
 
 function paintVisual(ctx: Ctx, visual: SceneVisual, rect: Rect, progress: number, env: PaintEnv): void {
   switch (visual.kind) {
+    case 'cover':
+      return paintCover(ctx, visual, rect, progress, env);
     case 'title':
       return paintTitle(ctx, visual, rect, progress, env);
     case 'data':
@@ -224,7 +226,7 @@ function paintCreditLine(ctx: Ctx, script: LectureScript, scene: LectureScene, e
   const ids = new Set(visualImageIds(scene.visual));
   const credits = uniqueCredits(script.images.filter((ref) => ids.has(ref.id)).map((ref) => ref.credit));
   if (credits.length === 0) return;
-  const { visual, fonts } = env.layout;
+  const { visual, fonts, size } = env.layout;
   const byLicense = new Map<string, string[]>();
   for (const c of credits) byLicense.set(c.license, [...(byLicense.get(c.license) ?? []), c.author]);
   const list = [...byLicense].map(([license, authors]) => `${authors.join(', ')} (${license})`).join('; ');
@@ -232,7 +234,9 @@ function paintCreditLine(ctx: Ctx, script: LectureScript, scene: LectureScene, e
   ctx.fillStyle = C.muted;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'top';
-  ctx.fillText(fitOneLine(ctx, env.t('lecture.canvas.creditLine', { list }), visual.w), visual.x + visual.w, visual.y + visual.h + 2);
+  // Bìa chiếm cả khung (ảnh nằm giữa khung): ghi công đặt sát đáy khung để không đè lên ảnh.
+  const y = scene.visual.kind === 'cover' ? size.height - fonts.small * 1.2 : visual.y + visual.h + 2;
+  ctx.fillText(fitOneLine(ctx, env.t('lecture.canvas.creditLine', { list }), visual.w), visual.x + visual.w, y);
   ctx.textAlign = 'left';
 }
 
@@ -399,9 +403,10 @@ interface SceneClock {
 /** Thanh tiêu đề và hình của cảnh, vào bằng chuyển cảnh riêng của cảnh, hình phóng rất chậm suốt cảnh. */
 function paintScene(ctx: Ctx, scene: LectureScene, env: PaintEnv, theme: StepTheme, clock: SceneClock): void {
   const { size, visual, fonts } = env.layout;
-  const motion = transitionMotion(transitionFor(clock.index), clock.elapsed, size.width, size.height);
-  // Cảnh kết chiếm cả khung, không có thanh tiêu đề cảnh.
-  const isOutro = scene.visual.kind === 'outro';
+  // Cảnh đầu (bìa) hiện rõ ngay từ khung đầu tiên: đó là ảnh xem trước của video, không có hiệu ứng vào.
+  const motion = clock.index === 0 ? { dx: 0, dy: 0, scale: 1, alpha: 1 } : transitionMotion(transitionFor(clock.index), clock.elapsed, size.width, size.height);
+  // Bìa và cảnh kết chiếm cả khung, không có thanh tiêu đề cảnh.
+  const isOutro = scene.visual.kind === 'outro' || scene.visual.kind === 'cover';
   const keyCard = keyCardOf(scene, env);
   const fullArea = isOutro ? { x: 0, y: 0, w: size.width, h: size.height } : visual;
   const area = keyCard ? { ...fullArea, h: fullArea.h * KEY_CARD_VISUAL_SHARE } : fullArea;
@@ -451,7 +456,7 @@ export function renderFrame(ctx: Ctx, input: FrameInput, env: PaintEnv): void {
     if (scene) {
       const elapsed = input.time - (input.timeline.scenes[index]?.start ?? 0);
       paintScene(ctx, scene, env, theme, { index, progress, elapsed });
-      paintSweep(ctx, size, theme, elapsed);
+      if (index > 0) paintSweep(ctx, size, theme, elapsed);
       // Sau dải quét: dòng ghi công ảnh (CC BY) không bao giờ bị che.
       paintCreditLine(ctx, input.script, scene, env);
     }

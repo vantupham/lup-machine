@@ -113,7 +113,8 @@ describe('useMachineVoices', () => {
     const reqs: MachineRequest[] = [{ sceneId: 'cam', segments: [{ text: `Sao vậy ${run}?`, speaker: 'child' }, { text: `Vì máy nhìn nhầm ${run}.` }] }];
     const { result } = renderHook(() => useMachineVoices(reqs, true, 'adult'));
     await waitFor(() => expect(result.current.audio.size).toBe(1));
-    expect(synth.speak.mock.calls.map(([, style]) => style)).toEqual(['child', 'adult']);
+    // Câu hỏi đọc kiểu trẻ em chậm hơn chút ('child-question').
+    expect(synth.speak.mock.calls.map(([, style]) => style)).toEqual(['child-question', 'adult']);
     const [q, a] = reqs[0]!.segments.map((s) => s.text.length);
     // Hai đoạn + khoảng lặng 0,3 giây giữa người hỏi và người trả lời.
     expect(result.current.audio.get('cam')!.samples.length).toBe(q! + a! + Math.round(0.3 * 22050));

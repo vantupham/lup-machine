@@ -2384,7 +2384,8 @@
         "notes-3": "Student notes",
         "notes-4": "Student notes",
         "notes-5": "Student notes",
-        "notes-6": "Student notes"
+        "notes-6": "Student notes",
+        "cover": "Cover"
       },
       "title": {
         "intro": "The project {{name}} teaches a computer to tell {{count}} image classes apart: {{classes}}.",
@@ -2758,7 +2759,10 @@
         "quality": "Good data makes good learning.",
         "dataCheck": "Duplicate pictures make the score look better than it is.",
         "limits": "The computer can be wrong. People need to check."
-      }
+      },
+      "coverBrand": "LUP Machine",
+      "coverTagline": "Lecture video: teaching a computer to recognise pictures",
+      "coverMadeWith": "Made with LUP Machine · Learn AI through real projects"
     },
     "panel": {
       "open": "Lecture video",

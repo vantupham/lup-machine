@@ -11,7 +11,7 @@ export async function renderCover(script: LectureScript, timeline: LectureTimeli
   canvas.height = env.layout.size.height;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Trình duyệt không hỗ trợ canvas 2D');
-  renderFrame(ctx, { script, timeline, time: coverTime(timeline), burnSubtitles: false }, env);
+  renderFrame(ctx, { script, timeline, time: coverTime(timeline, script.scenes[0]?.visual.kind === 'cover'), burnSubtitles: false }, env);
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Không tạo được ảnh bìa'))), 'image/png');
   });

@@ -6,6 +6,7 @@ import { THUMBS_PER_CLASS, type ImageLectureInput, type LectureRun, type Lecture
 
 /** Bước của Studio mà mỗi cảnh giảng: video đi đúng thứ tự 1 Dữ liệu … 6 Sử dụng. */
 const STEP_OF: Readonly<Record<SceneId, LectureStep | null>> = {
+  cover: null,
   title: null,
   data: 1,
   pixels: 1,

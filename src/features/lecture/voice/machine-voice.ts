@@ -77,7 +77,7 @@ export function voiceCredits(t: TFunction, style: VoiceStyle = 'adult'): ImageCr
     { author: t('lecture.voice.machineCreditData'), source: 'ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus', ...ccBy },
     { author: t('lecture.voice.machineCreditBase'), source: 'openslr.org/109', ...ccBy },
     // Kiểu trẻ em là giọng đã đổi cao độ: CC BY yêu cầu ghi rõ thay đổi.
-    { author: t(style === 'child' ? 'lecture.voice.machineCreditModelChild' : 'lecture.voice.machineCreditModel'), source: 'huggingface.co/rhasspy/piper-voices', license: 'MIT', licenseUrl: 'https://opensource.org/license/mit' },
+    { author: t(style !== 'adult' ? 'lecture.voice.machineCreditModelChild' : 'lecture.voice.machineCreditModel'), source: 'huggingface.co/rhasspy/piper-voices', license: 'MIT', licenseUrl: 'https://opensource.org/license/mit' },
   ];
 }
 
