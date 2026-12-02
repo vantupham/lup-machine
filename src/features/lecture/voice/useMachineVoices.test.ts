@@ -9,7 +9,7 @@ const { useMachineVoices } = await import('./useMachineVoices');
 
 /** Mỗi lần chạy kiểm thử dùng lời khác nhau: bộ nhớ đệm âm thanh là chung cho cả mô-đun. */
 let run = 0;
-const requests = (...ids: string[]): MachineRequest[] => ids.map((id) => ({ sceneId: id, text: `${id} lần ${run}` }));
+const requests = (...ids: string[]): MachineRequest[] => ids.map((id) => ({ sceneId: id, segments: [{ text: `${id} lần ${run}` }] }));
 
 function fakeSynth(): Synthesizer & { speak: ReturnType<typeof vi.fn> } {
   return { sampleRate: 22050, speak: vi.fn(async (text: string) => Float32Array.from({ length: text.length }, () => 0.1)) };
@@ -48,7 +48,7 @@ describe('useMachineVoices', () => {
     await waitFor(() => expect([...result.current.audio.keys()]).toEqual(['a', 'b']));
     expect(result.current.status).toEqual({ phase: 'idle' });
     expect(result.current.audio.get('a')).toMatchObject({ sampleRate: 22050 });
-    expect(synth.speak.mock.calls.map(([text]) => text)).toEqual(reqs.map((r) => r.text));
+    expect(synth.speak.mock.calls.map(([text]) => text)).toEqual(reqs.map((r) => r.segments[0]!.text));
     expect(result.current.isPreparing).toBe(false);
   });
 
@@ -105,6 +105,18 @@ describe('useMachineVoices', () => {
     rerender({ style: 'adult' });
     expect(result.current.audio.size).toBe(1);
     expect(synth.speak).toHaveBeenCalledTimes(2);
+  });
+
+  test('hỏi–đáp: câu hỏi của bạn nhỏ đọc giọng kiểu trẻ em, lời giảng giọng đã chọn; ghép thành một cảnh có khoảng lặng', async () => {
+    const synth = fakeSynth();
+    loader.loadSynthesizer.mockResolvedValue(synth);
+    const reqs: MachineRequest[] = [{ sceneId: 'cam', segments: [{ text: `Sao vậy ${run}?`, speaker: 'child' }, { text: `Vì máy nhìn nhầm ${run}.` }] }];
+    const { result } = renderHook(() => useMachineVoices(reqs, true, 'adult'));
+    await waitFor(() => expect(result.current.audio.size).toBe(1));
+    expect(synth.speak.mock.calls.map(([, style]) => style)).toEqual(['child', 'adult']);
+    const [q, a] = reqs[0]!.segments.map((s) => s.text.length);
+    // Hai đoạn + khoảng lặng 0,3 giây giữa người hỏi và người trả lời.
+    expect(result.current.audio.get('cam')!.samples.length).toBe(q! + a! + Math.round(0.3 * 22050));
   });
 
   test('hai lượt cùng cần một câu (người dùng đổi lựa chọn giữa chừng): chỉ đọc một lần', async () => {

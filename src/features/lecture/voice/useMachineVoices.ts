@@ -3,7 +3,7 @@ import type { DownloadProgress, Synthesizer } from '@/core/tts/speech-protocol';
 import type { VoiceStyle } from '@/core/tts/voice-style';
 import { loadSynthesizer } from '@/features/tts/speech-loader.browser';
 import { getErrorMessage } from '@/ui/error-message';
-import type { MachineRequest } from './machine-voice';
+import type { MachineRequest, MachineSegment } from './machine-voice';
 
 export interface MachineAudio {
   readonly samples: Float32Array;
@@ -70,7 +70,7 @@ function speakOnce(synth: Synthesizer, style: VoiceStyle, text: string): Promise
 function fromCache(requests: readonly MachineRequest[], style: VoiceStyle): ReadonlyMap<string, MachineAudio> | null {
   const audio = new Map<string, MachineAudio>();
   for (const r of requests) {
-    const hit = lookup(cacheKey(style, r.text));
+    const hit = cachedScene(r, style);
     if (!hit) return null;
     audio.set(r.sceneId, hit);
   }
@@ -91,10 +91,35 @@ const EMPTY: ReadonlyMap<string, MachineAudio> = new Map();
 const downloading = (p: DownloadProgress): MachineStatus =>
   p.total !== null && p.loaded >= p.total ? { phase: 'starting' } : { phase: 'downloading', loaded: p.loaded, total: p.total };
 
+/** Khoảng lặng giữa câu hỏi của bạn nhỏ và lời giảng (đổi người nói). */
+const SPEAKER_GAP_SECONDS = 0.3;
+
+/** Kiểu giọng của một đoạn: câu hỏi của bạn nhỏ luôn kiểu trẻ em, lời giảng theo lựa chọn. */
+const styleOf = (segment: MachineSegment, style: VoiceStyle): VoiceStyle => (segment.speaker === 'child' ? 'child' : style);
+
+/** Ghép âm thanh các đoạn của một cảnh, chèn khoảng lặng ngắn khi đổi người nói. */
+function joinSegments(parts: readonly MachineAudio[]): MachineAudio {
+  const sampleRate = parts[0]?.sampleRate ?? 22050;
+  const gap = Math.round(SPEAKER_GAP_SECONDS * sampleRate);
+  const samples = new Float32Array(parts.reduce((s, p) => s + p.samples.length, 0) + gap * Math.max(0, parts.length - 1));
+  let offset = 0;
+  parts.forEach((part, i) => {
+    if (i > 0) offset += gap;
+    samples.set(part.samples, offset);
+    offset += part.samples.length;
+  });
+  return { samples, sampleRate };
+}
+
+function cachedScene(request: MachineRequest, style: VoiceStyle): MachineAudio | null {
+  const parts = request.segments.map((s) => lookup(cacheKey(styleOf(s, style), s.text)));
+  return parts.every((p): p is MachineAudio => p !== undefined) ? joinSegments(parts) : null;
+}
+
 async function generate(requests: readonly MachineRequest[], style: VoiceStyle, update: (s: MachineStatus) => void, isActive: () => boolean) {
   const audio = new Map<string, MachineAudio>();
   const todo = requests.filter((r) => {
-    const hit = lookup(cacheKey(style, r.text));
+    const hit = cachedScene(r, style);
     if (hit) audio.set(r.sceneId, hit);
     return !hit;
   });
@@ -105,7 +130,9 @@ async function generate(requests: readonly MachineRequest[], style: VoiceStyle, 
     if (!isActive()) return null;
     update({ phase: 'generating', done: i, total: todo.length });
     // Giữ kết quả ngay trong lượt này: bộ nhớ đệm có thể đã bỏ bớt khi lời giảng rất dài.
-    audio.set(request.sceneId, await speakOnce(synth, style, request.text));
+    const parts: MachineAudio[] = [];
+    for (const segment of request.segments) parts.push(await speakOnce(synth, styleOf(segment, style), segment.text));
+    audio.set(request.sceneId, joinSegments(parts));
   }
   return audio;
 }

@@ -160,6 +160,9 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   const machineScenes = Number((await mixedNote.textContent())!.match(/giọng máy ở (\d+)/)![1]);
   expect(machineScenes).toBeGreaterThan(5);
   await expect(dialog.getByText('Giọng máy đọc cảnh này (chưa thu giọng).')).toHaveCount(machineScenes);
+  // Hỏi–đáp (mặc định khi dùng giọng máy): bạn nhỏ hỏi ở đầu các cảnh chưa thu, giọng người lớn trả lời.
+  await expect(dialog.getByRole('checkbox', { name: /Hỏi–đáp/ })).toBeChecked();
+  await expect(dialog.getByText('Sao máy lại đoán sai vậy?')).toBeVisible();
   const machineDownload = page.waitForEvent('download', { timeout: 180_000 });
   await expect(dialog.getByRole('button', { name: 'Xuất video' })).toBeEnabled({ timeout: 30_000 });
   await dialog.getByRole('button', { name: 'Xuất video' }).click();
@@ -172,6 +175,8 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   console.warn(`[video giọng máy] ${machineSeconds.toFixed(2)} s, ${machineScenes} cảnh giọng máy, âm thanh ${machineAudio?.codec}`);
   machineVideo.dispose();
   // Kiểu trẻ em: cùng giọng máy, đọc chậm rồi phát nhanh để giọng cao hơn; đọc lại các cảnh rồi xuất.
+  await dialog.getByRole('checkbox', { name: /Hỏi–đáp/ }).uncheck();
+  await expect(dialog.getByText('Sao máy lại đoán sai vậy?')).toHaveCount(0);
   await dialog.getByRole('radio', { name: 'Kiểu trẻ em' }).check();
   await expect(dialog.getByText(/^Giọng máy đang đọc cảnh \d+\/\d+…$/)).toBeVisible({ timeout: 30_000 });
   await expect(mixedNote).toBeVisible({ timeout: 240_000 });

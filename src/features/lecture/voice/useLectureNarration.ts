@@ -7,7 +7,7 @@ import type { AspectRatio, LectureScene, LectureScript } from '../lecture-script
 import { buildTimeline, lineSecondsWithVoices, type LectureTimeline } from '../script-timeline';
 import { sceneText, useLectureVoices, type SceneVoice } from './useLectureVoices';
 import { useVoiceRecorder, type RecordingTarget } from './useVoiceRecorder';
-import { addVoiceCredits, machineRequests, voiceCredits, type VoiceMode } from './machine-voice';
+import { addVoiceCredits, machineRequests, voiceCredits, withDialogue, type VoiceMode } from './machine-voice';
 import { useMachineVoices } from './useMachineVoices';
 import { mixNarration, toAudioBuffer } from './voice-audio.browser';
 
@@ -35,16 +35,24 @@ export function useLectureNarration(
   aspect: AspectRatio,
   mode: VoiceMode,
   machineStyle: VoiceStyle = 'adult',
+  /** Hỏi–đáp: bạn nhỏ hỏi (giọng máy kiểu trẻ em), lời giảng trả lời. Chỉ khi dùng giọng máy. */
+  dialogue = false,
 ) {
   const { t } = useTranslation();
   const voices = useLectureVoices(projectId, level);
   const recorder = useVoiceRecorder<VoiceTarget>(voices.save);
   const recorded = mode === 'none' ? NO_VOICES : voices.voices;
 
+  const isDialogue = mode === 'machine' && dialogue;
+  // Hỏi–đáp chỉ thêm câu hỏi vào cảnh chưa thu (bản thu giữ đúng lời đã đọc).
+  const voicedScript = useMemo(
+    () => (isDialogue && baseScript && !voices.isLoading ? withDialogue(baseScript, new Set(recorded.keys()), t) : baseScript),
+    [isDialogue, baseScript, voices.isLoading, recorded, t],
+  );
   // Giọng máy chỉ đọc cảnh chưa thu; chờ đọc xong danh sách bản thu để không đọc thừa cảnh đã thu.
   const requests = useMemo(
-    () => (mode === 'machine' && baseScript && !voices.isLoading ? machineRequests(baseScript, new Set(recorded.keys())) : NO_REQUESTS),
-    [mode, baseScript, voices.isLoading, recorded],
+    () => (mode === 'machine' && voicedScript && !voices.isLoading ? machineRequests(voicedScript, new Set(recorded.keys())) : NO_REQUESTS),
+    [mode, voicedScript, voices.isLoading, recorded],
   );
   const machine = useMachineVoices(requests, mode === 'machine', machineStyle);
   const machineBuffers = useMemo(() => new Map([...machine.audio].map(([id, a]) => [id, toAudioBuffer(a.samples, a.sampleRate)])), [machine.audio]);
@@ -54,9 +62,11 @@ export function useLectureNarration(
     recorded.forEach((voice, id) => byScene.set(id, voice.buffer));
     return byScene;
   }, [machineBuffers, recorded]);
+  // Có giọng kiểu trẻ em (chọn kiểu trẻ em, hoặc bạn nhỏ hỏi trong hỏi–đáp): ghi công ghi rõ đã nâng cao độ.
+  const creditStyle: VoiceStyle = isDialogue ? 'child' : machineStyle;
   const script = useMemo(
-    () => (baseScript && machineBuffers.size > 0 ? addVoiceCredits(baseScript, voiceCredits(t, machineStyle), t('lecture.voice.creditsTitle')) : baseScript),
-    [baseScript, machineBuffers.size, t, machineStyle],
+    () => (voicedScript && machineBuffers.size > 0 ? addVoiceCredits(voicedScript, voiceCredits(t, creditStyle), t('lecture.voice.creditsTitle')) : voicedScript),
+    [voicedScript, machineBuffers.size, t, creditStyle],
   );
 
   const timeline = useMemo<LectureTimeline | null>(() => {
