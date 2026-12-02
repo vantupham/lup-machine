@@ -429,6 +429,7 @@
     "deleteError": "Không xóa được dữ liệu: {{message}}",
     "licenseTitle": "Giấy phép",
     "licenseBody": "Mã nguồn: MIT. Nội dung bài học: CC BY 4.0. Mô hình nền và bộ dữ liệu mẫu ghi nguồn và giấy phép riêng.",
+    "voiceCredit": "Giọng máy đọc lời giảng: giọng Piper vi_VN-vais1000 (MIT), học từ bộ dữ liệu VAIS-1000 (CC BY 4.0) và tinh chỉnh từ giọng hifi_tts_92 của bộ Hi-Fi TTS (CC BY 4.0); LUP Machine lượng tử hóa int8 cho nhẹ hơn. Chạy bằng onnxruntime-web (MIT). Bộ chuyển chữ Việt thành âm do LUP Machine tự viết.",
     "sourceCode": "Mã nguồn trên GitHub"
   },
   "notFound": {
