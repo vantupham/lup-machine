@@ -2804,7 +2804,8 @@
       "shortNote": "Short: vertical, Full HD, big word-by-word captions, the most interesting moments of the project.",
       "resolution": "Resolution",
       "res720": "720p",
-      "res1080": "1080p (Full HD)"
+      "res1080": "1080p (Full HD)",
+      "music": "Background music and sound effects (generated, quieter under the narration)"
     },
     "voice": {
       "title": "Narration and voice",
