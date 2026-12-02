@@ -8,7 +8,7 @@ import { confidenceDigits } from '../lecture-script';
 const K = 'lecture.canvas';
 
 /** Ảnh vuông có viền màu; thiếu ảnh (chưa tải / lỗi làm mờ) thì ô xám. */
-function drawPhoto(ctx: Ctx, env: PaintEnv, id: string, box: Rect, border: string): void {
+export function drawPhoto(ctx: Ctx, env: PaintEnv, id: string, box: Rect, border: string): void {
   const img = imageSource(env, id);
   if (img) ctx.drawImage(img, box.x, box.y, box.w, box.h);
   else {
@@ -21,7 +21,7 @@ function drawPhoto(ctx: Ctx, env: PaintEnv, id: string, box: Rect, border: strin
 }
 
 /** Nhóm thanh xác suất theo lớp, tô đậm lớp đúng; tiêu đề và sai số ở trên. */
-function drawProbGroup(ctx: Ctx, env: PaintEnv, box: Rect, title: string, proba: readonly number[], label: number, loss: number, names: readonly string[], reveal: number): void {
+export function drawProbGroup(ctx: Ctx, env: PaintEnv, box: Rect, title: string, proba: readonly number[], label: number, loss: number, names: readonly string[], reveal: number): void {
   const { fonts } = env.layout;
   ctx.globalAlpha = reveal;
   ctx.fillStyle = C.ink;
@@ -29,10 +29,13 @@ function drawProbGroup(ctx: Ctx, env: PaintEnv, box: Rect, title: string, proba:
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillText(title, box.x, box.y);
-  ctx.fillStyle = C.danger;
-  ctx.font = font(fonts.small, 600);
-  ctx.textAlign = 'right';
-  ctx.fillText(env.t(`${K}.lossValue`, { value: formatNumber(env, Number(loss.toFixed(2)), 2) }), box.x + box.w, box.y);
+  // Không có sai số (ảnh mới, ảnh lạ) thì không hiện dòng sai số.
+  if (Number.isFinite(loss)) {
+    ctx.fillStyle = C.danger;
+    ctx.font = font(fonts.small, 600);
+    ctx.textAlign = 'right';
+    ctx.fillText(env.t(`${K}.lossValue`, { value: formatNumber(env, Number(loss.toFixed(2)), 2) }), box.x + box.w, box.y);
+  }
   const top = box.y + fonts.small * 1.8;
   const rowH = Math.min((box.h - fonts.small * 1.8) / Math.max(1, names.length), fonts.body * 2.4);
   const valueW = fonts.small * 4;
@@ -51,7 +54,7 @@ function drawProbGroup(ctx: Ctx, env: PaintEnv, box: Rect, title: string, proba:
     ctx.fillStyle = k === label ? classColor(k) : C.muted;
     ctx.fillRect(box.x + nameW, y + (rowH - barH) / 2, (box.w - nameW - valueW) * p, barH);
     ctx.fillStyle = C.ink;
-    ctx.fillText(formatPercent(env, p, 0), box.x + box.w - valueW + fonts.small * 0.3, y + rowH / 2);
+    ctx.fillText(formatPercent(env, p, confidenceDigits(p)), box.x + box.w - valueW + fonts.small * 0.3, y + rowH / 2);
   });
   ctx.globalAlpha = 1;
 }

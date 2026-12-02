@@ -7,6 +7,7 @@ import { paintData, paintLimits, paintOutro, paintSummary, paintTitle } from './
 import { paintBackgrounds, paintDataCheck, paintQuality } from './paint-step2';
 import { paintEmbedding, paintFeatures } from './paint-step3';
 import { paintCam, paintLearningStep, paintMistakes, paintPrototypes } from './paint-step45';
+import { paintNewImage, paintNotes, paintOddImage } from './paint-step6';
 import { paintEvaluation, paintExperiments, paintNetwork, paintTraining } from './paint-charts';
 import { paintCredits, paintPixels } from './paint-step1';
 import type { PaintEnv } from './paint-env';
@@ -75,6 +76,12 @@ function paintVisual(ctx: Ctx, visual: SceneVisual, rect: Rect, progress: number
       return paintExperiments(ctx, visual, rect, progress, env);
     case 'limits':
       return paintLimits(ctx, visual, rect, progress, env);
+    case 'new-image':
+      return paintNewImage(ctx, visual, rect, progress, env);
+    case 'odd-image':
+      return paintOddImage(ctx, visual, rect, progress, env);
+    case 'notes':
+      return paintNotes(ctx, visual, rect, progress, env);
     case 'summary':
       return paintSummary(ctx, visual, rect, progress, env);
     case 'outro':

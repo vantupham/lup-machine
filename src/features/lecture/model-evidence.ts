@@ -42,6 +42,12 @@ export function prototypeIds(params: SoftmaxParams, train: LabeledVectors, train
   });
 }
 
+/** "Ảnh mới" cho Bước 6: ảnh Kiểm tra máy đoán đúng và tin nhất; không có ảnh đúng thì ảnh máy tin nhất. */
+export function pickNewImage(items: readonly ScoredItem[]): ScoredItem | null {
+  const byConfidence = [...items].sort((a, b) => b.confidence - a.confidence || a.id.localeCompare(b.id));
+  return byConfidence.find((item) => item.actual === item.predicted) ?? byConfidence[0] ?? null;
+}
+
 /** Ảnh để vẽ CAM: ảnh đoán sai mà máy tin nhất; không sai ảnh nào thì ảnh đúng máy tin nhất. */
 export function pickCamTarget(items: readonly ScoredItem[]): ScoredItem | null {
   const byConfidence = [...items].sort((a, b) => b.confidence - a.confidence || a.id.localeCompare(b.id));

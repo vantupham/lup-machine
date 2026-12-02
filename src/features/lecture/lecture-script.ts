@@ -28,7 +28,15 @@ export type SceneId =
   | 'mistakes'
   | 'cam'
   | 'experiments'
+  | 'new-image'
+  | 'odd-image'
   | 'limits'
+  | 'notes-1'
+  | 'notes-2'
+  | 'notes-3'
+  | 'notes-4'
+  | 'notes-5'
+  | 'notes-6'
   | 'summary'
   | 'credits'
   | 'outro';
@@ -154,6 +162,18 @@ export type SceneVisual =
     }
   | { readonly kind: 'experiments'; readonly runs: readonly { readonly number: number; readonly testAccuracy: number | null }[] }
   | { readonly kind: 'limits'; readonly classNames: readonly string[] }
+  /** Bước 6: một ảnh Kiểm tra thật (máy chưa học) qua mô hình — xác suất từng lớp và kết quả. */
+  | {
+      readonly kind: 'new-image';
+      readonly imageId: string;
+      readonly classNames: readonly string[];
+      readonly actual: number;
+      readonly probabilities: readonly number[];
+    }
+  /** Bước 6: ảnh lạ (toàn màu xám, không thuộc lớp nào) qua mô hình thật — máy vẫn chọn một lớp. */
+  | { readonly kind: 'odd-image'; readonly classNames: readonly string[]; readonly gray: number; readonly probabilities: readonly number[] }
+  /** Ghi chép của học sinh ở một bước (chỉ khi được phép đưa chữ học sinh viết vào video). */
+  | { readonly kind: 'notes'; readonly step: LectureStep; readonly text: string }
   | {
       readonly kind: 'summary';
       /** Điểm để tổng kết: ưu tiên Kiểm tra, không có ảnh Kiểm tra thì Huấn luyện. */
@@ -219,6 +239,7 @@ export function visualImageIds(visual: SceneVisual): string[] {
       return [...visual.highlights];
     case 'learning-step':
     case 'cam':
+    case 'new-image':
       return [visual.imageId];
     case 'prototypes':
       return visual.images.flat();
