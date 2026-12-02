@@ -191,6 +191,27 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   expect(cached.some((path) => path.endsWith('.onnx'))).toBe(true);
   expect(cached.some((path) => path.endsWith('.wasm'))).toBe(true);
 
+  // Bản ngắn mạng xã hội: dọc 9:16, Full HD 1080 × 1920, vài khoảnh khắc đáng xem nhất, dưới 1 phút.
+  await dialog.getByRole('radio', { name: 'Bản ngắn mạng xã hội (dưới 1 phút)' }).check();
+  // Bản ngắn luôn dọc 9:16: không còn lựa chọn khổ.
+  await expect(dialog.getByRole('radio', { name: '16:9 (máy chiếu)' })).toHaveCount(0);
+  await expect(dialog.getByRole('radio', { name: '1080p (Full HD)' })).toBeChecked();
+  await expect(dialog.getByRole('heading', { name: 'Máy có tự nhận ra không?' })).toBeVisible({ timeout: 30_000 });
+  await expect(dialog.getByRole('heading', { name: 'Tự thử nhé' })).toBeVisible();
+  const shortDownload = page.waitForEvent('download', { timeout: 300_000 });
+  await expect(dialog.getByRole('button', { name: 'Xuất video' })).toBeEnabled({ timeout: 240_000 });
+  await dialog.getByRole('button', { name: 'Xuất video' }).click();
+  const shortFile = await shortDownload;
+  expect(shortFile.suggestedFilename()).toMatch(/-ban-ngan-9x16\.mp4$/);
+  const shortVideo = new Input({ source: new FilePathSource(await shortFile.path()), formats: ALL_FORMATS });
+  const shortTrack = await shortVideo.getPrimaryVideoTrack();
+  expect([shortTrack?.displayWidth, shortTrack?.displayHeight]).toEqual([1080, 1920]);
+  const shortSeconds = await shortVideo.computeDuration();
+  expect(shortSeconds).toBeGreaterThan(25);
+  expect(shortSeconds).toBeLessThan(75);
+  console.warn(`[bản ngắn] ${shortFile.suggestedFilename()}: ${shortSeconds.toFixed(2)} s, ${shortTrack?.displayWidth}×${shortTrack?.displayHeight}`);
+  shortVideo.dispose();
+
   await dialog.getByRole('button', { name: 'Đóng' }).click();
   expect(errors).toEqual([]);
 });

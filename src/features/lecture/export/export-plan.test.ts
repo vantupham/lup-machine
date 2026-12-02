@@ -1,4 +1,4 @@
-import { EXPORT_FPS, frameCount, frameTime, megabytes, videoFileName } from './export-plan';
+import { EXPORT_FPS, frameCount, frameTime, lectureFileStem, megabytes, videoFileName } from './export-plan';
 
 describe('export-plan', () => {
   test('số khung hình làm tròn lên, ít nhất 1', () => {
@@ -18,6 +18,9 @@ describe('export-plan', () => {
   test('tên tệp theo tên dự án, khổ và định dạng', () => {
     expect(videoFileName('Bác sĩ lá đậu', '16:9', 'mp4')).toMatch(/-bai-giang-16x9\.mp4$/);
     expect(videoFileName('Bác sĩ lá đậu', '9:16', 'webm')).toMatch(/-bai-giang-9x16\.webm$/);
+    // Bản ngắn mạng xã hội có tên riêng, không đè lên tệp bài giảng đầy đủ.
+    expect(videoFileName('Bác sĩ lá đậu', '9:16', 'mp4', 'short')).toBe('bac-si-la-dau-ban-ngan-9x16.mp4');
+    expect(lectureFileStem('Bác sĩ lá đậu', '16:9')).toBe('bac-si-la-dau-bai-giang-16x9');
   });
 
   test('dung lượng MB một chữ số thập phân', () => {

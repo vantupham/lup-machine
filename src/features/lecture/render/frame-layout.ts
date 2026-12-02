@@ -48,8 +48,14 @@ function fontsFor(shortSide: number, isPortrait: boolean): FrameLayout['fonts'] 
   };
 }
 
-export function frameLayout(aspect: AspectRatio): FrameLayout {
-  const size = FRAME_SIZES[aspect];
+/** Độ phân giải xuất video: 720p (mặc định, nhẹ) hoặc 1080p (Full HD, nên dùng khi đăng mạng xã hội). */
+export type Resolution = '720p' | '1080p';
+export const RESOLUTION_SCALE: Readonly<Record<Resolution, number>> = { '720p': 1, '1080p': 1.5 };
+
+export function frameLayout(aspect: AspectRatio, resolution: Resolution = '720p'): FrameLayout {
+  const base = FRAME_SIZES[aspect];
+  const scale = RESOLUTION_SCALE[resolution];
+  const size = { width: Math.round(base.width * scale), height: Math.round(base.height * scale) };
   const short = Math.min(size.width, size.height);
   const margin = Math.round(short * 0.06);
   const fonts = fontsFor(short, aspect === '9:16');

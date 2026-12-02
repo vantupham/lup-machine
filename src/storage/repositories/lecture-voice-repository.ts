@@ -5,7 +5,8 @@ export const LECTURE_VOICE_MAX_SECONDS = 180;
 /** Giới hạn dung lượng mỗi bản thu (Opus ~ 32 kbit/s: 3 phút ≈ 0,7 MB; chừa rộng cho trình duyệt dùng AAC). */
 export const LECTURE_VOICE_MAX_BYTES = 8_000_000;
 
-export type LectureVoiceLevel = 'explore' | 'expert';
+/** Mức chi tiết của bài giảng; 'short' là bản ngắn mạng xã hội (lời khác nên bản thu riêng). */
+export type LectureVoiceLevel = 'explore' | 'expert' | 'short';
 
 export interface NewLectureVoice {
   readonly projectId: string;

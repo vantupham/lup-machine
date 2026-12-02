@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { VoiceStyle } from '@/core/tts/voice-style';
 import { getErrorMessage } from '@/ui/error-message';
-import type { AspectRatio, LectureLevel, LectureScene, LectureScript } from '../lecture-script';
+import type { LectureVoiceLevel } from '@/storage/repositories/lecture-voice-repository';
+import type { AspectRatio, LectureScene, LectureScript } from '../lecture-script';
 import { buildTimeline, lineSecondsWithVoices, type LectureTimeline } from '../script-timeline';
 import { sceneText, useLectureVoices, type SceneVoice } from './useLectureVoices';
 import { useVoiceRecorder, type RecordingTarget } from './useVoiceRecorder';
@@ -14,7 +15,7 @@ const NO_VOICES: ReadonlyMap<string, SceneVoice> = new Map();
 
 /** Chốt lúc bắt đầu thu: lưu đúng mức chi tiết và đúng lời đã đọc, dù sau đó người dùng đổi lựa chọn. */
 interface VoiceTarget extends RecordingTarget {
-  readonly level: LectureLevel;
+  readonly level: LectureVoiceLevel;
   readonly text: string;
 }
 
@@ -29,7 +30,7 @@ const NO_REQUESTS: readonly never[] = [];
  */
 export function useLectureNarration(
   projectId: string,
-  level: LectureLevel,
+  level: LectureVoiceLevel,
   baseScript: LectureScript | null,
   aspect: AspectRatio,
   mode: VoiceMode,

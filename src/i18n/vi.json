@@ -2637,6 +2637,29 @@
         "question": "Câu hỏi cho các em: khi dùng thật, máy sẽ gặp những ảnh nào mà nó chưa từng thấy?"
       }
     },
+    "short": {
+      "titles": {
+        "hook": "Máy có tự nhận ra không?",
+        "learn": "Cho máy học",
+        "pixels": "Máy nhìn thấy gì?",
+        "score": "Điểm của máy",
+        "look": "Máy nhìn nhầm ở đâu?",
+        "trick": "Thử đánh lừa máy",
+        "cta": "Tự thử nhé"
+      },
+      "hook": "Máy tính có tự phân biệt được {{classes}} không? Cùng xem nhé.",
+      "learn": "Các bạn cho máy học {{train}} ảnh, rồi giữ lại {{test}} ảnh để kiểm tra.",
+      "learnNoTest": "Các bạn cho máy học {{train}} ảnh.",
+      "pixels": "Máy không thấy chiếc lá như chúng ta. Nó chỉ thấy hàng nghìn ô màu nhỏ, giống tranh xếp hạt, mỗi ô là vài con số.",
+      "score": "Ảnh đã học, máy đúng {{train}}. Ảnh mới, máy chỉ đúng {{test}}.",
+      "scoreTrain": "Ảnh đã học, máy đúng {{train}}.",
+      "parrot": "Máy hơi \"học vẹt\" rồi.",
+      "look": "Ảnh {{actual}} này bị đoán là {{predicted}}. Chỗ đỏ là chỗ máy nhìn vào.",
+      "mistake": "Ảnh {{actual}} này bị máy đoán nhầm là {{predicted}}.",
+      "trick": "Cho xem một ảnh toàn màu xám, máy vẫn đoán là {{predicted}}.",
+      "trickWhy": "Vì máy chỉ biết chọn trong những gì nó đã học.",
+      "cta": "Các bạn đoán máy còn nhầm ở đâu nữa? Tự thử tại LUP Machine."
+    },
     "canvas": {
       "brand": "Video bài giảng LUP Machine",
       "train": "Huấn luyện",
@@ -2753,7 +2776,14 @@
       "progress": "Tiến độ dựng video",
       "exportHidden": "Tab bị ẩn trong lúc ghi nên video sẽ đứng hình. Mở lại tab này rồi xuất lại.",
       "voicedNote": "Video có giọng đã thu ở {{done}}/{{total}} cảnh. Cảnh chưa thu chỉ có phụ đề.",
-      "mixedNote": "Video có giọng đã thu ở {{recorded}} cảnh và giọng máy ở {{machine}} cảnh."
+      "mixedNote": "Video có giọng đã thu ở {{recorded}} cảnh và giọng máy ở {{machine}} cảnh.",
+      "format": "Định dạng",
+      "formatFull": "Bài giảng đầy đủ",
+      "formatShort": "Bản ngắn mạng xã hội (dưới 1 phút)",
+      "shortNote": "Bản ngắn: khổ dọc, Full HD, phụ đề chữ to sáng từng từ, vài khoảnh khắc đáng xem nhất của dự án.",
+      "resolution": "Độ phân giải",
+      "res720": "720p",
+      "res1080": "1080p (Full HD)"
     },
     "voice": {
       "title": "Lời giảng và giọng đọc",
