@@ -9,7 +9,7 @@ import { chunkSentences } from '@/core/tts/chunk-sentences';
 import { sentenceToIds, type PhonemeIdMap } from '@/core/tts/piper-ids';
 import type { Synthesizer } from '@/core/tts/speech-protocol';
 import { phonemizeVi } from '@/core/tts/vi-g2p';
-import { speedUp, styleSpeed, type VoiceStyle } from '@/core/tts/voice-style';
+import { speedUp, styleLength, styleSpeed, type VoiceStyle } from '@/core/tts/voice-style';
 
 /** Khoảng lặng giữa hai câu trong cùng một lời giảng. */
 export const SENTENCE_GAP_SECONDS = 0.2;
@@ -83,7 +83,7 @@ export async function createPiperSynthesizer(ort: OrtLike, model: Uint8Array, co
     // Kiểu trẻ em: đọc chậm k lần rồi phát nhanh k lần (xem voice-style).
     const speed = styleSpeed(style);
     const parts: Float32Array[] = [];
-    for (const chunk of chunkSentences(phonemizeVi(text))) parts.push(await runChunk(ort, session, config, chunk, config.lengthScale * speed));
+    for (const chunk of chunkSentences(phonemizeVi(text))) parts.push(await runChunk(ort, session, config, chunk, config.lengthScale * styleLength(style)));
     return speedUp(concatWithGaps(parts, Math.round(gapSamples * speed)), speed);
   };
   // Một phiên onnxruntime không chạy được hai lần cùng lúc: xếp hàng mọi lời gọi (kể cả từ nhiều cảnh).

@@ -191,14 +191,14 @@ describe('renderFrame', () => {
   test.each(['16:9', '9:16'] as const)('%s: vẽ được mọi cảnh ở đầu, giữa, cuối, toạ độ luôn hữu hạn', (aspect) => {
     const s = script();
     const timeline = buildTimeline(s, aspect);
-    expect(s.scenes.map((x) => x.visual.kind)).toEqual(['title', 'data', 'pixels', 'quality', 'data-check', 'backgrounds', 'notes', 'network', 'embedding', 'training', 'learning-step', 'prototypes', 'experiments', 'evaluation', 'mistakes', 'cam', 'new-image', 'odd-image', 'limits', 'summary', 'credits', 'outro']);
+    expect(s.scenes.map((x) => x.visual.kind)).toEqual(['cover', 'title', 'data', 'pixels', 'quality', 'data-check', 'backgrounds', 'notes', 'network', 'embedding', 'training', 'learning-step', 'prototypes', 'experiments', 'evaluation', 'mistakes', 'cam', 'new-image', 'odd-image', 'limits', 'summary', 'credits', 'outro']);
     for (const scene of timeline.scenes) {
       for (const f of [0, 0.5, 1]) {
         const { ctx, texts, badCoords } = fakeContext();
         renderFrame(ctx, { script: s, timeline, time: scene.start + (scene.end - scene.start) * f, burnSubtitles: true }, env(aspect));
         expect(badCoords).toEqual([]);
         const shown = s.scenes[timeline.scenes.indexOf(scene)]!;
-        if (shown.id !== 'outro') expect(texts.some((x) => x.text === shown.title)).toBe(true);
+        if (shown.id !== 'outro' && shown.id !== 'cover') expect(texts.some((x) => x.text === shown.title)).toBe(true);
       }
     }
   });
@@ -330,11 +330,24 @@ describe('renderFrame', () => {
     expect(keyCardOf(limits(3), env('16:9'))).toBeNull();
   });
 
+  test('bìa hiện rõ ngay khung đầu (ảnh xem trước của video): tên dự án, LUP Machine, link; không thanh tiêu đề', () => {
+    const s = script();
+    const timeline = buildTimeline(s, '9:16');
+    const { ctx, texts } = fakeContext();
+    renderFrame(ctx, { script: s, timeline, time: 0, burnSubtitles: false }, env('9:16'));
+    const all = texts.map((x) => x.text).join(' | ');
+    expect(all).toContain('LUP Machine');
+    expect(all).toContain('https://vantupham.github.io/lupmachine');
+    expect(all).toContain('Thực hiện với LUP Machine');
+    expect(texts.some((x) => x.text === 'Bìa')).toBe(false);
+  });
+
   test('cảnh mở đầu: hàng ảnh thật của dự án lần lượt hiện ra', () => {
     const s = script();
     const timeline = buildTimeline(s, '9:16');
     const drawn: number[] = [];
-    for (const time of [0, timeline.scenes[0]!.end - 0.1]) {
+    const titleScene = timeline.scenes[1]!;
+    for (const time of [titleScene.start, titleScene.end - 0.1]) {
       const fake = fakeContext();
       let images = 0;
       const ctx = Object.assign(fake.ctx, { drawImage: () => void images++ });
