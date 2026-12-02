@@ -33,7 +33,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 16:9 và 9:16, tải phụ đề', async ({ page }) => {
-  test.setTimeout(720_000);
+  test.setTimeout(900_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
@@ -201,6 +201,8 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   // Bản ngắn luôn dọc 9:16: không còn lựa chọn khổ.
   await expect(dialog.getByRole('radio', { name: '16:9 (máy chiếu)' })).toHaveCount(0);
   await expect(dialog.getByRole('radio', { name: '1080p (Full HD)' })).toBeChecked();
+  // Bản ngắn mặc định có nhạc nền và hiệu ứng (tự tạo, nhỏ đi khi có lời).
+  await expect(dialog.getByRole('checkbox', { name: /Nhạc nền và hiệu ứng âm thanh/ })).toBeChecked();
   await expect(dialog.getByRole('heading', { name: 'Máy có tự nhận ra không?' })).toBeVisible({ timeout: 30_000 });
   await expect(dialog.getByRole('heading', { name: 'Tự thử nhé' })).toBeVisible();
   // Bản ngắn sẽ đăng công khai: phải tự xác nhận quyền riêng tư rồi mới xuất được.

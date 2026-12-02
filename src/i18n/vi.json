@@ -2804,7 +2804,8 @@
       "shortNote": "Bản ngắn: khổ dọc, Full HD, phụ đề chữ to sáng từng từ, vài khoảnh khắc đáng xem nhất của dự án.",
       "resolution": "Độ phân giải",
       "res720": "720p",
-      "res1080": "1080p (Full HD)"
+      "res1080": "1080p (Full HD)",
+      "music": "Nhạc nền và hiệu ứng âm thanh (tự tạo, nhỏ đi khi có lời đọc)"
     },
     "voice": {
       "title": "Lời giảng và giọng đọc",
