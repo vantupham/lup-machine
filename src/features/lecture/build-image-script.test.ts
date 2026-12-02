@@ -3,6 +3,8 @@ import type { ScoredItem } from '@/core/ml/findings';
 import { buildImageLecture, pickThumbs, type ImageLectureInput, type LectureRun } from './build-image-script';
 import { summarizeFeatures } from '@/core/lecture/feature-summary';
 import type { LectureScript } from './lecture-script';
+import { phonemizeVi } from '@/core/tts/vi-g2p';
+import { isSpelledOut } from '@/core/tts/vi-respell';
 
 const vi = i18n.getFixedT('vi');
 
@@ -148,6 +150,16 @@ describe('buildImageLecture', () => {
     const script = buildImageLecture(vi, 'vi', baseInput({ level: 'expert' }))!;
     const withDigits = script.scenes.flatMap((s) => s.lines.map((l) => l.spoken)).filter((s) => /\d/.test(s));
     expect(withDigits).toEqual([]);
+  });
+
+  test('giọng máy đọc được mọi lời giảng tiếng Việt: không từ nào phải đánh vần từng chữ', () => {
+    const script = buildImageLecture(vi, 'vi', baseInput({ level: 'expert' }))!;
+    const spoken = script.scenes.flatMap((s) => s.lines.map((l) => l.spoken)).join(' ');
+    // Một chữ cái đứng riêng ("V" trong "MobileNet V hai") là cố ý đánh vần.
+    const words = Array.from(spoken.matchAll(/[\p{L}\p{N}]+/gu), ([w]) => w).filter((w) => w.length > 1);
+    const spelled = words.filter((w) => isSpelledOut(w));
+    expect(spelled).toEqual([]);
+    expect(phonemizeVi(spoken).length).toBeGreaterThan(10);
   });
 
   test('tiếng Anh: lời đọc trùng phụ đề', () => {
