@@ -12,6 +12,7 @@ import { useImageLecture } from './useImageLecture';
 import { ExportControls } from './export/ExportControls';
 import { frameLayout, type Resolution } from './render/frame-layout';
 import { buildShortLecture } from './build-short-script';
+import { CHECKLIST, ShareTools, type ChecklistItem } from './share/ShareTools';
 import { lectureFileStem } from './export/export-plan';
 import type { VoiceStyle } from '@/core/tts/voice-style';
 import { canUseMachineVoice, type VoiceMode } from './voice/machine-voice';
@@ -97,8 +98,19 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
   const timeline = voice.timeline;
   /** Khung xuất video theo độ phân giải đã chọn (xem trước luôn vẽ 720p cho nhẹ). */
   const env = useMemo(() => ({ t, language: i18n.language, layout: frameLayout(aspect, resolution), images: lecture.images }), [t, i18n.language, aspect, resolution, lecture.images]);
+  /** Bản ngắn sẽ đăng công khai: người làm video tự xác nhận quyền riêng tư trước khi xuất. */
+  const [checked, setChecked] = useState<ReadonlySet<ChecklistItem>>(new Set());
+  const onCheck = (item: ChecklistItem, value: boolean) =>
+    setChecked((prev) => {
+      const next = new Set(prev);
+      if (value) next.add(item);
+      else next.delete(item);
+      return next;
+    });
+  const isChecklistDone = !isShort || CHECKLIST.every((item) => checked.has(item));
   /** Chờ ảnh thu nhỏ và soi kỹ xong để video xuất ra có đủ cảnh, đủ ảnh. */
-  const isReadyToExport = lecture.imagesPhase !== 'loading' && lecture.camPhase !== 'loading' && lecture.deepStatus.phase !== 'running' && !voice.isPreparing && (voice.recorder.phase === 'idle' || voice.recorder.phase === 'error');
+  const isReadyToExport =
+    isChecklistDone && lecture.imagesPhase !== 'loading' && lecture.camPhase !== 'loading' && lecture.deepStatus.phase !== 'running' && !voice.isPreparing && (voice.recorder.phase === 'idle' || voice.recorder.phase === 'error');
 
   const download = (kind: 'srt' | 'vtt') => {
     if (!timeline) return;
@@ -214,7 +226,7 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
         {script && timeline && (
           <>
             <LecturePreview script={script} timeline={timeline} aspect={aspect} burnSubtitles={burnSubtitles} images={lecture.images} imagesPhase={lecture.imagesPhase} narration={voice.narration} />
-            <ExportControls job={{ projectName, aspect, script, timeline, burnSubtitles, env, narration: voice.narration }} isReady={isReadyToExport} />
+            <ExportControls job={{ projectName, aspect, script, timeline, burnSubtitles, env, narration: voice.narration }} isReady={isReadyToExport} blockedReason={isChecklistDone ? null : t('lecture.share.exportBlocked')} />
             <p className="text-sm text-muted">{voiceNote(t, script, voice.voicedScenes, voice.machineScenes.size)}</p>
             <div className="flex flex-wrap gap-2">
               <button type="button" className="btn btn-ghost" onClick={() => download('srt')}>
@@ -225,6 +237,17 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
               </button>
             </div>
             <p className="text-sm text-muted">{t('lecture.panel.privacyNote')}</p>
+            <ShareTools
+              projectName={projectName}
+              classNames={classes.map((c) => c.name)}
+              script={script}
+              timeline={timeline}
+              env={env}
+              fileStem={lectureFileStem(projectName, aspect, format)}
+              showChecklist={isShort}
+              checked={checked}
+              onCheck={onCheck}
+            />
             <VoiceScenes script={script} voices={voice.voices} machineScenes={voice.machineScenes} recorder={voice.recorder} onRecord={voice.record} onStop={voice.stop} onRemove={voice.remove} />
           </>
         )}

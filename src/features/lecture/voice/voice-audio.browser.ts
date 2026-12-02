@@ -1,3 +1,4 @@
+import { normalizeLoudness } from '@/core/lecture/loudness';
 import type { LectureTimeline } from '../script-timeline';
 
 /** Tần số lấy mẫu của dải lời đọc trong video (chuẩn của AAC/Opus). */
@@ -18,7 +19,7 @@ export function toAudioBuffer(samples: Float32Array, sampleRate: number): AudioB
 
 /**
  * Trộn giọng từng cảnh thành MỘT dải lời đọc dài bằng cả video: bản thu của cảnh i bắt đầu đúng lúc cảnh i bắt đầu.
- * Không có cảnh nào được thu thì trả null (video không lời).
+ * Âm lượng được chuẩn hóa (xem core/lecture/loudness). Không có cảnh nào được thu thì trả null (video không lời).
  */
 export async function mixNarration(timeline: LectureTimeline, voices: ReadonlyMap<number, AudioBuffer>): Promise<AudioBuffer | null> {
   if (voices.size === 0 || timeline.duration <= 0) return null;
@@ -32,7 +33,12 @@ export async function mixNarration(timeline: LectureTimeline, voices: ReadonlyMa
     source.connect(ctx.destination);
     source.start(scene.start);
   }
-  return ctx.startRendering();
+  const mixed = await ctx.startRendering();
+  // Âm lượng đều giữa các video (giọng thu to nhỏ khác nhau, giọng máy), gần chuẩn mạng xã hội.
+  const normalized = normalizeLoudness(mixed.getChannelData(0), mixed.sampleRate);
+  const out = new AudioBuffer({ length: mixed.length, numberOfChannels: 1, sampleRate: mixed.sampleRate });
+  out.copyToChannel(normalized as Float32Array<ArrayBuffer>, 0);
+  return out;
 }
 
 /** Cắt đoạn [from, to) giây của dải lời đọc thành một AudioBuffer mới (để đưa dần vào bộ mã hóa). */
