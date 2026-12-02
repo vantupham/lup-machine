@@ -254,6 +254,74 @@ function paintSubtitle(ctx: Ctx, cue: Cue, env: PaintEnv): void {
   ctx.textAlign = 'left';
 }
 
+/**
+ * Cảnh có hình thưa (sơ đồ mạng, bảng soát dữ liệu, ảnh trùng, giới hạn): ở khổ dọc, hình chiếm phần trên,
+ * phần dưới là thẻ "Điều cần nhớ" chữ to: khung không còn trống nửa dưới, người xem nhớ được ý chính.
+ */
+const KEY_CARDS: Readonly<Partial<Record<SceneVisual['kind'], string>>> = {
+  network: 'network',
+  quality: 'quality',
+  'data-check': 'dataCheck',
+  limits: 'limits',
+};
+/** Phần chiều cao vùng hình dành cho hình khi có thẻ "Điều cần nhớ". */
+const KEY_CARD_VISUAL_SHARE = 0.58;
+
+/** Cảnh Giới hạn liệt kê các lớp thành chip: nhiều lớp thì cần đủ chiều cao, không chia chỗ cho thẻ. */
+const LIMITS_CARD_MAX_CLASSES = 4;
+
+export function keyCardOf(scene: LectureScene, env: PaintEnv): string | null {
+  if (env.layout.size.width >= env.layout.size.height) return null;
+  if (scene.visual.kind === 'limits' && scene.visual.classNames.length > LIMITS_CARD_MAX_CLASSES) return null;
+  return KEY_CARDS[scene.visual.kind] ?? null;
+}
+
+/**
+ * Câu chốt vừa khít thẻ: thu nhỏ chữ (từ cỡ tên cảnh xuống cỡ thân bài) tới khi mọi dòng nằm gọn;
+ * vẫn không vừa thì giữ số dòng vừa chỗ và kết thúc bằng "…" (không cắt ngang ý mà không báo).
+ */
+export function fitKeyCardText(ctx: Ctx, text: string, width: number, height: number, sizes: { readonly max: number; readonly min: number }): { readonly size: number; readonly lines: string[] } {
+  for (let size = sizes.max; size >= sizes.min; size--) {
+    ctx.font = font(size, 700);
+    const lines = wrapToWidth(ctx, text, width);
+    if (lines.length * size * 1.25 <= height) return { size, lines };
+  }
+  ctx.font = font(sizes.min, 700);
+  const lines = wrapToWidth(ctx, text, width);
+  const fit = Math.max(1, Math.floor(height / (sizes.min * 1.25)));
+  if (lines.length <= fit) return { size: sizes.min, lines };
+  const kept = lines.slice(0, fit);
+  kept[fit - 1] = fitOneLine(ctx, `${kept[fit - 1]} …`, width);
+  return { size: sizes.min, lines: kept };
+}
+
+/** Thẻ "Điều cần nhớ": nền trắng mờ, vạch màu của bước, nhãn nhỏ và câu chốt chữ to; trượt lên sau khi cảnh vào. */
+function paintKeyCard(ctx: Ctx, key: string, box: Rect, env: PaintEnv, theme: StepTheme, progress: number): void {
+  const reveal = Math.min(1, Math.max(0, (progress - 0.2) / 0.12));
+  if (reveal <= 0) return;
+  const { fonts } = env.layout;
+  const y = box.y + (1 - reveal) * fonts.body * 2;
+  ctx.globalAlpha = reveal;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.beginPath();
+  ctx.roundRect(box.x, y, box.w, box.h, fonts.body * 0.6);
+  ctx.fill();
+  ctx.fillStyle = theme.accent;
+  ctx.fillRect(box.x, y + fonts.body * 0.6, fonts.small * 0.4, box.h - fonts.body * 1.2);
+  const pad = fonts.body * 1.1;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.font = font(fonts.small, 700);
+  ctx.fillStyle = theme.accent;
+  ctx.fillText(env.t('lecture.canvas.keyCardLabel'), box.x + pad, y + pad * 0.8);
+  const textTop = pad * 0.8 + fonts.small * 1.8;
+  const fitted = fitKeyCardText(ctx, env.t(`lecture.canvas.keyCards.${key}`), box.w - pad * 2, box.h - textTop - pad * 0.8, { max: fonts.title, min: fonts.body });
+  ctx.font = font(fitted.size, 700);
+  ctx.fillStyle = C.ink;
+  drawLines(ctx, fitted.lines, box.x + pad, y + textTop, fitted.size * 1.25);
+  ctx.globalAlpha = 1;
+}
+
 interface SceneClock {
   readonly index: number;
   /** Tiến độ cảnh 0 → 1. */
@@ -268,7 +336,9 @@ function paintScene(ctx: Ctx, scene: LectureScene, env: PaintEnv, theme: StepThe
   const motion = transitionMotion(transitionFor(clock.index), clock.elapsed, size.width, size.height);
   // Cảnh kết chiếm cả khung, không có thanh tiêu đề cảnh.
   const isOutro = scene.visual.kind === 'outro';
-  const area = isOutro ? { x: 0, y: 0, w: size.width, h: size.height } : visual;
+  const keyCard = keyCardOf(scene, env);
+  const fullArea = isOutro ? { x: 0, y: 0, w: size.width, h: size.height } : visual;
+  const area = keyCard ? { ...fullArea, h: fullArea.h * KEY_CARD_VISUAL_SHARE } : fullArea;
   ctx.save();
   try {
     ctx.globalAlpha = motion.alpha;
@@ -292,6 +362,10 @@ function paintScene(ctx: Ctx, scene: LectureScene, env: PaintEnv, theme: StepThe
       paintVisual(ctx, scene.visual, area, clock.progress, env);
     } finally {
       ctx.restore();
+    }
+    if (keyCard) {
+      const gap = fonts.body;
+      paintKeyCard(ctx, keyCard, { x: fullArea.x, y: area.y + area.h + gap, w: fullArea.w, h: fullArea.h - area.h - gap }, env, theme, clock.progress);
     }
   } finally {
     ctx.restore();
