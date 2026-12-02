@@ -2660,6 +2660,27 @@
       "trickWhy": "It can only choose from what it has learned.",
       "cta": "Where else do you think it goes wrong? Try it yourself at LUP Machine."
     },
+    "share": {
+      "title": "Posting on social media",
+      "cover": "Download cover image (.png)",
+      "post": "Download suggested post (.txt)",
+      "coverError": "Could not create the cover image: {{message}}",
+      "postTitle": "{{name}}: can a computer learn to tell {{classes}} apart?",
+      "postBody": "Made with LUP Machine: teach a computer to recognise pictures right in your browser and watch each step of its learning.",
+      "postLink": "Try it yourself: {{url}}",
+      "hashtags": "#AI #MachineLearning #STEM #LUPMachine",
+      "creditsHeading": "Credits (pictures and computer voice used under open licences):",
+      "checklistTitle": "Check before posting",
+      "checkFaces": "Faces in the pictures have been blurred automatically.",
+      "check": {
+        "noNames": "The project and class names contain no real student names.",
+        "permission": "A teacher or the school has allowed this video to be posted.",
+        "voiceConsent": "Everyone whose voice is recorded in the video agrees to it being posted."
+      },
+      "checklistNote": "Tick every item above to export the short.",
+      "changes": "Changes from the originals: pictures were cropped square and faces blurred; the computer voice is a quantized Piper model (pitched up in the child-like style).",
+      "exportBlocked": "Tick the \"Check before posting\" list below to export the short."
+    },
     "canvas": {
       "brand": "LUP Machine lecture video",
       "train": "Training",

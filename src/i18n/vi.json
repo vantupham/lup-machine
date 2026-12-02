@@ -2660,6 +2660,27 @@
       "trickWhy": "Vì máy chỉ biết chọn trong những gì nó đã học.",
       "cta": "Các bạn đoán máy còn nhầm ở đâu nữa? Tự thử tại LUP Machine."
     },
+    "share": {
+      "title": "Đăng lên mạng xã hội",
+      "cover": "Tải ảnh bìa (.png)",
+      "post": "Tải bài đăng gợi ý (.txt)",
+      "coverError": "Không tạo được ảnh bìa: {{message}}",
+      "postTitle": "{{name}}: máy tính có tự phân biệt được {{classes}} không?",
+      "postBody": "Video làm bằng LUP Machine: tự dạy máy nhận ra ảnh ngay trên trình duyệt, xem từng bước máy học.",
+      "postLink": "Tự thử tại: {{url}}",
+      "hashtags": "#AI #HocMay #TriTueNhanTao #STEM #LUPMachine",
+      "creditsHeading": "Ghi công (ảnh và giọng máy dùng theo giấy phép mở):",
+      "checklistTitle": "Kiểm tra trước khi đăng",
+      "checkFaces": "Khuôn mặt trong ảnh đã được làm mờ tự động.",
+      "check": {
+        "noNames": "Tên dự án và tên các lớp không có họ tên thật của học sinh.",
+        "permission": "Thầy cô hoặc nhà trường đã cho phép đăng video này.",
+        "voiceConsent": "Ai có giọng thu trong video đều đồng ý cho đăng."
+      },
+      "checklistNote": "Đánh dấu đủ các mục trên để xuất bản ngắn.",
+      "changes": "Thay đổi so với bản gốc: ảnh được cắt vuông và làm mờ khuôn mặt; giọng máy là mô hình Piper đã lượng tử hóa (và nâng cao độ nếu dùng kiểu trẻ em).",
+      "exportBlocked": "Đánh dấu danh sách \"Kiểm tra trước khi đăng\" bên dưới để xuất bản ngắn."
+    },
     "canvas": {
       "brand": "Video bài giảng LUP Machine",
       "train": "Huấn luyện",

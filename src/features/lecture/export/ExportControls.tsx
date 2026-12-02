@@ -6,13 +6,15 @@ interface ExportControlsProps {
   readonly job: ExportJob;
   /** Chưa sẵn sàng (đang làm mờ ảnh, đang soi kỹ): tạm khóa nút. */
   readonly isReady: boolean;
+  /** Lý do nút bị khóa mà người dùng tự gỡ được (vd. chưa đánh dấu danh sách kiểm tra): hiện cạnh nút. */
+  readonly blockedReason?: string | null;
 }
 
 /** Trình đọc màn hình chỉ được báo theo từng nấc 10% (không đọc liên tục mỗi khung hình). */
 const ANNOUNCE_STEP = 10;
 
 /** Nút "Xuất video" với thanh tiến độ, nút Hủy và thông báo kết quả. */
-export function ExportControls({ job, isReady }: ExportControlsProps) {
+export function ExportControls({ job, isReady, blockedReason = null }: ExportControlsProps) {
   const { t, i18n } = useTranslation();
   const { state, stateJob, start, cancel } = useLectureExport();
   const isRunning = state.phase === 'running';
@@ -42,9 +44,14 @@ export function ExportControls({ job, isReady }: ExportControlsProps) {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className="btn btn-primary" disabled={isRunning || !isReady} onClick={() => void start(job)}>
+        <button type="button" className="btn btn-primary" disabled={isRunning || !isReady} aria-describedby={blockedReason ? 'lecture-export-blocked' : undefined} onClick={() => void start(job)}>
           <Film /> {t('lecture.panel.export')}
         </button>
+        {blockedReason && !isRunning && (
+          <span id="lecture-export-blocked" className="text-sm text-muted">
+            {blockedReason}
+          </span>
+        )}
         {isRunning && (
           <>
             <progress className="h-2 w-48" max={1} value={state.progress} aria-label={t('lecture.panel.progress')} aria-valuetext={`${percent}%`} />

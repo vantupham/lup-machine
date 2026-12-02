@@ -1,5 +1,5 @@
 /**
- * Bản ngắn (45–60 giây, khổ dọc) để đăng mạng xã hội: dựng lại từ kịch bản đầy đủ, giữ số liệu thật của dự án,
+ * Bản ngắn (dưới 1 phút, khổ dọc) để đăng mạng xã hội: dựng lại từ kịch bản đầy đủ, giữ số liệu thật của dự án,
  * chỉ lấy vài khoảnh khắc đáng xem nhất và nói với người xem bằng "các bạn":
  * câu hỏi mở đầu → học từ bao nhiêu ảnh → máy nhìn thấy gì → điểm (có "học vẹt" không) → máy nhìn nhầm ở đâu → ảnh xám đánh lừa → mời tự thử.
  * Ghi công ảnh vẫn hiện trên từng khung có ảnh (và đầy đủ trong phần mô tả khi đăng).

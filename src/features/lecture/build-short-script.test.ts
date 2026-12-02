@@ -47,7 +47,7 @@ describe('buildShortLecture', () => {
     expect(short.scenes.every((s) => s.lines.length > 0)).toBe(true);
   });
 
-  test('dài khoảng 45–60 giây (ước lượng theo tốc độ đọc)', () => {
+  test('dưới 1 phút (ước lượng theo tốc độ đọc)', () => {
     const duration = buildTimeline(buildShortLecture(full(), vi, 'vi')!, '9:16').duration;
     expect(duration).toBeGreaterThan(25);
     expect(duration).toBeLessThan(70);
