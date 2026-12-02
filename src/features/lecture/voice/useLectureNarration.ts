@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { VoiceStyle } from '@/core/tts/voice-style';
 import { getErrorMessage } from '@/ui/error-message';
 import type { AspectRatio, LectureLevel, LectureScene, LectureScript } from '../lecture-script';
 import { buildTimeline, lineSecondsWithVoices, type LectureTimeline } from '../script-timeline';
@@ -26,7 +27,14 @@ const NO_REQUESTS: readonly never[] = [];
  * mốc thời gian theo độ dài giọng thật, và một dải lời đọc đã trộn sẵn cho phần xem trước và tệp xuất ra.
  * Trả về cả `script` đã thêm ghi công giọng máy khi video có dùng giọng máy.
  */
-export function useLectureNarration(projectId: string, level: LectureLevel, baseScript: LectureScript | null, aspect: AspectRatio, mode: VoiceMode) {
+export function useLectureNarration(
+  projectId: string,
+  level: LectureLevel,
+  baseScript: LectureScript | null,
+  aspect: AspectRatio,
+  mode: VoiceMode,
+  machineStyle: VoiceStyle = 'adult',
+) {
   const { t } = useTranslation();
   const voices = useLectureVoices(projectId, level);
   const recorder = useVoiceRecorder<VoiceTarget>(voices.save);
@@ -37,7 +45,7 @@ export function useLectureNarration(projectId: string, level: LectureLevel, base
     () => (mode === 'machine' && baseScript && !voices.isLoading ? machineRequests(baseScript, new Set(recorded.keys())) : NO_REQUESTS),
     [mode, baseScript, voices.isLoading, recorded],
   );
-  const machine = useMachineVoices(requests, mode === 'machine');
+  const machine = useMachineVoices(requests, mode === 'machine', machineStyle);
   const machineBuffers = useMemo(() => new Map([...machine.audio].map(([id, a]) => [id, toAudioBuffer(a.samples, a.sampleRate)])), [machine.audio]);
   /** Giọng dùng cho từng cảnh: bản thu luôn được ưu tiên, giọng máy chỉ lấp cảnh còn trống. */
   const active = useMemo(() => {
@@ -46,8 +54,8 @@ export function useLectureNarration(projectId: string, level: LectureLevel, base
     return byScene;
   }, [machineBuffers, recorded]);
   const script = useMemo(
-    () => (baseScript && machineBuffers.size > 0 ? addVoiceCredits(baseScript, voiceCredits(t), t('lecture.voice.creditsTitle')) : baseScript),
-    [baseScript, machineBuffers.size, t],
+    () => (baseScript && machineBuffers.size > 0 ? addVoiceCredits(baseScript, voiceCredits(t, machineStyle), t('lecture.voice.creditsTitle')) : baseScript),
+    [baseScript, machineBuffers.size, t, machineStyle],
   );
 
   const timeline = useMemo<LectureTimeline | null>(() => {

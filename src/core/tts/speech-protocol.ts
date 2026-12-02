@@ -6,12 +6,16 @@
  * Âm thanh được CHUYỂN GIAO về luồng giao diện (không tốn bản sao).
  */
 import type { PortLike } from '@/core/ml/worker-protocol';
+import type { VoiceStyle } from './voice-style';
 
 export interface Synthesizer {
   /** Tần số lấy mẫu của âm thanh trả về (Hz). */
   readonly sampleRate: number;
-  /** Đọc một đoạn lời giảng tiếng Việt → âm thanh mono, giá trị trong [-1, 1]. Chữ không đọc được → mảng rỗng. */
-  speak(text: string): Promise<Float32Array>;
+  /**
+   * Đọc một đoạn lời giảng tiếng Việt → âm thanh mono, giá trị trong [-1, 1]. Chữ không đọc được → mảng rỗng.
+   * `style` mặc định là giọng người lớn.
+   */
+  speak(text: string, style?: VoiceStyle): Promise<Float32Array>;
 }
 
 export interface DownloadProgress {
@@ -24,7 +28,7 @@ export interface RemoteSynthesizer extends Synthesizer {
   dispose(): void;
 }
 
-type RequestBody = { readonly kind: 'init' } | { readonly kind: 'speak'; readonly text: string };
+type RequestBody = { readonly kind: 'init' } | { readonly kind: 'speak'; readonly text: string; readonly style: VoiceStyle };
 type Request = RequestBody & { readonly id: number };
 type Response =
   | { readonly id: number; readonly kind: 'progress'; readonly progress: DownloadProgress }
@@ -58,7 +62,8 @@ export function serveSynthesizer(port: PortLike, create: (onProgress: (p: Downlo
     const synth = await boot((progress) => port.postMessage({ id: request.id, kind: 'progress', progress }));
     if (request.kind === 'init') return { value: synth.sampleRate, transfer: [] };
     if (typeof request.text !== 'string') throw new Error('Thiếu chữ cần đọc');
-    const samples = await synth.speak(request.text);
+    // Tin nhắn lạ (kiểu giọng không biết) thì đọc giọng người lớn, không tin dữ liệu từ ngoài.
+    const samples = await synth.speak(request.text, request.style === 'child' ? 'child' : 'adult');
     return { value: samples, transfer: [samples.buffer as ArrayBuffer] };
   }
 
@@ -122,7 +127,7 @@ export async function connectSynthesizer(
   const sampleRate = await call<number>({ kind: 'init' });
   return {
     sampleRate,
-    speak: (text) => call<Float32Array>({ kind: 'speak', text }),
+    speak: (text, style = 'adult') => call<Float32Array>({ kind: 'speak', text, style }),
     dispose: () => {
       stop(new Error('Giọng máy đã được tắt'));
       terminate();

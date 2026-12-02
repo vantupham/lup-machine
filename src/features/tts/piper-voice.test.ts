@@ -67,6 +67,23 @@ describe('createPiperSynthesizer với mô hình thật', () => {
     for (const samples of [a, b, c]) expect(seconds(samples!)).toBeGreaterThan(0.3);
   }, 60_000);
 
+  test('kiểu trẻ em: độ dài gần như cũ, giọng cao hơn (cắt qua 0 dày hơn)', async () => {
+    const text = 'Hôm nay mình cùng dạy máy nhận biết ba loại lá đậu nhé.';
+    const adult = await synth.speak(text, 'adult');
+    const child = await synth.speak(text, 'child');
+    const ratio = seconds(child) / seconds(adult);
+    // Mô hình rút bớt chỗ ngừng khi đọc chậm nên kiểu trẻ em ngắn hơn chút (~0,9 lần khi nghe thử).
+    expect(ratio).toBeGreaterThan(0.8);
+    expect(ratio).toBeLessThan(1.05);
+    const crossingsPerSecond = (x: Float32Array) => {
+      let n = 0;
+      for (let i = 1; i < x.length; i++) if ((x[i - 1]! < 0) !== (x[i]! < 0)) n++;
+      return n / seconds(x);
+    };
+    expect(crossingsPerSecond(child)).toBeGreaterThan(crossingsPerSecond(adult) * 1.1);
+    expect(rms(child)).toBeGreaterThan(0.01);
+  }, 60_000);
+
   test('chữ không đọc được: âm thanh rỗng, không lỗi', async () => {
     expect((await synth.speak('😀 …')).length).toBe(0);
   }, 30_000);

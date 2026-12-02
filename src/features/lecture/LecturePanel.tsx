@@ -12,6 +12,7 @@ import { LecturePreview } from './LecturePreview';
 import { useImageLecture } from './useImageLecture';
 import { ExportControls } from './export/ExportControls';
 import { frameLayout } from './render/frame-layout';
+import type { VoiceStyle } from '@/core/tts/voice-style';
 import { canUseMachineVoice, type VoiceMode } from './voice/machine-voice';
 import { MachineVoiceStatus } from './voice/MachineVoiceStatus';
 import { useLectureNarration } from './voice/useLectureNarration';
@@ -68,7 +69,8 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
   // Đổi ngôn ngữ sang tiếng Anh khi đang chọn giọng máy (chỉ đọc tiếng Việt): quay về giọng thu.
   const voiceMode: VoiceMode = chosenVoice === 'machine' && !canMachine ? 'recorded' : chosenVoice;
   const lecture = useImageLecture(projectId, projectName, classes, samples, { level, includeStudentWriting });
-  const voice = useLectureNarration(projectId, level, lecture.script, aspect, voiceMode);
+  const [machineStyle, setMachineStyle] = useState<VoiceStyle>('adult');
+  const voice = useLectureNarration(projectId, level, lecture.script, aspect, voiceMode, machineStyle);
   /** Kịch bản đã thêm ghi công giọng máy (nếu video dùng giọng máy). */
   const script = voice.script;
   const timeline = voice.timeline;
@@ -129,6 +131,19 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
               ...(canMachine ? [{ value: 'machine' as const, label: t('lecture.voice.modeMachine') }] : []),
             ]}
           />
+          {voiceMode === 'machine' && (
+            <Choice
+              legend={t('lecture.voice.style')}
+              name="lecture-voice-style"
+              value={machineStyle}
+              onChange={setMachineStyle}
+              options={[
+                { value: 'adult', label: t('lecture.voice.styleAdult') },
+                { value: 'child', label: t('lecture.voice.styleChild') },
+              ]}
+            />
+          )}
+          {voiceMode === 'machine' && machineStyle === 'child' && <p className="text-muted">{t('lecture.voice.styleChildNote')}</p>}
           <p className="text-muted">{t(canMachine ? 'lecture.voice.machineAbout' : 'lecture.voice.machineOnlyVi')}</p>
         </div>
 

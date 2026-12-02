@@ -28,6 +28,17 @@ describe('giao thức giọng máy qua Web Worker', () => {
     expect(Array.from(await synth.speak('abc'))).toEqual([0, 0.1, 0.2].map((v) => Math.fround(v)));
   });
 
+  test('kiểu giọng đi qua worker; kiểu lạ đọc giọng người lớn', async () => {
+    const styles: unknown[] = [];
+    const { connect, ui } = setup(async () => fakeSynth({ speak: async (_text, style) => (styles.push(style), new Float32Array(1)) }));
+    const synth = await connect();
+    await synth.speak('a', 'child');
+    await synth.speak('a');
+    // Tin nhắn giả mạo gửi thẳng vào worker với kiểu giọng không hợp lệ.
+    ui.postMessage({ id: 99, kind: 'speak', text: 'a', style: 'robot' });
+    await vi.waitFor(() => expect(styles).toEqual(['child', 'adult', 'adult']));
+  });
+
   test('âm thanh được chuyển giao (không sao chép) từ worker', async () => {
     const samples = new Float32Array(4);
     const { connect } = setup(async () => fakeSynth({ speak: async () => samples }));
