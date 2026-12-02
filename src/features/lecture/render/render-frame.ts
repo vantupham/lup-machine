@@ -12,6 +12,7 @@ import { paintEvaluation, paintExperiments, paintNetwork, paintTraining } from '
 import { paintCredits, paintPixels } from './paint-step1';
 import type { PaintEnv } from './paint-env';
 import type { FrameSize, Rect } from './frame-layout';
+import { KARAOKE_SAFE_ZONE, karaokeAt } from './karaoke';
 import { ambientScale, calloutPop, sceneCallout, stepTheme, sweepAt, transitionFor, transitionMotion, type StepTheme } from './frame-style';
 
 export interface FrameInput {
@@ -235,6 +236,71 @@ function paintCreditLine(ctx: Ctx, script: LectureScript, scene: LectureScene, e
   ctx.textAlign = 'left';
 }
 
+/** Màu từ đang đọc trong phụ đề karaoke: vàng sáng trên viền tối, nổi trên mọi nền. */
+const KARAOKE_ACTIVE = '#facc15';
+/** Phụ đề karaoke tối đa ngần này dòng (nhiều hơn sẽ lấn lên hình). */
+const KARAOKE_MAX_LINES = 3;
+
+/** Xếp các từ thành dòng vừa `maxWidth` (giữ nguyên từ, không cắt giữa từ). */
+function karaokeLines(ctx: Ctx, words: readonly string[], maxWidth: number): number[][] {
+  const lines: number[][] = [[]];
+  let width = 0;
+  const space = ctx.measureText(' ').width;
+  words.forEach((word, i) => {
+    const w = ctx.measureText(word).width;
+    if (lines.at(-1)!.length > 0 && width + space + w > maxWidth) {
+      lines.push([]);
+      width = 0;
+    }
+    width += (lines.at(-1)!.length > 0 ? space : 0) + w;
+    lines.at(-1)!.push(i);
+  });
+  return lines;
+}
+
+/**
+ * Phụ đề bản ngắn (karaoke): chữ to đậm, viền tối, từ đang đọc sáng màu vàng. Khổ dọc đặt trong vùng an toàn
+ * (tránh nút bên phải và đáy của ứng dụng điện thoại); khổ ngang dùng dải phụ đề thường.
+ */
+function paintKaraoke(ctx: Ctx, cue: Cue, time: number, env: PaintEnv): void {
+  const { size, subtitle, fonts } = env.layout;
+  const portrait = size.width < size.height;
+  const centerX = portrait ? size.width * KARAOKE_SAFE_ZONE.centerX : subtitle.x + subtitle.w / 2;
+  const maxWidth = portrait ? size.width * KARAOKE_SAFE_ZONE.maxWidth : subtitle.w;
+  const bottom = portrait ? size.height * KARAOKE_SAFE_ZONE.bottom : subtitle.y + subtitle.h;
+  const { words, active } = karaokeAt(cue, time);
+  // Chữ to nhất có thể nhưng gọn trong tối đa 3 dòng và không từ nào tràn mép (tên lớp dài, câu dài).
+  let textSize = Math.round(fonts.subtitle * 1.2);
+  const minSize = Math.round(fonts.subtitle * 0.65);
+  let lines: number[][] = [];
+  for (;;) {
+    ctx.font = font(textSize, 700);
+    lines = karaokeLines(ctx, words, maxWidth);
+    const widest = Math.max(0, ...words.map((w) => ctx.measureText(w).width));
+    if ((lines.length <= KARAOKE_MAX_LINES && widest <= maxWidth) || textSize <= minSize) break;
+    textSize--;
+  }
+  const lineH = textSize * 1.3;
+  const space = ctx.measureText(' ').width;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = textSize * 0.18;
+  ctx.strokeStyle = 'rgba(17, 24, 39, 0.92)';
+  lines.forEach((line, row) => {
+    const widths = line.map((i) => ctx.measureText(words[i] ?? '').width);
+    let x = centerX - (widths.reduce((s, w) => s + w, 0) + space * (line.length - 1)) / 2;
+    const y = bottom - (lines.length - 1 - row) * lineH - textSize * 0.25;
+    line.forEach((i, k) => {
+      const word = words[i] ?? '';
+      ctx.strokeText(word, x, y);
+      ctx.fillStyle = i === active ? KARAOKE_ACTIVE : C.subtitleInk;
+      ctx.fillText(word, x, y);
+      x += (widths[k] ?? 0) + space;
+    });
+  });
+}
+
 function paintSubtitle(ctx: Ctx, cue: Cue, env: PaintEnv): void {
   const { subtitle, fonts } = env.layout;
   ctx.font = font(fonts.subtitle, 600);
@@ -390,7 +456,8 @@ export function renderFrame(ctx: Ctx, input: FrameInput, env: PaintEnv): void {
       paintCreditLine(ctx, input.script, scene, env);
     }
     const cue = input.burnSubtitles ? cueAt(input.timeline.cues, input.time) : null;
-    if (cue) paintSubtitle(ctx, cue, env);
+    if (cue && input.script.format === 'short') paintKaraoke(ctx, cue, input.time, env);
+    else if (cue) paintSubtitle(ctx, cue, env);
   } finally {
     ctx.restore();
   }

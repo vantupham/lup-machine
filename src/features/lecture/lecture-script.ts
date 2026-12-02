@@ -202,6 +202,8 @@ export interface LectureScene {
 export interface LectureScript {
   readonly language: string;
   readonly level: LectureLevel;
+  /** 'short': bản ngắn đăng mạng xã hội (phụ đề kiểu karaoke); mặc định là bài giảng đầy đủ. */
+  readonly format?: 'full' | 'short';
   readonly scenes: readonly LectureScene[];
   /** Mọi ảnh thật mà các cảnh dùng (để tải, làm mờ mặt và ghi công). */
   readonly images: readonly LectureImageRef[];

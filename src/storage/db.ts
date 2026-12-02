@@ -181,7 +181,7 @@ export interface SubmissionRecord {
 export interface LectureVoiceRecord {
   readonly projectId: string;
   readonly key: string;
-  readonly level: 'explore' | 'expert';
+  readonly level: 'explore' | 'expert' | 'short';
   readonly sceneId: string;
   readonly audio: ArrayBuffer;
   readonly mime: string;

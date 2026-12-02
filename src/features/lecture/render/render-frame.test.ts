@@ -39,6 +39,8 @@ function fakeContext() {
     clip() {},
     scale: (x: number, y: number) => check('scale', x, y),
     rotate: (a: number) => check('rotate', a),
+    lineJoin: 'miter',
+    strokeText: (_text: string, x: number, y: number) => check('strokeText', x, y),
     createLinearGradient: (x0: number, y0: number, x1: number, y1: number) => {
       check('createLinearGradient', x0, y0, x1, y1);
       return { addColorStop() {} };
@@ -145,6 +147,17 @@ describe('frameLayout', () => {
     }
     expect(header.y + header.h).toBeLessThanOrEqual(visual.y);
     expect(visual.y + visual.h).toBeLessThanOrEqual(subtitle.y);
+  });
+
+  test('1080p: cùng bố cục, mọi kích thước gấp 1,5 lần 720p (chữ, khoảng cách, vùng)', () => {
+    for (const aspect of ['16:9', '9:16'] as const) {
+      const hd = frameLayout(aspect);
+      const full = frameLayout(aspect, '1080p');
+      expect(full.size).toEqual({ width: hd.size.width * 1.5, height: hd.size.height * 1.5 });
+      expect(full.visual.y / full.size.height).toBeCloseTo(hd.visual.y / hd.size.height, 2);
+      expect(full.fonts.subtitle / hd.fonts.subtitle).toBeCloseTo(1.5, 1);
+    }
+    expect(frameLayout('9:16', '1080p').size).toEqual({ width: 1080, height: 1920 });
   });
 
   test('9:16 để trống phần đáy cho nút của ứng dụng điện thoại', () => {
@@ -330,6 +343,52 @@ describe('renderFrame', () => {
     }
     // Đầu cảnh chưa hiện ảnh; cuối cảnh đủ các ảnh đã tải (dữ liệu thử chỉ có ảnh a1).
     expect(drawn).toEqual([0, 1]);
+  });
+
+  test('bản ngắn: phụ đề karaoke chữ to, từ đang đọc sáng màu vàng, nằm trong vùng an toàn khổ dọc', () => {
+    const base = script();
+    const s: LectureScript = { ...base, format: 'short' };
+    const timeline = buildTimeline(s, '9:16');
+    const cue = timeline.cues[1]!;
+    const fills: { text: string; color: string; x: number; y: number }[] = [];
+    const fake = fakeContext();
+    const ctx = Object.assign(fake.ctx, {
+      fillText(text: string, x: number, y: number) {
+        fills.push({ text, color: String((ctx as unknown as { fillStyle: string }).fillStyle), x, y });
+      },
+    });
+    renderFrame(ctx, { script: s, timeline, time: cue.start + 0.01, burnSubtitles: true }, env('9:16'));
+    const words = cue.text.split(/\s+/);
+    const drawn = fills.filter((f) => words.includes(f.text));
+    expect(drawn.length).toBeGreaterThanOrEqual(words.length);
+    expect(drawn.find((f) => f.text === words[0])!.color).toBe('#facc15');
+    const { width, height } = FRAME_SIZES['9:16'];
+    for (const f of drawn) {
+      expect(f.y).toBeLessThanOrEqual(height * 0.8);
+      expect(f.x).toBeLessThan(width * 0.86);
+    }
+  });
+
+  test('bản ngắn: tên lớp dài thì thu nhỏ chữ, tối đa 3 dòng, không chữ nào tràn mép phải', () => {
+    const base = script();
+    const s: LectureScript = { ...base, format: 'short' };
+    const timeline = buildTimeline(s, '9:16');
+    // Đoạn phụ đề dài nhất thực tế (2 dòng × ~28 chữ) với hai tên lớp rất dài viết liền.
+    const long = { start: 0, end: 5, text: 'Ảnh Mộttênlớprấtrấtdàiliềnnhau này bị đoán là chữ Mộttênlớprấtrấtdàiliềnnhau chữ chữ' };
+    const fake = fakeContext();
+    const ys = new Set<number>();
+    let maxRight = 0;
+    const ctx = Object.assign(fake.ctx, {
+      fillText(text: string, x: number, y: number) {
+        if (/^(chữ|Mộttên|Ảnh|này|bị|đoán|là)$|^Mộttên/.test(text)) {
+          ys.add(Math.round(y));
+          maxRight = Math.max(maxRight, x + fake.ctx.measureText(text).width);
+        }
+      },
+    });
+    renderFrame(ctx, { script: s, timeline: { ...timeline, cues: [long] }, time: 1, burnSubtitles: true }, env('9:16'));
+    expect(ys.size).toBeLessThanOrEqual(3);
+    expect(maxRight).toBeLessThanOrEqual(FRAME_SIZES['9:16'].width * 0.86);
   });
 
   test('nhiều tác giả: cảnh ghi công lật trang, mọi tác giả đều hiện và nằm trong khung', () => {
