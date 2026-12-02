@@ -2650,6 +2650,11 @@
       "machineCreditData": "VAIS-1000 (dữ liệu học của giọng máy)",
       "machineCreditBase": "Hi-Fi TTS, người đọc 92 (giọng gốc, đã tinh chỉnh thành giọng máy)",
       "machineCreditModel": "Giọng Piper vi_VN-vais1000 (rhasspy), LUP Machine lượng tử hóa int8",
+      "machineCreditModelChild": "Giọng Piper vi_VN-vais1000 (rhasspy), LUP Machine lượng tử hóa int8 và nâng cao độ thành kiểu trẻ em",
+      "styleChild": "Kiểu trẻ em",
+      "styleChildNote": "Kiểu trẻ em là giọng máy được nâng cao độ, không phải giọng một em bé thật.",
+      "styleAdult": "Người lớn",
+      "style": "Kiểu giọng máy",
       "creditsTitle": "Ghi công"
     }
   }

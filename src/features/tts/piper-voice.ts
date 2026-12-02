@@ -9,6 +9,7 @@ import { chunkSentences } from '@/core/tts/chunk-sentences';
 import { sentenceToIds, type PhonemeIdMap } from '@/core/tts/piper-ids';
 import type { Synthesizer } from '@/core/tts/speech-protocol';
 import { phonemizeVi } from '@/core/tts/vi-g2p';
+import { speedUp, styleSpeed, type VoiceStyle } from '@/core/tts/voice-style';
 
 /** Khoảng lặng giữa hai câu trong cùng một lời giảng. */
 export const SENTENCE_GAP_SECONDS = 0.2;
@@ -62,12 +63,12 @@ function concatWithGaps(parts: readonly Float32Array[], gapSamples: number): Flo
   return out;
 }
 
-async function runChunk(ort: OrtLike, session: InferenceSession, config: VoiceConfig, chunk: string): Promise<Float32Array> {
+async function runChunk(ort: OrtLike, session: InferenceSession, config: VoiceConfig, chunk: string, lengthScale: number): Promise<Float32Array> {
   const ids = sentenceToIds(chunk, config.idMap);
   const feeds = {
     input: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]),
     input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)]), [1]),
-    scales: new ort.Tensor('float32', Float32Array.from([config.noiseScale, config.lengthScale, config.noiseW]), [3]),
+    scales: new ort.Tensor('float32', Float32Array.from([config.noiseScale, lengthScale, config.noiseW]), [3]),
   };
   const { output } = await session.run(feeds);
   if (!output || !(output.data instanceof Float32Array)) throw new Error('Mô hình giọng không trả về âm thanh');
@@ -78,18 +79,20 @@ async function runChunk(ort: OrtLike, session: InferenceSession, config: VoiceCo
 export async function createPiperSynthesizer(ort: OrtLike, model: Uint8Array, config: VoiceConfig): Promise<Synthesizer> {
   const session = await ort.InferenceSession.create(model);
   const gapSamples = Math.round(SENTENCE_GAP_SECONDS * config.sampleRate);
-  const speakOne = async (text: string): Promise<Float32Array> => {
+  const speakOne = async (text: string, style: VoiceStyle): Promise<Float32Array> => {
+    // Kiểu trẻ em: đọc chậm k lần rồi phát nhanh k lần (xem voice-style).
+    const speed = styleSpeed(style);
     const parts: Float32Array[] = [];
-    for (const chunk of chunkSentences(phonemizeVi(text))) parts.push(await runChunk(ort, session, config, chunk));
-    return concatWithGaps(parts, gapSamples);
+    for (const chunk of chunkSentences(phonemizeVi(text))) parts.push(await runChunk(ort, session, config, chunk, config.lengthScale * speed));
+    return speedUp(concatWithGaps(parts, Math.round(gapSamples * speed)), speed);
   };
   // Một phiên onnxruntime không chạy được hai lần cùng lúc: xếp hàng mọi lời gọi (kể cả từ nhiều cảnh).
   // Chạy song song cũng không nhanh hơn (mô hình chạy một luồng) mà tốn thêm bộ nhớ.
   let queue: Promise<unknown> = Promise.resolve();
   return {
     sampleRate: config.sampleRate,
-    speak: (text) => {
-      const result = queue.then(() => speakOne(text));
+    speak: (text, style = 'adult') => {
+      const result = queue.then(() => speakOne(text, style));
       queue = result.catch(() => undefined); // lỗi một câu không chặn các câu sau
       return result;
     },

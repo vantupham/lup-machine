@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { DownloadProgress, Synthesizer } from '@/core/tts/speech-protocol';
+import type { VoiceStyle } from '@/core/tts/voice-style';
 import { loadSynthesizer } from '@/features/tts/speech-loader.browser';
 import { getErrorMessage } from '@/ui/error-message';
 import type { MachineRequest } from './machine-voice';
@@ -46,26 +47,30 @@ function remember(text: string, audio: MachineAudio): void {
   }
 }
 
-function speakOnce(synth: Synthesizer, text: string): Promise<MachineAudio> {
-  const running = inFlight.get(text);
+/** Khóa bộ nhớ đệm: cùng lời nhưng khác kiểu giọng là hai bản âm thanh khác nhau. */
+const cacheKey = (style: VoiceStyle, text: string): string => `${style}\n${text}`;
+
+function speakOnce(synth: Synthesizer, style: VoiceStyle, text: string): Promise<MachineAudio> {
+  const key = cacheKey(style, text);
+  const running = inFlight.get(key);
   if (running) return running;
   const job = synth
-    .speak(text)
+    .speak(text, style)
     .then((samples) => {
       const audio = { samples, sampleRate: synth.sampleRate };
-      remember(text, audio);
+      remember(key, audio);
       return audio;
     })
-    .finally(() => inFlight.delete(text));
-  inFlight.set(text, job);
+    .finally(() => inFlight.delete(key));
+  inFlight.set(key, job);
   return job;
 }
 
 /** Mọi cảnh đã có sẵn âm thanh trong bộ nhớ đệm: dùng ngay, không chờ (không làm video "mất giọng" thoáng qua). */
-function fromCache(requests: readonly MachineRequest[]): ReadonlyMap<string, MachineAudio> | null {
+function fromCache(requests: readonly MachineRequest[], style: VoiceStyle): ReadonlyMap<string, MachineAudio> | null {
   const audio = new Map<string, MachineAudio>();
   for (const r of requests) {
-    const hit = lookup(r.text);
+    const hit = lookup(cacheKey(style, r.text));
     if (!hit) return null;
     audio.set(r.sceneId, hit);
   }
@@ -86,10 +91,10 @@ const EMPTY: ReadonlyMap<string, MachineAudio> = new Map();
 const downloading = (p: DownloadProgress): MachineStatus =>
   p.total !== null && p.loaded >= p.total ? { phase: 'starting' } : { phase: 'downloading', loaded: p.loaded, total: p.total };
 
-async function generate(requests: readonly MachineRequest[], update: (s: MachineStatus) => void, isActive: () => boolean) {
+async function generate(requests: readonly MachineRequest[], style: VoiceStyle, update: (s: MachineStatus) => void, isActive: () => boolean) {
   const audio = new Map<string, MachineAudio>();
   const todo = requests.filter((r) => {
-    const hit = lookup(r.text);
+    const hit = lookup(cacheKey(style, r.text));
     if (hit) audio.set(r.sceneId, hit);
     return !hit;
   });
@@ -100,7 +105,7 @@ async function generate(requests: readonly MachineRequest[], update: (s: Machine
     if (!isActive()) return null;
     update({ phase: 'generating', done: i, total: todo.length });
     // Giữ kết quả ngay trong lượt này: bộ nhớ đệm có thể đã bỏ bớt khi lời giảng rất dài.
-    audio.set(request.sceneId, await speakOnce(synth, request.text));
+    audio.set(request.sceneId, await speakOnce(synth, style, request.text));
   }
   return audio;
 }
@@ -109,20 +114,21 @@ async function generate(requests: readonly MachineRequest[], update: (s: Machine
  * Giọng máy đọc các cảnh chưa thu: tải giọng (lần đầu), rồi đọc lần lượt từng cảnh.
  * `enabled` = false thì không tải gì (người dùng chưa chọn giọng máy).
  */
-export function useMachineVoices(requests: readonly MachineRequest[], enabled: boolean) {
-  // Khóa theo NỘI DUNG yêu cầu: cùng lời thì không chạy lại dù mảng được tạo mới; hiệu ứng đọc lại yêu cầu từ khóa.
-  const key = useMemo(() => JSON.stringify(requests), [requests]);
+export function useMachineVoices(requests: readonly MachineRequest[], enabled: boolean, style: VoiceStyle = 'adult') {
+  // Khóa theo NỘI DUNG yêu cầu và kiểu giọng: cùng lời thì không chạy lại dù mảng được tạo mới.
+  const key = useMemo(() => JSON.stringify({ style, requests }), [style, requests]);
   const [result, setResult] = useState<Result | null>(null);
   const [status, setStatus] = useState<{ readonly key: string; readonly value: MachineStatus } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const isNeeded = enabled && requests.length > 0;
-  const cached = useMemo(() => (isNeeded ? fromCache(requests) : null), [isNeeded, requests]);
+  const cached = useMemo(() => (isNeeded ? fromCache(requests, style) : null), [isNeeded, requests, style]);
 
   useEffect(() => {
     if (!isNeeded || cached) return;
     let isActive = true;
     const update = (value: MachineStatus) => isActive && setStatus({ key, value });
-    generate(JSON.parse(key) as MachineRequest[], update, () => isActive)
+    const job = JSON.parse(key) as { style: VoiceStyle; requests: MachineRequest[] };
+    generate(job.requests, job.style, update, () => isActive)
       .then((audio) => {
         if (!isActive || !audio) return;
         setResult({ key, audio });

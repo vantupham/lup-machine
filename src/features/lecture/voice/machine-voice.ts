@@ -3,6 +3,7 @@
  * Giọng thu của người dùng luôn được ưu tiên; giọng máy chỉ lấp các cảnh chưa thu.
  */
 import type { TFunction } from 'i18next';
+import type { VoiceStyle } from '@/core/tts/voice-style';
 import type { ImageCredit } from '@/storage/db';
 import { CREDITS_PAGE_SECONDS, creditPages, type LectureScene, type LectureScript } from '../lecture-script';
 
@@ -29,12 +30,13 @@ export function machineRequests(script: LectureScript, recorded: ReadonlySet<str
 }
 
 /** Ghi công giọng máy (yêu cầu của CC BY): dữ liệu giọng, giọng gốc để tinh chỉnh, và bản giọng Piper. */
-export function voiceCredits(t: TFunction): ImageCredit[] {
+export function voiceCredits(t: TFunction, style: VoiceStyle = 'adult'): ImageCredit[] {
   const ccBy = { license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' };
   return [
     { author: t('lecture.voice.machineCreditData'), source: 'ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus', ...ccBy },
     { author: t('lecture.voice.machineCreditBase'), source: 'openslr.org/109', ...ccBy },
-    { author: t('lecture.voice.machineCreditModel'), source: 'huggingface.co/rhasspy/piper-voices', license: 'MIT', licenseUrl: 'https://opensource.org/license/mit' },
+    // Kiểu trẻ em là giọng đã đổi cao độ: CC BY yêu cầu ghi rõ thay đổi.
+    { author: t(style === 'child' ? 'lecture.voice.machineCreditModelChild' : 'lecture.voice.machineCreditModel'), source: 'huggingface.co/rhasspy/piper-voices', license: 'MIT', licenseUrl: 'https://opensource.org/license/mit' },
   ];
 }
 

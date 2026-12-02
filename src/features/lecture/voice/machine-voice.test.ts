@@ -51,6 +51,12 @@ describe('addVoiceCredits', () => {
     expect(credits.every((c) => c.source !== '' && c.licenseUrl.startsWith('https://'))).toBe(true);
   });
 
+  test('kiểu trẻ em: ghi rõ đã nâng cao độ (CC BY yêu cầu ghi thay đổi)', () => {
+    const child = voiceCredits(vi, 'child');
+    expect(child[2]?.author).toContain('nâng cao độ thành kiểu trẻ em');
+    expect(credits[2]?.author).not.toContain('trẻ em');
+  });
+
   test('thêm vào sau ghi công ảnh có sẵn, đổi tiêu đề, kéo dài thời gian theo số trang', () => {
     const base = script([scene('summary', [line('Tóm lại.')]), scene('credits', [], { kind: 'credits', credits: [photo] }), scene('outro', [])]);
     const result = addVoiceCredits(base, credits, 'Ghi công');
