@@ -32,6 +32,14 @@ function fakeContext() {
     textBaseline: 'alphabetic',
     save() {},
     restore() {},
+    translate: (x: number, y: number) => check('translate', x, y),
+    rect: (x: number, y: number, w: number, h: number) => check('rect', x, y, w, h),
+    clip() {},
+    scale: (x: number, y: number) => check('scale', x, y),
+    createLinearGradient: (x0: number, y0: number, x1: number, y1: number) => {
+      check('createLinearGradient', x0, y0, x1, y1);
+      return { addColorStop() {} };
+    },
     beginPath() {},
     closePath() {},
     fill() {},

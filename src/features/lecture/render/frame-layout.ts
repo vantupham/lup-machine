@@ -34,13 +34,17 @@ export const FRAME_SIZES: Readonly<Record<AspectRatio, FrameSize>> = {
 const PORTRAIT_SUBTITLE_TOP = 0.72;
 const PORTRAIT_SUBTITLE_HEIGHT = 0.12;
 
-function fontsFor(shortSide: number): FrameLayout['fonts'] {
+/**
+ * Cỡ chữ theo cạnh ngắn. Khổ dọc (xem trên điện thoại, cầm tay) dùng phụ đề và tên cảnh to hơn
+ * để đọc được không cần phóng to.
+ */
+function fontsFor(shortSide: number, isPortrait: boolean): FrameLayout['fonts'] {
   return {
     hero: Math.round(shortSide * 0.12),
-    title: Math.round(shortSide * 0.052),
-    body: Math.round(shortSide * 0.036),
-    small: Math.round(shortSide * 0.028),
-    subtitle: Math.round(shortSide * 0.044),
+    title: Math.round(shortSide * (isPortrait ? 0.06 : 0.052)),
+    body: Math.round(shortSide * (isPortrait ? 0.04 : 0.036)),
+    small: Math.round(shortSide * (isPortrait ? 0.031 : 0.028)),
+    subtitle: Math.round(shortSide * (isPortrait ? 0.056 : 0.044)),
   };
 }
 
@@ -48,8 +52,9 @@ export function frameLayout(aspect: AspectRatio): FrameLayout {
   const size = FRAME_SIZES[aspect];
   const short = Math.min(size.width, size.height);
   const margin = Math.round(short * 0.06);
-  const fonts = fontsFor(short);
-  const headerH = Math.round(fonts.title * 1.8);
+  const fonts = fontsFor(short, aspect === '9:16');
+  // Khổ dọc: hai hàng (nhãn bước + con số chính, rồi tên cảnh đủ chiều rộng).
+  const headerH = Math.round(fonts.title * (aspect === '9:16' ? 2.9 : 1.8));
   const header = { x: margin, y: margin * 0.7, w: size.width - 2 * margin, h: headerH };
   const visualTop = header.y + headerH + margin * 0.4;
 

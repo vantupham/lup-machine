@@ -2698,7 +2698,16 @@
       "notesTitle": "Student notes, step {{n}}",
       "grayLabel": "Plain grey image ({{value}}, {{value}}, {{value}})",
       "rightBadge": "Right",
-      "wrongBadge": "Wrong"
+      "wrongBadge": "Wrong",
+      "callouts": {
+        "testScore": "Test {{value}}",
+        "trainScore": "Studied {{value}}",
+        "correct": "{{value}} right",
+        "sure": "{{value}} sure",
+        "stillGuess": "Still {{value}}",
+        "best": "Best {{value}}",
+        "images": "{{value}} pictures"
+      }
     },
     "panel": {
       "open": "Lecture video",

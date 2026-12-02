@@ -2698,7 +2698,16 @@
       "notesTitle": "Ghi chép của học sinh, bước {{n}}",
       "grayLabel": "Ảnh toàn màu xám ({{value}}, {{value}}, {{value}})",
       "rightBadge": "Đúng",
-      "wrongBadge": "Sai"
+      "wrongBadge": "Sai",
+      "callouts": {
+        "testScore": "Kiểm tra {{value}}",
+        "trainScore": "Đã học {{value}}",
+        "correct": "Đúng {{value}}",
+        "sure": "Chắc chắn {{value}}",
+        "stillGuess": "Vẫn đoán {{value}}",
+        "best": "Cao nhất {{value}}",
+        "images": "{{value}} ảnh"
+      }
     },
     "panel": {
       "open": "Video bài giảng",
