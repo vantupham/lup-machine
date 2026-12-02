@@ -429,6 +429,7 @@
     "deleteError": "Could not delete data: {{message}}",
     "licenseTitle": "Licences",
     "licenseBody": "Code: MIT. Lesson content: CC BY 4.0. Base models and sample datasets carry their own attribution and licences.",
+    "voiceCredit": "Computer voice for lectures: Piper voice vi_VN-vais1000 (MIT), trained on the VAIS-1000 dataset (CC BY 4.0) and fine-tuned from the hifi_tts_92 voice of the Hi-Fi TTS dataset (CC BY 4.0); quantized to int8 by LUP Machine to make it smaller. Runs on onnxruntime-web (MIT). The Vietnamese text-to-phoneme converter is written by LUP Machine.",
     "sourceCode": "Source code on GitHub"
   },
   "notFound": {

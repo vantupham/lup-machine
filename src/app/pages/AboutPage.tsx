@@ -77,6 +77,7 @@ export function AboutPage() {
           {t('about.licenseTitle')}
         </h2>
         <p className="mb-3 text-muted">{t('about.licenseBody')}</p>
+        <p className="mb-3 text-muted">{t('about.voiceCredit')}</p>
         <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary underline">
           {t('about.sourceCode')}
           <ExternalLink />

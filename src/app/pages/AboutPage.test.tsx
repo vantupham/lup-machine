@@ -19,6 +19,16 @@ describe('Trang Giới thiệu & Quyền riêng tư', () => {
     expect(screen.getByText(/không có máy chủ nhận dữ liệu/i)).toBeInTheDocument();
   });
 
+  test('ghi công giọng máy: Piper (MIT), dữ liệu VAIS-1000 và Hi-Fi TTS (CC BY 4.0)', () => {
+    renderApp('/about', createTestRepository().repository);
+    const credit = screen.getByText(/Giọng máy đọc lời giảng/);
+    expect(credit).toHaveTextContent('VAIS-1000 (CC BY 4.0)');
+    expect(credit).toHaveTextContent('Hi-Fi TTS (CC BY 4.0)');
+    expect(credit).toHaveTextContent('vi_VN-vais1000 (MIT)');
+    expect(credit).toHaveTextContent('lượng tử hóa int8');
+    expect(credit).toHaveTextContent('onnxruntime-web (MIT)');
+  });
+
   test('xóa toàn bộ dữ liệu sau khi xác nhận', async () => {
     const { repository } = createTestRepository();
     await repository.create({ name: 'A', projectType: 'image' });

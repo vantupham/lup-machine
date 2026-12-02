@@ -1,5 +1,5 @@
 import reference from '../../../tests/fixtures/espeak-vi-reference.json';
-import voice from '../../../public/tts/vi_VN-vais1000-medium.onnx.json';
+import voice from './vi_VN-vais1000-medium.onnx.json';
 import { type PhonemeIdMap, sentenceToIds } from './piper-ids';
 import { phonemizeVi } from './vi-g2p';
 import { respellWord } from './vi-respell';
