@@ -2650,6 +2650,11 @@
       "machineCreditData": "VAIS-1000 (training data of the computer voice)",
       "machineCreditBase": "Hi-Fi TTS, reader 92 (base voice, fine-tuned into the computer voice)",
       "machineCreditModel": "Piper voice vi_VN-vais1000 (rhasspy), quantized to int8 by LUP Machine",
+      "machineCreditModelChild": "Piper voice vi_VN-vais1000 (rhasspy), quantized to int8 and pitched up to a child-like style by LUP Machine",
+      "styleChild": "Child-like",
+      "styleChildNote": "The child-like style is the computer voice pitched up, not a real child’s voice.",
+      "styleAdult": "Adult",
+      "style": "Computer voice style",
       "creditsTitle": "Credits"
     }
   }

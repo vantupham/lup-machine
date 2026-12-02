@@ -171,6 +171,21 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   expect(await machineAudio!.computeDuration()).toBeGreaterThan(machineSeconds * 0.8);
   console.warn(`[video giọng máy] ${machineSeconds.toFixed(2)} s, ${machineScenes} cảnh giọng máy, âm thanh ${machineAudio?.codec}`);
   machineVideo.dispose();
+  // Kiểu trẻ em: cùng giọng máy, đọc chậm rồi phát nhanh để giọng cao hơn; đọc lại các cảnh rồi xuất.
+  await dialog.getByRole('radio', { name: 'Kiểu trẻ em' }).check();
+  await expect(dialog.getByText(/^Giọng máy đang đọc cảnh \d+\/\d+…$/)).toBeVisible({ timeout: 30_000 });
+  await expect(mixedNote).toBeVisible({ timeout: 240_000 });
+  const childDownload = page.waitForEvent('download', { timeout: 180_000 });
+  await expect(dialog.getByRole('button', { name: 'Xuất video' })).toBeEnabled({ timeout: 30_000 });
+  await dialog.getByRole('button', { name: 'Xuất video' }).click();
+  const childVideo = new Input({ source: new FilePathSource(await (await childDownload).path()), formats: ALL_FORMATS });
+  const childAudio = await childVideo.getPrimaryAudioTrack();
+  expect(['aac', 'opus']).toContain(childAudio?.codec);
+  const childSeconds = await childVideo.computeDuration();
+  expect(await childAudio!.computeDuration()).toBeGreaterThan(childSeconds * 0.8);
+  console.warn(`[video giọng máy kiểu trẻ em] ${childSeconds.toFixed(2)} s, âm thanh ${childAudio?.codec}`);
+  childVideo.dispose();
+
   // Giọng máy đã lưu trong trình duyệt: lần sau mất mạng vẫn dùng được.
   const cached = await page.evaluate(async () => (await (await caches.open('lup-large-files')).keys()).map((r) => new URL(r.url).pathname));
   expect(cached.some((path) => path.endsWith('.onnx'))).toBe(true);
