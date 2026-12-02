@@ -2371,7 +2371,11 @@
         "quality": "Soát dữ liệu",
         "backgrounds": "Độ sáng nền",
         "features": "Vector đặc trưng",
-        "embedding": "Bản đồ các ảnh"
+        "embedding": "Bản đồ các ảnh",
+        "learning-step": "Một bước học",
+        "prototypes": "Ảnh tiêu biểu",
+        "mistakes": "Ảnh đoán sai",
+        "cam": "Máy nhìn vào đâu"
       },
       "title": {
         "intro": "Dự án {{name}} dạy máy phân biệt {{count}} lớp ảnh: {{classes}}.",
@@ -2404,7 +2408,8 @@
         "accuracy": "Máy đoán đúng {{train}} ảnh huấn luyện và {{test}} ảnh kiểm tra.",
         "trainOnly": "Máy đoán đúng {{train}} ảnh huấn luyện.",
         "gap": "Hai điểm chênh nhau {{gap}} điểm: máy nhớ ảnh đã học tốt hơn là nhận ra ảnh mới.",
-        "guess": "Trước khi chạy, dự đoán điểm kiểm tra là {{guess}}."
+        "guess": "Trước khi chạy, dự đoán điểm kiểm tra là {{guess}}.",
+        "lossRose": "Sai số trên tập huấn luyện tăng từ {{from}} lên {{to}}."
       },
       "evaluation": {
         "result": "Trên {{total}} ảnh kiểm tra, máy đoán đúng {{correct}} ảnh.",
@@ -2463,6 +2468,26 @@
         "lead": "Thu {{dim}} con số về 2 chiều thì mỗi ảnh thành một chấm, ảnh giống nhau nằm gần nhau.",
         "nearest": "Với {{percent}} số ảnh, ảnh giống nó nhất cùng lớp với nó.",
         "pca": "Hai trục PCA giữ được {{percent}} sự khác nhau giữa các ảnh."
+      },
+      "learningStep": {
+        "before": "Một bước học: máy xem một lô {{batch}} ảnh. Với ảnh {{name}} này, lúc đầu nó tin {{before}} là {{name}}, sai số {{loss}}.",
+        "after": "Sau một lần chỉnh trọng số, máy tin {{after}}, sai số còn {{loss}}.",
+        "afterOdd": "Lần chỉnh này theo cả lô, nên với riêng ảnh này máy tin {{after}}, sai số {{loss}}.",
+        "repeat": "Lặp lại như vậy cho mọi lô, qua {{epochs}} epoch, là cả quá trình huấn luyện."
+      },
+      "prototypes": {
+        "lead": "Sau khi học, đây là những ảnh huấn luyện máy chấm điểm cao nhất cho từng lớp.",
+        "meaning": "Chúng cho biết máy coi kiểu ảnh nào là tiêu biểu của mỗi lớp."
+      },
+      "mistakes": {
+        "count": "Có {{count}} ảnh kiểm tra máy đoán sai.",
+        "top": "Ảnh {{actual}} này bị đoán là {{predicted}}, máy tin tới {{percent}}."
+      },
+      "cam": {
+        "lead": "Bản đồ nhiệt cho thấy vùng ảnh đẩy máy về phía {{predicted}}: đỏ là ủng hộ, xanh là chống lại.",
+        "mistake": "Ảnh này thật ra là {{actual}}, nên vùng đỏ cho biết máy đã nhìn nhầm vào đâu.",
+        "correct": "Ở ảnh này máy đoán đúng {{actual}} với độ tin {{percent}}.",
+        "how": "Mỗi ô là tổng {{dim}} kích hoạt của vùng đó nhân với trọng số của lớp {{predicted}}."
       }
     },
     "canvas": {
@@ -2510,7 +2535,18 @@
       "cutLabel": "ngưỡng {{cut}}",
       "similarTo": "giống ảnh 1",
       "featureCaption": "{{dim}} số đặc trưng mỗi ảnh, ô sáng là số lớn",
-      "mapCaption": "Mỗi chấm là một ảnh (PCA 2 chiều)"
+      "mapCaption": "Mỗi chấm là một ảnh (PCA 2 chiều)",
+      "probBefore": "Trước khi chỉnh",
+      "probAfter": "Sau một bước",
+      "lossValue": "sai số {{value}}",
+      "accuracyTitle": "Độ chính xác",
+      "lossTitle": "Sai số",
+      "recallTitle": "Nhận ra đúng",
+      "actualLabel": "Thật: {{name}}",
+      "guessLabel": "Máy đoán: {{name}} ({{percent}})",
+      "camLegend": "đỏ: ủng hộ {{name}}, xanh: chống lại",
+      "guessName": "Máy đoán: {{name}}",
+      "confidenceLabel": "tin {{percent}}"
     },
     "panel": {
       "open": "Video bài giảng",

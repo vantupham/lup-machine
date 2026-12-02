@@ -91,6 +91,13 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   expect(await canvasColors(page)).toBeGreaterThan(3);
   for (const s of await shotTimes()) await shoot(`lecture-9x16-${String(Math.round(s)).padStart(3, '0')}`, s);
 
+  // Mức Chuyên gia có thêm "Một bước học" phát lại từ đúng lần chạy (MobileNet thật, cùng seed).
+  await dialog.getByRole('radio', { name: 'Chuyên gia' }).check();
+  await expect(dialog.getByRole('heading', { name: 'Một bước học' })).toBeVisible();
+  await expect(dialog.getByText(/^Một bước học: máy xem một lô \d+ ảnh\./)).toBeVisible();
+  await dialog.getByRole('radio', { name: 'Khám phá' }).check();
+  await expect(dialog.getByRole('heading', { name: 'Máy nhìn vào đâu' })).toBeVisible({ timeout: 60_000 });
+
   // Xuất video thật (WebCodecs H.264 trong Chromium) rồi đọc lại tệp MP4 bằng mediabunny.
   await dialog.getByRole('radio', { name: '16:9 (máy chiếu)' }).check();
   const exportDownload = page.waitForEvent('download', { timeout: 180_000 });

@@ -87,57 +87,121 @@ function plotArea(rect: { x: number; y: number; w: number; h: number }, pad: num
   return { area, px: (fx: number) => area.x + fx * area.w, py: (fy: number) => area.y + (1 - fy) * area.h };
 }
 
-export const paintTraining: Painter<'training'> = (ctx, visual, rect, progress, env) => {
+interface Series {
+  readonly label: string;
+  readonly color: string;
+  readonly value: (i: number) => number | null;
+}
+
+/** Một biểu đồ đường theo epoch: tiêu đề, lưới 3 mức, các đường hiện dần, nhãn giá trị cuối. */
+function drawLineChart(
+  ctx: CanvasRenderingContext2D,
+  rect: { x: number; y: number; w: number; h: number },
+  chart: { readonly title: string; readonly series: readonly Series[]; readonly count: number; readonly yMax: number; readonly tick: (v: number) => string; readonly xLabel: string },
+  progress: number,
+  env: Parameters<Painter<'training'>>[4],
+): void {
   const { fonts } = env.layout;
-  const { area, px, py } = plotArea(rect, fonts.small * 1.2);
+  const titleH = fonts.small * 1.6;
+  ctx.fillStyle = C.ink;
+  ctx.font = font(fonts.small, 700);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText(chart.title, rect.x, rect.y);
+  const { area, px, py } = plotArea({ ...rect, y: rect.y + titleH, h: rect.h - titleH }, fonts.small * 1.2);
   ctx.strokeStyle = C.rule;
   ctx.lineWidth = 1;
   ctx.fillStyle = C.muted;
   ctx.font = font(fonts.small);
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'right';
-  for (const v of [0, 0.5, 1]) {
+  for (const f of [0, 0.5, 1]) {
     ctx.beginPath();
-    ctx.moveTo(area.x, py(v));
-    ctx.lineTo(area.x + area.w, py(v));
+    ctx.moveTo(area.x, py(f));
+    ctx.lineTo(area.x + area.w, py(f));
     ctx.stroke();
-    ctx.fillText(formatPercent(env, v, 0), area.x - 8, py(v));
+    ctx.fillText(chart.tick(f * chart.yMax), area.x - 8, py(f));
   }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  ctx.fillText(env.t(`${K}.epochs`, { count: visual.epochs }), area.x + area.w / 2, area.y + area.h + fonts.small * 0.5);
-  ctx.textAlign = 'left';
-
-  const metrics = visual.metrics;
-  const shown = Math.max(1, Math.round(metrics.length * ease(progress, 0.03, 0.5)));
-  const series = [
-    { key: 'train', color: C.primary, value: (i: number) => metrics[i]?.trainAccuracy ?? null },
-    { key: 'test', color: C.warning, value: (i: number) => metrics[i]?.testAccuracy ?? null },
-  ] as const;
-  const denom = Math.max(1, metrics.length - 1);
-  series.forEach((s, si) => {
+  ctx.fillText(chart.xLabel, area.x + area.w / 2, area.y + area.h + fonts.small * 0.5);
+  const shown = Math.max(1, Math.round(chart.count * ease(progress, 0.03, 0.5)));
+  const denom = Math.max(1, chart.count - 1);
+  chart.series.forEach((s, si) => {
     ctx.strokeStyle = s.color;
     ctx.lineWidth = 4;
     ctx.beginPath();
     let started = false;
     for (let i = 0; i < shown; i++) {
       const v = s.value(i);
-      if (v === null) continue;
-      if (started) ctx.lineTo(px(i / denom), py(v));
-      else ctx.moveTo(px(i / denom), py(v));
+      if (v === null || !Number.isFinite(v)) continue;
+      const y = py(Math.min(1, Math.max(0, v / chart.yMax)));
+      if (started) ctx.lineTo(px(i / denom), y);
+      else ctx.moveTo(px(i / denom), y);
       started = true;
     }
     ctx.stroke();
     const last = s.value(shown - 1);
-    if (last === null) return;
+    if (last === null || !Number.isFinite(last)) return;
     ctx.fillStyle = s.color;
     ctx.font = font(fonts.small, 700);
-    ctx.textBaseline = 'bottom';
-    ctx.fillText(`${env.t(`${K}.${s.key}`)} ${formatPercent(env, last)}`, area.x + 12, area.y + fonts.small * 1.4 * (si + 1));
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    ctx.fillText(`${s.label} ${chart.tick(last)}`, area.x + area.w, area.y + fonts.small * 1.3 * si);
   });
+  ctx.textAlign = 'left';
+}
+
+/** Huấn luyện: độ chính xác và sai số theo epoch, cạnh nhau (khổ ngang) hoặc chồng nhau (khổ dọc). */
+export const paintTraining: Painter<'training'> = (ctx, visual, rect, progress, env) => {
+  const { fonts } = env.layout;
+  const metrics = visual.metrics;
+  const isRow = rect.w > rect.h;
+  const gap = fonts.body;
+  const first = isRow ? { ...rect, w: (rect.w - gap) / 2 } : { ...rect, h: (rect.h - gap) / 2 };
+  const second = isRow ? { ...first, x: rect.x + first.w + gap } : { ...first, y: rect.y + first.h + gap };
+  const xLabel = env.t(`${K}.epochs`, { count: visual.epochs });
+  const train = env.t(`${K}.train`);
+  const test = env.t(`${K}.test`);
+  drawLineChart(
+    ctx,
+    first,
+    {
+      title: env.t(`${K}.accuracyTitle`),
+      count: metrics.length,
+      yMax: 1,
+      tick: (v) => formatPercent(env, v, 0),
+      xLabel,
+      series: [
+        { label: train, color: C.primary, value: (i) => metrics[i]?.trainAccuracy ?? null },
+        { label: test, color: C.warning, value: (i) => metrics[i]?.testAccuracy ?? null },
+      ],
+    },
+    progress,
+    env,
+  );
+  const lossMax = Math.max(1e-9, ...metrics.flatMap((m) => [m.trainLoss, m.testLoss ?? 0]).filter(Number.isFinite));
+  drawLineChart(
+    ctx,
+    second,
+    {
+      title: env.t(`${K}.lossTitle`),
+      count: metrics.length,
+      yMax: lossMax,
+      tick: (v) => formatNumber(env, Number(v.toFixed(2)), 2),
+      xLabel,
+      series: [
+        { label: train, color: C.primary, value: (i) => metrics[i]?.trainLoss ?? null },
+        { label: test, color: C.warning, value: (i) => metrics[i]?.testLoss ?? null },
+      ],
+    },
+    progress,
+    env,
+  );
 };
 
-export const paintEvaluation: Painter<'evaluation'> = (ctx, visual, rect, progress, env) => {
+/** Ma trận nhầm lẫn trong một vùng: hàng là lớp thật, cột là lớp máy đoán. */
+function drawMatrix(ctx: CanvasRenderingContext2D, visual: Parameters<Painter<'evaluation'>>[1], rect: { x: number; y: number; w: number; h: number }, progress: number, env: Parameters<Painter<'evaluation'>>[4]): void {
   const { fonts } = env.layout;
   const n = Math.max(1, visual.classNames.length);
   ctx.font = font(fonts.small, 600);
@@ -182,6 +246,55 @@ export const paintEvaluation: Painter<'evaluation'> = (ctx, visual, rect, progre
   });
   ctx.globalAlpha = 1;
   ctx.textAlign = 'left';
+}
+
+/** Thanh "nhận ra đúng" của từng lớp: tỉ lệ ảnh Kiểm tra của lớp được máy đoán đúng (từ ma trận). */
+function drawRecall(ctx: CanvasRenderingContext2D, visual: Parameters<Painter<'evaluation'>>[1], rect: { x: number; y: number; w: number; h: number }, progress: number, env: Parameters<Painter<'evaluation'>>[4]): void {
+  const { fonts } = env.layout;
+  ctx.fillStyle = C.ink;
+  ctx.font = font(fonts.small, 700);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText(env.t(`${K}.recallTitle`), rect.x, rect.y);
+  const top = rect.y + fonts.small * 2;
+  const n = Math.max(1, visual.classNames.length);
+  const rowH = Math.min((rect.h - fonts.small * 2) / n, fonts.body * 2.6);
+  const valueW = fonts.small * 4;
+  visual.matrix.forEach((row, i) => {
+    const support = row.reduce((sum, v) => sum + v, 0);
+    if (support === 0) return;
+    const recall = (row[i] ?? 0) / support;
+    const y = top + i * rowH;
+    ctx.globalAlpha = ease(progress, 0.25 + i * 0.05, 0.4 + i * 0.05);
+    ctx.fillStyle = classColor(i);
+    ctx.font = font(fonts.small, 600);
+    ctx.textBaseline = 'top';
+    ctx.fillText(fitOneLine(ctx, visual.classNames[i] ?? '', rect.w), rect.x, y);
+    const barY = y + fonts.small * 1.3;
+    const barH = Math.max(6, rowH - fonts.small * 1.8);
+    ctx.fillStyle = C.rule;
+    ctx.fillRect(rect.x, barY, rect.w - valueW, barH);
+    ctx.fillStyle = classColor(i);
+    ctx.fillRect(rect.x, barY, (rect.w - valueW) * recall, barH);
+    ctx.fillStyle = C.ink;
+    ctx.font = font(fonts.small, 700);
+    ctx.textBaseline = 'middle';
+    ctx.fillText(formatPercent(env, recall, 0), rect.x + rect.w - valueW + fonts.small * 0.4, barY + barH / 2);
+  });
+  ctx.globalAlpha = 1;
+}
+
+/** Đánh giá: ma trận nhầm lẫn và thanh nhận ra đúng từng lớp. */
+export const paintEvaluation: Painter<'evaluation'> = (ctx, visual, rect, progress, env) => {
+  const { fonts } = env.layout;
+  const isRow = rect.w > rect.h;
+  const gap = fonts.body;
+  const matrixRect = isRow ? { ...rect, w: rect.w * 0.6 } : { ...rect, h: rect.h * 0.6 };
+  const recallRect = isRow
+    ? { x: rect.x + matrixRect.w + gap, y: rect.y, w: rect.w - matrixRect.w - gap, h: rect.h }
+    : { x: rect.x, y: rect.y + matrixRect.h + gap, w: rect.w, h: rect.h - matrixRect.h - gap };
+  drawMatrix(ctx, visual, matrixRect, progress, env);
+  drawRecall(ctx, visual, recallRect, progress, env);
 };
 
 export const paintExperiments: Painter<'experiments'> = (ctx, visual, rect, progress, env) => {

@@ -50,6 +50,8 @@ function sources(overrides: Partial<ImageLectureSources> = {}): ImageLectureSour
     deepCheck: null,
     vectors: new Map(),
     featureSummary: null,
+    model: null,
+    cam: null,
     modelCard: null,
     level: 'explore',
     includeStudentWriting: false,
@@ -140,6 +142,20 @@ describe('imageLectureInput', () => {
       ['e', 1],
     ]);
     expect(featureItems(classes, samples, vectors, 2).map((i) => i.id)).toEqual(['a', 'c']);
+  });
+
+  test('bước học và ảnh tiêu biểu chỉ có khi mô hình đang mở đúng là lần chạy mới nhất', () => {
+    const model = {
+      params: { numClasses: 2, dim: 2, weights: Float32Array.from([1, 0, 0, 1]), bias: Float32Array.from([0, 0]) },
+      train: { xs: [Float32Array.from([1, 0]), Float32Array.from([0.9, 0.1]), Float32Array.from([0, 1])], ys: [0, 0, 1] },
+      trainIds: ['a', 'c', 'd'],
+    };
+    const ok = imageLectureInput(sources({ model }));
+    expect(ok.prototypes).toEqual([['a', 'c'], ['d']]);
+    expect(ok.learningStep?.batchSize).toBe(3);
+    const stale = imageLectureInput(sources({ model, current: { ...sources().current, isStale: true } }));
+    expect(stale.prototypes).toBeNull();
+    expect(stale.learningStep).toBeNull();
   });
 
   test('chưa soi xong thì không có cảnh Soi kỹ', () => {

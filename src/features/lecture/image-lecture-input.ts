@@ -4,7 +4,9 @@ import type { ClassRecord, RunRecord, SampleRecord } from '@/storage/db';
 import type { ModelCardFields } from '@/storage/schemas/model-card';
 import type { SamplePrediction } from '@/features/studio/image/lab/lab-data';
 import type { FeatureSummary } from '@/core/lecture/feature-summary';
-import type { ImageLectureInput, LectureDataChecks } from './image-lecture-types';
+import type { CamEvidence, ImageLectureInput, LectureDataChecks } from './image-lecture-types';
+import type { LabeledVectors, SoftmaxParams } from '@/core/ml/softmax-regression';
+import { learningStepEvidence, prototypeIds } from './model-evidence';
 import type { LectureLevel } from './lecture-script';
 
 /** Mô hình đang mở trong trang (ImageLab): chỉ dùng dự đoán khi đúng là lần chạy mới nhất, ở epoch cuối. */
@@ -38,6 +40,10 @@ export interface ImageLectureSources {
   /** Vector đặc trưng theo id ảnh (đã trích ở bước 3). */
   readonly vectors: ReadonlyMap<string, ArrayLike<number>>;
   readonly featureSummary: FeatureSummary | null;
+  /** Mô hình cuối đang mở và đúng dữ liệu Huấn luyện của nó (null: chưa có). */
+  readonly model: { readonly params: SoftmaxParams; readonly train: LabeledVectors; readonly trainIds: readonly string[] } | null;
+  /** CAM đã tính (bất đồng bộ) cho ảnh chọn bởi pickCamTarget. */
+  readonly cam: CamEvidence | null;
   readonly modelCard: ModelCardFields | null;
   readonly level: LectureLevel;
   readonly includeStudentWriting: boolean;
@@ -64,13 +70,19 @@ export function featureItems(
   return Array.from({ length: max }, (_, i) => all[Math.floor(i * step)]!);
 }
 
-/** Dự đoán trên tập Kiểm tra của mô hình đang mở, nếu nó khớp lần chạy mới nhất trong nhật ký. */
-export function testEvaluation(sources: Pick<ImageLectureSources, 'samples' | 'runs' | 'current'>): { readonly items: readonly ScoredItem[] } | null {
+/** Mô hình đang mở có đúng là lần chạy mới nhất trong nhật ký, ở epoch cuối, cùng dữ liệu không. */
+export function isCurrentModelLatest(sources: Pick<ImageLectureSources, 'runs' | 'current'>): boolean {
   const { current } = sources;
   const latest = sources.runs[0];
   // Chạy lại / khôi phục một lần cũ sau khi đã sửa dữ liệu thì isStale vẫn false: so thêm dấu vân tay.
-  if (!latest || latest.fingerprint !== current.fingerprint) return null;
-  if (current.runNumber !== latest.number || current.isStale || current.isTraining || !current.isFinalEpoch) return null;
+  if (!latest || latest.fingerprint !== current.fingerprint) return false;
+  return current.runNumber === latest.number && !current.isStale && !current.isTraining && current.isFinalEpoch;
+}
+
+/** Dự đoán trên tập Kiểm tra của mô hình đang mở, nếu nó khớp lần chạy mới nhất trong nhật ký. */
+export function testEvaluation(sources: Pick<ImageLectureSources, 'samples' | 'runs' | 'current'>): { readonly items: readonly ScoredItem[] } | null {
+  const { current } = sources;
+  if (!isCurrentModelLatest(sources)) return null;
   const items: ScoredItem[] = [];
   for (const sample of sources.samples) {
     if (sample.split !== 'test') continue;
@@ -98,6 +110,18 @@ export function summarizeDeepCheck(check: DeepCheckSummary | null): LectureDataC
   };
 }
 
+/** Bước học thật và ảnh tiêu biểu: chỉ khi mô hình đang mở đúng là lần chạy mới nhất (cùng seed, cùng dữ liệu). */
+function modelInputs(sources: ImageLectureSources): Pick<ImageLectureInput, 'learningStep' | 'prototypes' | 'cam'> {
+  const latest = sources.runs[0];
+  const model = sources.model;
+  if (!latest || !model || !isCurrentModelLatest(sources)) return { learningStep: null, prototypes: null, cam: null };
+  return {
+    learningStep: learningStepEvidence(model.train, model.trainIds, latest.options),
+    prototypes: prototypeIds(model.params, model.train, model.trainIds),
+    cam: sources.cam,
+  };
+}
+
 /** Gom dữ liệu đang có trong trang dự án ảnh thành đầu vào cho kịch bản bài giảng. */
 export function imageLectureInput(sources: ImageLectureSources): ImageLectureInput {
   const classNames = sources.classes.map((c) => c.name);
@@ -118,6 +142,7 @@ export function imageLectureInput(sources: ImageLectureSources): ImageLectureInp
     dataChecks: summarizeDeepCheck(sources.deepCheck),
     vectors: sources.vectors,
     featureSummary: sources.featureSummary,
+    ...modelInputs(sources),
     modelCard: sources.modelCard,
     level: sources.level,
     includeStudentWriting: sources.includeStudentWriting,
