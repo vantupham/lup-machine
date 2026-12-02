@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cacheVersion, listPublicFiles, precacheList, renderServiceWorker } from '../../build/service-worker';
 
-const SCOPE = 'https://example.org/lup-machine/';
+const SCOPE = 'https://example.org/lupmachine/';
 
 type Listener = (event: FakeEvent) => void;
 interface FakeEvent {

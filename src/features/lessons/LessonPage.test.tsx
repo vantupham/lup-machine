@@ -91,7 +91,7 @@ describe('Bài học', () => {
 /** fetch giả phục vụ đúng các tệp trong public/ (manifest và ảnh JPEG thật của bộ dữ liệu). */
 function serveFromPublic(patch?: (path: string, body: Buffer) => Buffer | null) {
   return vi.fn(async (url: string) => {
-    const path = String(url).replace(/^\/lup-machine\//, '').replace(/^\//, '');
+    const path = String(url).replace(/^\/lupmachine\//, '').replace(/^\//, '');
     const full = join(process.cwd(), 'public', path);
     if (!existsSync(full)) return new Response('', { status: 404 });
     const body = patch ? patch(path, readFileSync(full)) : readFileSync(full);

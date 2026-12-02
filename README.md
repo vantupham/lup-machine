@@ -4,7 +4,7 @@
 
 > Đừng chỉ xem AI đoán đúng. Hãy nhìn nó làm thế nào.
 
-🌐 Dùng ngay: <https://vantupham.github.io/lup-machine/>
+🌐 Dùng ngay: <https://vantupham.github.io/lupmachine/>
 
 LUP Machine giúp học sinh tự huấn luyện mô hình học máy bằng dữ liệu của chính mình, rồi **mở nắp từng bước** để thấy AI đã làm gì: ảnh biến thành con số ra sao, máy học như thế nào, vì sao nó đoán sai. Dự án lấy cảm hứng từ ý tưởng của các công cụ học máy không cần lập trình và bổ sung những gì chúng còn thiếu cho lớp học.
 
@@ -72,10 +72,10 @@ LUP Machine giúp học sinh tự huấn luyện mô hình học máy bằng d�
 ## Chạy trên máy
 
 ```bash
-git clone https://github.com/vantupham/lup-machine.git
-cd lup-machine
+git clone https://github.com/vantupham/lupmachine.git
+cd lupmachine
 npm ci
-npm run dev          # mở http://localhost:5173/lup-machine/
+npm run dev          # mở http://localhost:5173/lupmachine/
 ```
 
 | Lệnh | Tác dụng |

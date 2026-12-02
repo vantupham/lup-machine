@@ -12,7 +12,7 @@ export default defineConfig({
   ...(process.env.CI ? { workers: 1 } : {}),
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: `http://localhost:${PORT}/lup-machine/`,
+    baseURL: `http://localhost:${PORT}/lupmachine/`,
     trace: 'retain-on-failure',
     permissions: ['camera'],
   },
@@ -29,7 +29,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}/lup-machine/`,
+    url: `http://localhost:${PORT}/lupmachine/`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

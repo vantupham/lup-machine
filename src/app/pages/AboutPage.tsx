@@ -4,7 +4,7 @@ import { useProjectRepository } from '@/storage/repository-context';
 import { getErrorMessage } from '@/ui/error-message';
 import { Check, ExternalLink } from '@/ui/icons';
 
-const REPO_URL = 'https://github.com/vantupham/lup-machine';
+const REPO_URL = 'https://github.com/vantupham/lupmachine';
 
 type DeleteState =
   | { readonly status: 'idle' }
