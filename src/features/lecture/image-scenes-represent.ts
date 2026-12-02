@@ -80,6 +80,9 @@ export function featuresScene(ctx: Ctx): LectureScene | null {
   );
 }
 
+/** Từ tỉ lệ này trở lên coi là "gần như mọi ảnh" có ảnh gần nhất cùng lớp. */
+const NEAREST_ALL = 0.95;
+
 /** Bước 3: mọi ảnh trên bản đồ 2D (PCA) và tỉ lệ ảnh có "ảnh giống nhất" cùng lớp. */
 export function embeddingScene(ctx: Ctx): LectureScene | null {
   const { f, input } = ctx;
@@ -93,7 +96,11 @@ export function embeddingScene(ctx: Ctx): LectureScene | null {
     [
       f.line(`${K}.embedding.lead`, { dim: f.count(FEATURE_DIM) }),
       // Một lớp thì "ảnh giống nhất cùng lớp" luôn đúng: không nói.
-      input.classNames.length >= 2 && summary.nearestSameClass !== null && f.line(`${K}.embedding.nearest`, { percent: f.percent(summary.nearestSameClass, 0) }),
+      input.classNames.length >= 2 && summary.nearestSameClass !== null && f.line(
+          // Gần như mọi ảnh: "cứ 10 ảnh thì khoảng 10 ảnh" nghe gượng, nói thẳng "gần như ảnh nào cũng…".
+          summary.nearestSameClass >= NEAREST_ALL ? `${K}.embedding.nearestAll` : `${K}.embedding.nearest`,
+          { percent: f.percent(summary.nearestSameClass, 0), tenths: f.tenths(summary.nearestSameClass) },
+        ),
       input.level === 'expert' && f.line(`${K}.embedding.pca`, { percent: f.percent(summary.explained[0] + summary.explained[1], 0) }),
     ],
     { kind: 'embedding', classNames: input.classNames, points: summary.points, highlights },

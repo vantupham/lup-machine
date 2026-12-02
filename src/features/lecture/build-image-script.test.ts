@@ -140,7 +140,8 @@ describe('buildImageLecture', () => {
   });
 
   test('phụ đề giữ chữ số, lời đọc tiếng Việt viết số bằng chữ', () => {
-    const training = lines(buildImageLecture(vi, 'vi', baseInput())!, 'training');
+    // Kiểm logic số liệu bằng câu gốc (mức Chuyên gia); câu dễ hiểu mức Khám phá có kiểm thử riêng.
+    const training = lines(buildImageLecture(vi, 'vi', baseInput({ level: 'expert' }))!, 'training');
     const accuracy = training.find((l) => l.display.includes('72,2%'));
     expect(accuracy?.spoken).toContain('bảy mươi hai phẩy hai phần trăm');
     expect(accuracy?.spoken).not.toMatch(/\d/);
@@ -162,13 +163,70 @@ describe('buildImageLecture', () => {
     expect(phonemizeVi(spoken).length).toBeGreaterThan(10);
   });
 
+  describe('Khám phá: lời giảng dễ hiểu cho học sinh', () => {
+    /** Thuật ngữ chưa giải thích không được xuất hiện ở mức Khám phá (Chuyên gia vẫn dùng). */
+    const JARGON = {
+      vi: ['trọng số', 'softmax', 'vector', 'epoch', 'tham số', 'tầng', 'cosine', 'PCA', 'kích hoạt', 'sai số', 'đặc trưng', 'độ tin', 'lô '],
+      en: ['weight', 'softmax', 'vector', 'epoch', 'parameter', 'layer', 'cosine', 'PCA', 'activation', 'loss', 'feature', 'confidence', 'batch'],
+    } as const;
+    const MAX_WORDS_PER_SENTENCE = 25;
+    // Nhiều tình huống dự án để đi qua mọi nhánh câu: đủ ảnh, thiếu ảnh kiểm tra, mất cân bằng, đoán sai ảnh mới.
+    const scenarios = (): ImageLectureInput[] => [
+      baseInput(),
+      baseInput({ counts: [{ train: 51, test: 5 }, { train: 5, test: 0 }, { train: 24, test: 6 }] }),
+      baseInput({ newImage: { imageId: 'c1-4', actual: 1, probabilities: [0.6, 0.3, 0.1] } }),
+      baseInput({ evaluation: null }),
+    ];
+    const spokenLines = (t: typeof vi, lang: 'vi' | 'en') =>
+      scenarios().flatMap((input) => buildImageLecture(t, lang, input)!.scenes.flatMap((s) => s.lines.map((l) => ({ scene: s.id, text: l.spoken }))));
+
+    test.each([
+      ['vi', vi],
+      ['en', en],
+    ] as const)('%s: không có thuật ngữ chưa giải thích, mỗi câu tối đa 25 từ', (lang, t) => {
+      const lines = spokenLines(t, lang);
+      expect(lines.length).toBeGreaterThan(40);
+      const jargon = lines.filter((l) => JARGON[lang].some((term) => l.text.toLowerCase().includes(term.toLowerCase())));
+      expect(jargon).toEqual([]);
+      const long = lines.flatMap((l) => l.text.split(/[.!?](?:\s|$)/).filter((sentence) => sentence.trim().split(/\s+/).length > MAX_WORDS_PER_SENTENCE));
+      expect(long).toEqual([]);
+    });
+
+    test('ví dụ gần gũi: đi học / kiểm tra, tranh xếp hạt, bút dạ quang, "học vẹt"', () => {
+      const text = buildImageLecture(vi, 'vi', baseInput())!.scenes.flatMap((s) => s.lines.map((l) => l.display)).join(' ');
+      for (const example of ['Giống như đi học', 'tranh xếp hạt', 'bút dạ quang', 'học vẹt', 'đoán bừa']) expect(text).toContain(example);
+    });
+
+    test('lời đọc làm tròn phần trăm cho dễ nghe, phụ đề giữ số chính xác', () => {
+      const training = lines(buildImageLecture(vi, 'vi', baseInput())!, 'training');
+      const accuracy = training.find((l) => l.display.includes('72,2%'))!;
+      expect(accuracy.spoken).toContain('bảy mươi hai phần trăm');
+      expect(accuracy.spoken).not.toContain('phẩy hai phần trăm');
+    });
+
+    test('bản đồ các ảnh: nói kiểu "khoảng n trên 10" hoặc "gần như ảnh nào cũng" thay cho phần trăm', () => {
+      const embedding = lines(buildImageLecture(vi, 'vi', baseInput())!, 'embedding').map((l) => l.display).join(' ');
+      // Dữ liệu mẫu: mọi ảnh đều có ảnh gần nhất cùng lớp → không nói "cứ 10 ảnh thì khoảng 10 ảnh".
+      expect(embedding).toContain('Gần như ảnh nào cũng có "hàng xóm" gần nhất cùng loại');
+      expect(embedding).not.toMatch(/khoảng 10 ảnh/);
+    });
+
+    test('Chuyên gia giữ thuật ngữ và số chính xác', () => {
+      const expert = buildImageLecture(vi, 'vi', baseInput({ level: 'expert' }))!;
+      const text = expert.scenes.flatMap((s) => s.lines.map((l) => l.spoken)).join(' ');
+      expect(text).toContain('trọng số');
+      expect(text).toContain('bảy mươi hai phẩy hai phần trăm');
+    });
+  });
+
   test('tiếng Anh: lời đọc trùng phụ đề', () => {
     const script = buildImageLecture(en, 'en', baseInput())!;
     for (const scene of script.scenes) for (const line of scene.lines) expect(line.spoken).toBe(line.display);
   });
 
   test('số liệu dữ liệu lấy đúng từ dự án', () => {
-    const data = lines(buildImageLecture(vi, 'vi', baseInput())!, 'data').map((l) => l.display);
+    // Kiểm logic số liệu bằng câu gốc (mức Chuyên gia); câu dễ hiểu mức Khám phá có kiểm thử riêng.
+    const data = lines(buildImageLecture(vi, 'vi', baseInput({ level: 'expert' }))!, 'data').map((l) => l.display);
     expect(data[0]).toContain('90 ảnh');
     expect(data[0]).toContain('72');
     expect(data[0]).toContain('18');
@@ -287,7 +345,8 @@ describe('buildImageLecture', () => {
   });
 
   test('Soát dữ liệu: đúng ngưỡng của trợ lý trong Studio; chưa đạt thì đọc lý do', () => {
-    const ok = buildImageLecture(vi, 'vi', baseInput())!.scenes.find((s) => s.id === 'quality')!;
+    // Kiểm logic số liệu bằng câu gốc (mức Chuyên gia); câu dễ hiểu mức Khám phá có kiểm thử riêng.
+    const ok = buildImageLecture(vi, 'vi', baseInput({ level: 'expert' }))!.scenes.find((s) => s.id === 'quality')!;
     // Mỗi lớp 24 ảnh huấn luyện, 6 ảnh kiểm tra: cả bốn quy tắc đều đạt.
     expect(ok.visual).toMatchObject({ kind: 'quality', rows: [{ ok: true }, { ok: true }, { ok: true }, { ok: true }] });
     expect(ok.lines.map((l) => l.display)).toContain('Cả bốn điều đều đạt.');
@@ -298,7 +357,7 @@ describe('buildImageLecture', () => {
       'Các lớp có số ảnh huấn luyện bằng nhau, nên không chênh quá 2 lần.',
       '3/3 lớp có ảnh kiểm tra.',
     ]);
-    const few = buildImageLecture(vi, 'vi', baseInput({ counts: [{ train: 30, test: 6 }, { train: 6, test: 0 }, { train: 24, test: 6 }] }))!.scenes.find((s) => s.id === 'quality')!;
+    const few = buildImageLecture(vi, 'vi', baseInput({ level: 'expert', counts: [{ train: 30, test: 6 }, { train: 6, test: 0 }, { train: 24, test: 6 }] }))!.scenes.find((s) => s.id === 'quality')!;
     const text = few.lines.map((l) => l.display).join(' ');
     expect(text).toContain('Gỉ sắt');
     expect(text).toContain('6 ảnh');
@@ -340,13 +399,14 @@ describe('buildImageLecture', () => {
   });
 
   test('hai độ giống gần bằng nhau thì không nói "chỉ giống" (dùng câu trung tính)', () => {
+    // Kiểm logic số liệu bằng câu gốc (mức Chuyên gia); câu dễ hiểu mức Khám phá có kiểm thử riêng.
     const same = Float32Array.from([1, 0.02, 0]);
     const vectors = new Map<string, ArrayLike<number>>([
       ['c0-0', Float32Array.from([1, 0, 0])],
       ['c0-1', same],
       ['c1-0', Float32Array.from([1, 0.021, 0])],
     ]);
-    const text = buildImageLecture(vi, 'vi', baseInput({ vectors }))!.scenes.find((s) => s.id === 'features')!.lines.map((l) => l.display).join(' ');
+    const text = buildImageLecture(vi, 'vi', baseInput({ level: 'expert', vectors }))!.scenes.find((s) => s.id === 'features')!.lines.map((l) => l.display).join(' ');
     expect(text).not.toContain('chỉ giống');
     expect(text).toContain('gần bằng nhau');
   });
@@ -401,7 +461,8 @@ describe('buildImageLecture', () => {
   });
 
   test('Ảnh đoán sai: ảnh thật, máy tin nhất trước; CAM nêu lớp thật và lớp máy đoán', () => {
-    const script = buildImageLecture(vi, 'vi', baseInput())!;
+    // Kiểm logic số liệu bằng câu gốc (mức Chuyên gia); câu dễ hiểu mức Khám phá có kiểm thử riêng.
+    const script = buildImageLecture(vi, 'vi', baseInput({ level: 'expert' }))!;
     const mistakes = script.scenes.find((s) => s.id === 'mistakes')!;
     if (mistakes.visual.kind !== 'mistakes') throw new Error('sai loại cảnh');
     expect(mistakes.visual.items[0]).toEqual({ imageId: 'i9', actual: 1, predicted: 2, confidence: 0.91 });
@@ -415,13 +476,14 @@ describe('buildImageLecture', () => {
   });
 
   test('Bước 6: ảnh mới đoán đúng / sai đọc đúng; ảnh lạ nêu lớp máy vẫn chọn; Giới hạn không nhắc lại', () => {
-    const script = buildImageLecture(vi, 'vi', baseInput())!;
+    // Kiểm logic số liệu bằng câu gốc (mức Chuyên gia); câu dễ hiểu mức Khám phá có kiểm thử riêng.
+    const script = buildImageLecture(vi, 'vi', baseInput({ level: 'expert' }))!;
     const fresh = script.scenes.find((s) => s.id === 'new-image')!;
     expect(fresh.lines.map((l) => l.display).join(' ')).toContain('Máy đoán Lá khỏe với độ tin 86%, đúng.');
     const odd = script.scenes.find((s) => s.id === 'odd-image')!;
     expect(odd.lines.map((l) => l.display).join(' ')).toContain('máy vẫn chọn Gỉ sắt với độ tin 70%');
     expect(script.scenes.find((s) => s.id === 'limits')!.lines.map((l) => l.display).join(' ')).not.toContain('chỉ biết 3 lớp này');
-    const wrong = buildImageLecture(vi, 'vi', baseInput({ newImage: { imageId: 'c1-4', actual: 1, probabilities: [0.6, 0.3, 0.1] } }))!;
+    const wrong = buildImageLecture(vi, 'vi', baseInput({ level: 'expert', newImage: { imageId: 'c1-4', actual: 1, probabilities: [0.6, 0.3, 0.1] } }))!;
     expect(wrong.scenes.find((s) => s.id === 'new-image')!.lines.map((l) => l.display).join(' ')).toContain('sai: ảnh này là Gỉ sắt');
     expect(script.images.map((r) => r.id)).toContain('c0-4');
   });
