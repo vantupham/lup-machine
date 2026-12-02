@@ -35,4 +35,4 @@ Như mọi trang web, máy chủ của GitHub (đơn vị lưu trữ trang) có 
 
 ## Liên hệ
 
-Câu hỏi về quyền riêng tư: mở issue tại <https://github.com/vantupham/lup-machine/issues>.
+Câu hỏi về quyền riêng tư: mở issue tại <https://github.com/vantupham/lupmachine/issues>.

@@ -1196,7 +1196,7 @@
     "observed": "What I observed:",
     "actualPredicted": "Rows: actual, columns: predicted",
     "reflect": "What did I learn from this lesson?",
-    "footer": "LUP Machine – vantupham.github.io/lup-machine · Lesson content licensed CC BY 4.0.",
+    "footer": "LUP Machine – vantupham.github.io/lupmachine · Lesson content licensed CC BY 4.0.",
     "sampleNote": "Italic figures are sample values from a verified run. Student results may differ slightly, usually by ±1 image."
   },
   "playground": {
@@ -2535,7 +2535,7 @@
       "harder": "Try harder images, taken in other places and other light.",
       "question": "In real use, which images will the model meet that it has never seen?",
       "outro": "Train your own AI model at LUP Machine",
-      "outroUrl": "https://vantupham.github.io/lup-machine",
+      "outroUrl": "https://vantupham.github.io/lupmachine",
       "stepLabel": "Step {{n}}/{{total}}",
       "steps": {
         "1": "Data",

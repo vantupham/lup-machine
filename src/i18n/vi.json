@@ -1196,7 +1196,7 @@
     "observed": "Kết quả em quan sát được:",
     "actualPredicted": "Hàng: thật, cột: đoán",
     "reflect": "Em rút ra được điều gì sau bài học này?",
-    "footer": "LUP Machine – vantupham.github.io/lup-machine · Nội dung bài học theo giấy phép CC BY 4.0.",
+    "footer": "LUP Machine – vantupham.github.io/lupmachine · Nội dung bài học theo giấy phép CC BY 4.0.",
     "sampleNote": "Chữ nghiêng là số liệu mẫu từ lần chạy kiểm chứng. Máy học sinh có thể lệch nhẹ, nhất là ±1 ảnh."
   },
   "playground": {
@@ -2535,7 +2535,7 @@
       "harder": "Thử ảnh khó hơn, chụp ở nơi khác và ánh sáng khác.",
       "question": "Khi dùng thật, mô hình sẽ gặp những ảnh nào nó chưa từng thấy?",
       "outro": "Trải nghiệm huấn luyện mô hình AI tại LUP Machine",
-      "outroUrl": "https://vantupham.github.io/lup-machine",
+      "outroUrl": "https://vantupham.github.io/lupmachine",
       "stepLabel": "Bước {{n}}/{{total}}",
       "steps": {
         "1": "Dữ liệu",

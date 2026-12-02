@@ -27,7 +27,7 @@ describe('splitCueTexts', () => {
   });
 
   test('một từ dài hơn giới hạn vẫn đứng riêng (không cắt giữa từ)', () => {
-    expect(splitCueTexts('a https://vantupham.github.io/lup-machine b', 10)).toEqual(['a', 'https://vantupham.github.io/lup-machine', 'b']);
+    expect(splitCueTexts('a https://vantupham.github.io/lupmachine b', 10)).toEqual(['a', 'https://vantupham.github.io/lupmachine', 'b']);
   });
 
   test('bỏ khoảng trắng thừa, chuỗi rỗng cho ra mảng rỗng', () => {

@@ -480,8 +480,8 @@ Hằng tuần ─► Dependabot + CodeQL + npm audit
 | # | Nội dung | Quyết định |
 |---|---|---|
 | 1 | Tên dự án | **LUP Machine** |
-| 2 | Repository | <https://github.com/vantupham/lup-machine> |
-| 3 | Địa chỉ web | GitHub Pages: <https://vantupham.github.io/lup-machine/> |
+| 2 | Repository | <https://github.com/vantupham/lupmachine> |
+| 3 | Địa chỉ web | GitHub Pages: <https://vantupham.github.io/lupmachine/> |
 | 4 | Phạm vi MVP | Studio Ảnh minh bạch (giai đoạn 0 → 1) |
 | 5 | Khung giao diện | React + TypeScript + Vite |
 | 6 | Lớp học trực tuyến | **Không có backend.** Lớp học qua trao đổi tệp (`.lupa` / `.lups`) |

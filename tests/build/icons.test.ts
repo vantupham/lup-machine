@@ -35,7 +35,7 @@ describe('Biểu tượng ứng dụng (PWA)', () => {
     expect(`${width}x${height}`).toBe(icon.sizes);
   });
 
-  test('đường dẫn biểu tượng là tương đối (chạy đúng dưới /lup-machine/ trên GitHub Pages)', () => {
+  test('đường dẫn biểu tượng là tương đối (chạy đúng dưới /lupmachine/ trên GitHub Pages)', () => {
     for (const icon of manifest.icons) expect(icon.src).not.toMatch(/^(\/|https?:)/);
   });
 

@@ -4,7 +4,7 @@ Cảm ơn bạn quan tâm tới LUP Machine! Dự án chào đón cả **giáo v
 
 ## Giáo viên: không cần biết lập trình
 
-- **Báo lỗi kiến thức** hoặc giải thích khó hiểu: dùng mẫu *Báo lỗi nội dung* trong [Issues](https://github.com/vantupham/lup-machine/issues/new/choose).
+- **Báo lỗi kiến thức** hoặc giải thích khó hiểu: dùng mẫu *Báo lỗi nội dung* trong [Issues](https://github.com/vantupham/lupmachine/issues/new/choose).
 - **Đề xuất bài học / hoạt động:** dùng mẫu *Đề xuất*.
 - **Chia sẻ kinh nghiệm dùng trên lớp:** rất quý cho việc cải tiến.
 

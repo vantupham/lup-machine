@@ -14,8 +14,8 @@ describe('registerServiceWorker', () => {
   test('đăng ký thành công: đang lưu → sẵn sàng', async () => {
     const statuses: OfflineStatus[] = [];
     const register = vi.fn(async () => ({}));
-    await registerServiceWorker(container(register), '/lup-machine/sw.js', (s) => statuses.push(s));
-    expect(register).toHaveBeenCalledWith('/lup-machine/sw.js');
+    await registerServiceWorker(container(register), '/lupmachine/sw.js', (s) => statuses.push(s));
+    expect(register).toHaveBeenCalledWith('/lupmachine/sw.js');
     expect(statuses).toEqual(['installing', 'ready']);
   });
 
