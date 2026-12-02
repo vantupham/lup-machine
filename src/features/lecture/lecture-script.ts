@@ -82,7 +82,8 @@ export interface PixelPatch {
 
 /** Số liệu thật để dựng hình cho từng cảnh. */
 export type SceneVisual =
-  | { readonly kind: 'title'; readonly projectName: string; readonly classNames: readonly string[] }
+  /** Mở đầu: tên dự án, các lớp, và một ảnh thật mỗi lớp (đã làm mờ mặt) để video không mở bằng khung trống. */
+  | { readonly kind: 'title'; readonly projectName: string; readonly classNames: readonly string[]; readonly imageIds?: readonly string[] }
   | {
       readonly kind: 'data';
       readonly classes: readonly ClassCount[];
@@ -226,6 +227,8 @@ export function confidenceDigits(p: number): number {
 /** Id các ảnh thật mà một cảnh vẽ ra. */
 export function visualImageIds(visual: SceneVisual): string[] {
   switch (visual.kind) {
+    case 'title':
+      return [...(visual.imageIds ?? [])];
     case 'data':
       return visual.thumbs.flat();
     case 'pixels':

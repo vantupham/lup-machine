@@ -2707,6 +2707,13 @@
         "stillGuess": "Vẫn đoán {{value}}",
         "best": "Cao nhất {{value}}",
         "images": "{{value}} ảnh"
+      },
+      "keyCardLabel": "Điều cần nhớ",
+      "keyCards": {
+        "network": "Đôi mắt luyện sẵn tìm dấu hiệu. Máy chỉ học phần cuối.",
+        "quality": "Dữ liệu tốt thì máy mới học tốt.",
+        "dataCheck": "Ảnh trùng làm điểm cao hơn thực lực.",
+        "limits": "Máy có thể sai. Con người cần kiểm tra lại."
       }
     },
     "panel": {

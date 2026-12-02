@@ -219,6 +219,18 @@ describe('buildImageLecture', () => {
     });
   });
 
+  test('cảnh mở đầu có một ảnh thật mỗi lớp (đưa vào danh sách ảnh để làm mờ mặt và ghi công)', () => {
+    const script = buildImageLecture(vi, 'vi', baseInput())!;
+    const title = script.scenes[0]!;
+    if (title.visual.kind !== 'title') throw new Error('sai loại cảnh');
+    expect(title.visual.imageIds).toEqual(['c0-0', 'c1-0', 'c2-0']);
+    // Nhiều lớp: tối đa 4 ảnh (vừa một hàng trên khổ dọc).
+    const many = buildImageLecture(vi, 'vi', baseInput({ classNames: ['A', 'B', 'C', 'D', 'E', 'F'], images: ['A', 'B', 'C', 'D', 'E', 'F'].map((_, i) => ({ id: `m${i}`, classIndex: i, split: 'train' as const, credit: null })) }))!;
+    const manyTitle = many.scenes[0]!.visual;
+    expect(manyTitle.kind === 'title' ? manyTitle.imageIds : null).toEqual(['m0', 'm1', 'm2', 'm3']);
+    expect(script.images.map((r) => r.id)).toEqual(expect.arrayContaining(['c0-0', 'c1-0', 'c2-0']));
+  });
+
   test('tiếng Anh: lời đọc trùng phụ đề', () => {
     const script = buildImageLecture(en, 'en', baseInput())!;
     for (const scene of script.scenes) for (const line of scene.lines) expect(line.spoken).toBe(line.display);
