@@ -41,6 +41,34 @@ function drawClassChips(ctx: CanvasRenderingContext2D, names: readonly string[],
   return y + rows.length * size * 1.8;
 }
 
+/**
+ * Hàng ảnh thật của dự án ở cảnh mở đầu: mỗi ảnh nghiêng nhẹ một chiều, viền trắng, lần lượt "bật" lên.
+ * Không có ảnh (chưa tải / lỗi làm mờ mặt) thì bỏ qua, không vẽ ô trống.
+ */
+function drawTitleCollage(ctx: CanvasRenderingContext2D, ids: readonly string[], area: Rect, progress: number, env: Parameters<Painter<'title'>>[4]): void {
+  const images = ids.map((id) => imageSource(env, id)).filter((img): img is CanvasImageSource => img !== null);
+  if (images.length === 0 || area.h <= 0) return;
+  const gap = area.w * 0.04;
+  const size = Math.min(area.h * 0.9, (area.w * 0.9 - gap * (images.length - 1)) / images.length);
+  if (size <= 0) return;
+  const startX = area.x + (area.w - (size * images.length + gap * (images.length - 1))) / 2;
+  const cy = area.y + area.h / 2;
+  images.forEach((img, i) => {
+    const pop = ease(progress, 0.12 + i * 0.05, 0.25 + i * 0.05);
+    if (pop <= 0) return;
+    ctx.save();
+    ctx.translate(startX + i * (size + gap) + size / 2, cy);
+    ctx.rotate(((i % 2 === 0 ? -1 : 1) * 3 * Math.PI) / 180);
+    ctx.scale(0.8 + 0.2 * pop, 0.8 + 0.2 * pop);
+    ctx.globalAlpha = pop;
+    const border = Math.max(3, size * 0.04);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(-size / 2 - border, -size / 2 - border, size + 2 * border, size + 2 * border);
+    ctx.drawImage(img, -size / 2, -size / 2, size, size);
+    ctx.restore();
+  });
+}
+
 export const paintTitle: Painter<'title'> = (ctx, visual, rect, progress, env) => {
   const { fonts } = env.layout;
   ctx.globalAlpha = ease(progress, 0, 0.15);
@@ -52,7 +80,10 @@ export const paintTitle: Painter<'title'> = (ctx, visual, rect, progress, env) =
   const top = rect.y + rect.h * 0.3 - (lines.length * lineH) / 2;
   const below = drawLines(ctx, lines, rect.x + rect.w / 2, top, lineH);
   ctx.globalAlpha = ease(progress, 0.05, 0.25);
-  drawClassChips(ctx, visual.classNames, rect.x + rect.w / 2, below + fonts.body * 1.5, rect.w * 0.9, fonts.body);
+  const chipsBottom = drawClassChips(ctx, visual.classNames, rect.x + rect.w / 2, below + fonts.body * 1.5, rect.w * 0.9, fonts.body);
+  drawTitleCollage(ctx, visual.imageIds ?? [], { x: rect.x, y: chipsBottom + fonts.body, w: rect.w, h: rect.y + rect.h - fonts.small * 2.5 - chipsBottom - fonts.body }, progress, env);
+  // Dòng thương hiệu hiện cùng lúc với các lớp (như trước khi có hàng ảnh).
+  ctx.globalAlpha = ease(progress, 0.05, 0.25);
   ctx.textAlign = 'center';
   ctx.fillStyle = C.muted;
   ctx.font = font(fonts.small);

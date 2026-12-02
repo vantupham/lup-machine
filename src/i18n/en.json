@@ -2707,6 +2707,13 @@
         "stillGuess": "Still {{value}}",
         "best": "Best {{value}}",
         "images": "{{value}} pictures"
+      },
+      "keyCardLabel": "Remember",
+      "keyCards": {
+        "network": "Pre-trained eyes find the clues. The computer only learns the last part.",
+        "quality": "Good data makes good learning.",
+        "dataCheck": "Duplicate pictures make the score look better than it is.",
+        "limits": "The computer can be wrong. People need to check."
       }
     },
     "panel": {

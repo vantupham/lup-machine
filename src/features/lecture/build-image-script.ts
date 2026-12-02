@@ -29,9 +29,13 @@ function titleScene(ctx: Ctx): LectureScene {
     ctx,
     'title',
     [f.line(`${K}.title.intro`, { name: input.projectName, count: f.count(input.classNames.length), classes: f.list(input.classNames) }), f.line(`${K}.title.goal`)],
-    { kind: 'title', projectName: input.projectName, classNames: input.classNames },
+    // Ảnh đầu tiên của mỗi lớp (tối đa TITLE_IMAGES): mở đầu bằng ảnh thật của dự án.
+    { kind: 'title', projectName: input.projectName, classNames: input.classNames, imageIds: ctx.thumbs.flatMap((t) => t.slice(0, 1)).slice(0, TITLE_IMAGES) },
   );
 }
+
+/** Số ảnh tối đa ở cảnh mở đầu (vừa một hàng trên khổ dọc). */
+const TITLE_IMAGES = 4;
 
 function trainingScene(ctx: Ctx): LectureScene {
   const { f, input, run } = ctx;

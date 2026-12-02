@@ -5,7 +5,9 @@ import { summarizeFeatures } from '@/core/lecture/feature-summary';
 import { creditPages, type AspectRatio, type LectureScript } from '../lecture-script';
 import { buildTimeline } from '../script-timeline';
 import { frameLayout, FRAME_SIZES } from './frame-layout';
-import { cueAt, renderFrame, sceneAt } from './render-frame';
+import { cueAt, fitKeyCardText, keyCardOf, renderFrame, sceneAt } from './render-frame';
+import en from '@/i18n/en.json';
+import vi from '@/i18n/vi.json';
 import type { PaintEnv } from './paint-env';
 
 /** Canvas giả: ghi lại chữ đã vẽ và kiểm tra mọi toạ độ là số hữu hạn. */
@@ -36,6 +38,7 @@ function fakeContext() {
     rect: (x: number, y: number, w: number, h: number) => check('rect', x, y, w, h),
     clip() {},
     scale: (x: number, y: number) => check('scale', x, y),
+    rotate: (a: number) => check('rotate', a),
     createLinearGradient: (x0: number, y0: number, x1: number, y1: number) => {
       check('createLinearGradient', x0, y0, x1, y1);
       return { addColorStop() {} };
@@ -264,6 +267,69 @@ describe('renderFrame', () => {
     const all = texts.map((x) => x.text).join(' | ');
     expect(all).toContain('giọng máy trong video');
     expect(all).toContain('VAIS-1000 (dữ liệu học của giọng máy) · CC BY 4.0');
+  });
+
+  test('khổ dọc: cảnh thưa (sơ đồ mạng) có thẻ "Điều cần nhớ" ở nửa dưới; khổ ngang thì không', () => {
+    const s = script();
+    const at = (aspect: AspectRatio) => {
+      const timeline = buildTimeline(s, aspect);
+      const i = s.scenes.findIndex((x) => x.id === 'network');
+      const { ctx, texts, badCoords } = fakeContext();
+      renderFrame(ctx, { script: s, timeline, time: timeline.scenes[i]!.end - 0.1, burnSubtitles: false }, env(aspect));
+      expect(badCoords).toEqual([]);
+      return texts;
+    };
+    const portrait = at('9:16');
+    const label = portrait.find((x) => x.text === 'Điều cần nhớ');
+    expect(label).toBeDefined();
+    expect(label!.y).toBeGreaterThan(frameLayout('9:16').visual.y + frameLayout('9:16').visual.h * 0.5);
+    expect(portrait.map((x) => x.text).join(' ')).toContain('Máy chỉ học phần cuối');
+    expect(at('16:9').some((x) => x.text === 'Điều cần nhớ')).toBe(false);
+  });
+
+  test.each([
+    ['vi', vi.lecture.canvas.keyCards],
+    ['en', en.lecture.canvas.keyCards],
+  ] as const)('%s: mọi câu "Điều cần nhớ" vừa khít thẻ ở khổ dọc (thu nhỏ chữ, không tràn)', (_lang, cards) => {
+    const layout = frameLayout('9:16');
+    const { ctx } = fakeContext();
+    const cardH = layout.visual.h * 0.42 - layout.fonts.body;
+    const room = cardH - layout.fonts.body * 1.1 * 1.6 - layout.fonts.small * 1.8;
+    for (const text of Object.values(cards)) {
+      const fitted = fitKeyCardText(ctx, text, layout.visual.w - layout.fonts.body * 2.2, room, { max: layout.fonts.title, min: layout.fonts.body });
+      expect(fitted.lines.length * fitted.size * 1.25).toBeLessThanOrEqual(room);
+      expect(fitted.lines.join(' ')).not.toContain('…');
+    }
+  });
+
+  test('câu quá dài cho thẻ: giữ số dòng vừa chỗ, kết thúc bằng "…"', () => {
+    const { ctx } = fakeContext();
+    const fitted = fitKeyCardText(ctx, 'rất dài '.repeat(60), 300, 100, { max: 40, min: 30 });
+    expect(fitted.size).toBe(30);
+    expect(fitted.lines.length).toBe(Math.floor(100 / (30 * 1.25)));
+    expect(fitted.lines.at(-1)).toContain('…');
+  });
+
+  test('cảnh Giới hạn nhiều lớp không chia chỗ cho thẻ (chip các lớp cần đủ chiều cao)', () => {
+    const limits = (n: number) => ({ id: 'limits' as const, title: 'Giới hạn', step: 6 as const, lines: [], visual: { kind: 'limits' as const, classNames: Array.from({ length: n }, (_, i) => `Lớp ${i}`) } });
+    expect(keyCardOf(limits(3), env('9:16'))).toBe('limits');
+    expect(keyCardOf(limits(8), env('9:16'))).toBeNull();
+    expect(keyCardOf(limits(3), env('16:9'))).toBeNull();
+  });
+
+  test('cảnh mở đầu: hàng ảnh thật của dự án lần lượt hiện ra', () => {
+    const s = script();
+    const timeline = buildTimeline(s, '9:16');
+    const drawn: number[] = [];
+    for (const time of [0, timeline.scenes[0]!.end - 0.1]) {
+      const fake = fakeContext();
+      let images = 0;
+      const ctx = Object.assign(fake.ctx, { drawImage: () => void images++ });
+      renderFrame(ctx, { script: s, timeline, time, burnSubtitles: false }, env('9:16'));
+      drawn.push(images);
+    }
+    // Đầu cảnh chưa hiện ảnh; cuối cảnh đủ các ảnh đã tải (dữ liệu thử chỉ có ảnh a1).
+    expect(drawn).toEqual([0, 1]);
   });
 
   test('nhiều tác giả: cảnh ghi công lật trang, mọi tác giả đều hiện và nằm trong khung', () => {
