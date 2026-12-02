@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { getErrorMessage } from '@/ui/error-message';
 import type { AspectRatio, LectureLevel, LectureScene, LectureScript } from '../lecture-script';
 import { buildTimeline, lineSecondsWithVoices, type LectureTimeline } from '../script-timeline';
 import { sceneText, useLectureVoices, type SceneVoice } from './useLectureVoices';
 import { useVoiceRecorder, type RecordingTarget } from './useVoiceRecorder';
-import { mixNarration } from './voice-audio.browser';
+import { addVoiceCredits, machineRequests, voiceCredits, type VoiceMode } from './machine-voice';
+import { useMachineVoices } from './useMachineVoices';
+import { mixNarration, toAudioBuffer } from './voice-audio.browser';
 
 const NO_VOICES: ReadonlyMap<string, SceneVoice> = new Map();
 
@@ -16,28 +19,50 @@ interface VoiceTarget extends RecordingTarget {
 
 type Mixed = { readonly timeline: LectureTimeline; readonly buffer: AudioBuffer | null } | { readonly timeline: LectureTimeline; readonly error: string };
 
+const NO_REQUESTS: readonly never[] = [];
+
 /**
- * Giọng đọc của video: bản thu từng cảnh (lưu trên máy), mốc thời gian theo độ dài bản thu thật,
- * và một dải lời đọc đã trộn sẵn cho phần xem trước và tệp xuất ra.
+ * Giọng đọc của video: bản thu từng cảnh (lưu trên máy), giọng máy cho cảnh chưa thu (nếu chọn),
+ * mốc thời gian theo độ dài giọng thật, và một dải lời đọc đã trộn sẵn cho phần xem trước và tệp xuất ra.
+ * Trả về cả `script` đã thêm ghi công giọng máy khi video có dùng giọng máy.
  */
-export function useLectureNarration(projectId: string, level: LectureLevel, script: LectureScript | null, aspect: AspectRatio, useVoice: boolean) {
+export function useLectureNarration(projectId: string, level: LectureLevel, baseScript: LectureScript | null, aspect: AspectRatio, mode: VoiceMode) {
+  const { t } = useTranslation();
   const voices = useLectureVoices(projectId, level);
   const recorder = useVoiceRecorder<VoiceTarget>(voices.save);
-  const active = useVoice ? voices.voices : NO_VOICES;
+  const recorded = mode === 'none' ? NO_VOICES : voices.voices;
+
+  // Giọng máy chỉ đọc cảnh chưa thu; chờ đọc xong danh sách bản thu để không đọc thừa cảnh đã thu.
+  const requests = useMemo(
+    () => (mode === 'machine' && baseScript && !voices.isLoading ? machineRequests(baseScript, new Set(recorded.keys())) : NO_REQUESTS),
+    [mode, baseScript, voices.isLoading, recorded],
+  );
+  const machine = useMachineVoices(requests, mode === 'machine');
+  const machineBuffers = useMemo(() => new Map([...machine.audio].map(([id, a]) => [id, toAudioBuffer(a.samples, a.sampleRate)])), [machine.audio]);
+  /** Giọng dùng cho từng cảnh: bản thu luôn được ưu tiên, giọng máy chỉ lấp cảnh còn trống. */
+  const active = useMemo(() => {
+    const byScene = new Map<string, AudioBuffer>(machineBuffers);
+    recorded.forEach((voice, id) => byScene.set(id, voice.buffer));
+    return byScene;
+  }, [machineBuffers, recorded]);
+  const script = useMemo(
+    () => (baseScript && machineBuffers.size > 0 ? addVoiceCredits(baseScript, voiceCredits(t), t('lecture.voice.creditsTitle')) : baseScript),
+    [baseScript, machineBuffers.size, t],
+  );
 
   const timeline = useMemo<LectureTimeline | null>(() => {
     if (!script) return null;
-    const recorded = script.scenes.map((s) => active.get(s.id)?.buffer.duration ?? null);
-    const hasAny = recorded.some((d) => d !== null);
-    return buildTimeline(script, aspect, hasAny ? lineSecondsWithVoices(script, recorded) : undefined);
+    const durations = script.scenes.map((s) => active.get(s.id)?.duration ?? null);
+    const hasAny = durations.some((d) => d !== null);
+    return buildTimeline(script, aspect, hasAny ? lineSecondsWithVoices(script, durations) : undefined);
   }, [script, aspect, active]);
 
   /** Chỉ cảnh có trong kịch bản hiện tại mới được trộn (bản thu của cảnh đã bị bỏ thì không tính). */
   const byIndex = useMemo(() => {
     const map = new Map<number, AudioBuffer>();
     script?.scenes.forEach((scene, i) => {
-      const voice = active.get(scene.id);
-      if (voice) map.set(i, voice.buffer);
+      const buffer = active.get(scene.id);
+      if (buffer) map.set(i, buffer);
     });
     return map;
   }, [script, active]);
@@ -62,8 +87,8 @@ export function useLectureNarration(projectId: string, level: LectureLevel, scri
   const narration = current && 'buffer' in current ? current.buffer : null;
   const mixError = current && 'error' in current ? current.error : null;
   const voicedScenes = byIndex.size;
-  /** Đang tải bản thu hoặc đang trộn: tạm chưa xuất (tránh xuất nhầm video không lời). */
-  const isPreparing = useVoice && (voices.isLoading || (voicedScenes > 0 && current === null));
+  /** Đang tải bản thu, đang tạo giọng máy hoặc đang trộn: tạm chưa xuất (tránh xuất nhầm video thiếu lời). */
+  const isPreparing = mode !== 'none' && (voices.isLoading || machine.isPreparing || (voicedScenes > 0 && current === null));
 
   return {
     voices: voices.voices,
@@ -73,9 +98,14 @@ export function useLectureNarration(projectId: string, level: LectureLevel, scri
     record: (scene: LectureScene) => void recorder.start({ sceneId: scene.id, level, text: sceneText(scene) }),
     stop: recorder.stop,
     remove: (scene: LectureScene) => void voices.remove(scene.id).catch((e: unknown) => console.error('Không xóa được bản thu', e)),
+    script,
     timeline,
     narration: mixError ? null : narration,
     isPreparing,
     voicedScenes: mixError ? 0 : voicedScenes,
+    /** Cảnh đọc bằng giọng máy (theo id cảnh). */
+    machineScenes: machineBuffers,
+    machineStatus: machine.status,
+    retryMachine: machine.retry,
   };
 }

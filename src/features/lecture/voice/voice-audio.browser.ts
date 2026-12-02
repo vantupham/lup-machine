@@ -9,6 +9,13 @@ export async function decodeVoice(audio: ArrayBuffer): Promise<AudioBuffer> {
   return ctx.decodeAudioData(audio.slice(0));
 }
 
+/** Âm thanh mono (giọng máy, 22 050 Hz) → AudioBuffer; khi trộn, Web Audio tự đổi sang tần số của dải lời đọc. */
+export function toAudioBuffer(samples: Float32Array, sampleRate: number): AudioBuffer {
+  const buffer = new AudioBuffer({ length: Math.max(1, samples.length), numberOfChannels: 1, sampleRate });
+  buffer.copyToChannel(samples as Float32Array<ArrayBuffer>, 0);
+  return buffer;
+}
+
 /**
  * Trộn giọng từng cảnh thành MỘT dải lời đọc dài bằng cả video: bản thu của cảnh i bắt đầu đúng lúc cảnh i bắt đầu.
  * Không có cảnh nào được thu thì trả null (video không lời).

@@ -182,7 +182,8 @@ export type SceneVisual =
       readonly confusion: { readonly actual: string; readonly predicted: string } | null;
     }
   /** Ghi công các ảnh có giấy phép đã xuất hiện trong video (bắt buộc với CC BY). */
-  | { readonly kind: 'credits'; readonly credits: readonly ImageCredit[] }
+  /** `hasVoice`: danh sách có cả ghi công giọng máy (câu dẫn nói "ảnh và giọng máy" thay vì chỉ "ảnh"). */
+  | { readonly kind: 'credits'; readonly credits: readonly ImageCredit[]; readonly hasVoice?: boolean }
   /** Cảnh kết: dòng chữ giới thiệu LUP Machine, không có lời đọc. */
   | { readonly kind: 'outro' };
 

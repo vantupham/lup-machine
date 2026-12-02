@@ -23,13 +23,18 @@ function voice(sceneId: string, text: string, duration = 4.5): SceneVoice {
   };
 }
 
-function renderScenes(recorder: RecorderState, voices = new Map<string, SceneVoice>()) {
+function renderScenes(recorder: RecorderState, voices = new Map<string, SceneVoice>(), machineScenes = new Set<string>()) {
   const handlers = { onRecord: vi.fn(), onStop: vi.fn(), onRemove: vi.fn() };
-  render(<VoiceScenes script={script} voices={voices} recorder={recorder} {...handlers} />);
+  render(<VoiceScenes script={script} voices={voices} machineScenes={machineScenes} recorder={recorder} {...handlers} />);
   return handlers;
 }
 
 describe('VoiceScenes', () => {
+  test('cảnh chưa thu mà giọng máy đọc thay thì ghi rõ; cảnh đã thu thì không', () => {
+    renderScenes({ phase: 'idle' }, new Map([['title', voice('title', 'Xin chào các em.')]]), new Set(['title', 'summary']));
+    expect(screen.getAllByText('Giọng máy đọc cảnh này (chưa thu giọng).')).toHaveLength(1);
+  });
+
   test('mỗi cảnh có nút thu giọng; đếm số cảnh đã thu', async () => {
     const user = userEvent.setup();
     const handlers = renderScenes({ phase: 'idle' });

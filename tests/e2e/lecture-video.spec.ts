@@ -33,7 +33,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 16:9 và 9:16, tải phụ đề', async ({ page }) => {
-  test.setTimeout(480_000);
+  test.setTimeout(720_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
@@ -152,6 +152,30 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   await expect(dialog).toBeHidden();
   await page.getByRole('button', { name: 'Video bài giảng' }).click();
   await expect(dialog.getByText(/^Đã thu 1\/\d+ cảnh\./)).toBeVisible({ timeout: 20_000 });
+
+  // Giọng máy (Piper vais1000 chạy offline trong trình duyệt) đọc các cảnh chưa thu; cảnh đã thu giữ giọng thu.
+  await dialog.getByRole('radio', { name: 'Giọng em thu, cảnh chưa thu dùng giọng máy' }).check();
+  const mixedNote = dialog.getByText(/^Video có giọng đã thu ở 1 cảnh và giọng máy ở (\d+) cảnh\.$/);
+  await expect(mixedNote).toBeVisible({ timeout: 240_000 });
+  const machineScenes = Number((await mixedNote.textContent())!.match(/giọng máy ở (\d+)/)![1]);
+  expect(machineScenes).toBeGreaterThan(5);
+  await expect(dialog.getByText('Giọng máy đọc cảnh này (chưa thu giọng).')).toHaveCount(machineScenes);
+  const machineDownload = page.waitForEvent('download', { timeout: 180_000 });
+  await expect(dialog.getByRole('button', { name: 'Xuất video' })).toBeEnabled({ timeout: 30_000 });
+  await dialog.getByRole('button', { name: 'Xuất video' }).click();
+  const machineVideo = new Input({ source: new FilePathSource(await (await machineDownload).path()), formats: ALL_FORMATS });
+  const machineAudio = await machineVideo.getPrimaryAudioTrack();
+  expect(['aac', 'opus']).toContain(machineAudio?.codec);
+  const machineSeconds = await machineVideo.computeDuration();
+  // Mọi cảnh có lời đều có giọng: âm thanh dài gần bằng cả video (trừ cảnh ghi công, cảnh kết không lời).
+  expect(await machineAudio!.computeDuration()).toBeGreaterThan(machineSeconds * 0.8);
+  console.warn(`[video giọng máy] ${machineSeconds.toFixed(2)} s, ${machineScenes} cảnh giọng máy, âm thanh ${machineAudio?.codec}`);
+  machineVideo.dispose();
+  // Giọng máy đã lưu trong trình duyệt: lần sau mất mạng vẫn dùng được.
+  const cached = await page.evaluate(async () => (await (await caches.open('lup-large-files')).keys()).map((r) => new URL(r.url).pathname));
+  expect(cached.some((path) => path.endsWith('.onnx'))).toBe(true);
+  expect(cached.some((path) => path.endsWith('.wasm'))).toBe(true);
+
   await dialog.getByRole('button', { name: 'Đóng' }).click();
   expect(errors).toEqual([]);
 });

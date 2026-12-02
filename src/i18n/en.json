@@ -2549,6 +2549,7 @@
       "pixelCaption": "{{side}} × {{side}} pixels × 3 colours = {{numbers}} numbers",
       "creditLine": "Photos: {{list}}",
       "creditsLead": "Real photos in this video are used under open licences:",
+      "creditsLeadVoice": "Real photos and the computer voice in this video are used under open licences:",
       "pairLeak": "Test image nearly matches a training image",
       "pairSame": "Near duplicates in the same split",
       "pairDiff": "fingerprints differ by {{bits}} bits",
@@ -2610,7 +2611,8 @@
       "silentNote": "The video has no narration yet, only pictures and subtitles.",
       "progress": "Video build progress",
       "exportHidden": "The tab was hidden during recording, so the video would freeze. Return to this tab and export again.",
-      "voicedNote": "The video uses recorded voice in {{done}}/{{total}} scenes. Other scenes have subtitles only."
+      "voicedNote": "The video uses recorded voice in {{done}}/{{total}} scenes. Other scenes have subtitles only.",
+      "mixedNote": "The video uses recorded voice in {{recorded}} scenes and the computer voice in {{machine}} scenes."
     },
     "voice": {
       "title": "Narration and voice",
@@ -2626,13 +2628,29 @@
       "listen": "Play back scene {{scene}}",
       "denied": "The microphone is not available. Allow this page to use it and try again.",
       "failed": "Could not record: {{message}}",
-      "use": "Use the recorded voice in the video",
       "count": "{{done}}/{{total}} scenes recorded.",
       "localNote": "Recordings stay on this device and are not in the project file.",
       "loadError": "Could not read the recordings: {{message}}",
       "missing": "No microphone found. Connect one and try again.",
       "recordingNow": "Recording scene {{scene}}.",
-      "skipped": "{{count}} recordings are damaged and were skipped. Record those scenes again."
+      "skipped": "{{count}} recordings are damaged and were skipped. Record those scenes again.",
+      "mode": "Narration",
+      "modeNone": "No voice (subtitles only)",
+      "modeRecorded": "Your recorded voice",
+      "modeMachine": "Your recorded voice, computer voice for scenes not recorded",
+      "machineAbout": "The computer voice runs on this device; the lecture text is not sent anywhere. The first time it downloads about 18 MB, then it also works offline.",
+      "machineOnlyVi": "The computer voice only speaks Vietnamese: switch the language to Tiếng Việt to use it.",
+      "machineDownloading": "Downloading the computer voice: {{percent}}%",
+      "machineProgress": "Computer voice download progress",
+      "machineStarting": "Starting the computer voice…",
+      "machineGenerating": "The computer voice is reading scene {{done}}/{{total}}…",
+      "machineError": "The computer voice is unavailable: {{message}}",
+      "machineRetry": "Try again",
+      "machineScene": "The computer voice reads this scene (not recorded yet).",
+      "machineCreditData": "VAIS-1000 (training data of the computer voice)",
+      "machineCreditBase": "Hi-Fi TTS, reader 92 (base voice, fine-tuned into the computer voice)",
+      "machineCreditModel": "Piper voice vi_VN-vais1000 (rhasspy), quantized to int8 by LUP Machine",
+      "creditsTitle": "Credits"
     }
   }
 }
