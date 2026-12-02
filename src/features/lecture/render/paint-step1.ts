@@ -114,7 +114,7 @@ export const paintCredits: Painter<'credits'> = (ctx, visual, rect, progress, en
   ctx.fillStyle = C.ink;
   ctx.font = font(fonts.body, 600);
   ctx.textAlign = 'left';
-  const leadText = env.t(`${K}.creditsLead`);
+  const leadText = env.t(visual.hasVoice ? `${K}.creditsLeadVoice` : `${K}.creditsLead`);
   const lead = wrapToWidth(ctx, pages > 1 ? `${leadText} (${page + 1}/${pages})` : leadText, rect.w);
   const top = drawLines(ctx, lead, rect.x, rect.y, fonts.body * 1.3) + fonts.small;
   // Ít tác giả thì chữ to và đặt giữa phần còn lại; nhiều tác giả thì thu nhỏ chữ cho vừa chỗ.

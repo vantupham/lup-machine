@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toSrt, toVtt } from '@/core/lecture/subtitles';
@@ -6,11 +7,13 @@ import type { ClassRecord, SampleRecord } from '@/storage/db';
 import { Dialog } from '@/ui/Dialog';
 import { downloadText } from '@/ui/download';
 import { Download } from '@/ui/icons';
-import type { AspectRatio, LectureLevel } from './lecture-script';
+import type { AspectRatio, LectureLevel, LectureScript } from './lecture-script';
 import { LecturePreview } from './LecturePreview';
 import { useImageLecture } from './useImageLecture';
 import { ExportControls } from './export/ExportControls';
 import { frameLayout } from './render/frame-layout';
+import { canUseMachineVoice, type VoiceMode } from './voice/machine-voice';
+import { MachineVoiceStatus } from './voice/MachineVoiceStatus';
 import { useLectureNarration } from './voice/useLectureNarration';
 import { VoiceScenes } from './voice/VoiceScenes';
 
@@ -46,6 +49,13 @@ function Choice<V extends string>({ legend, name, value, options, onChange }: Ch
   );
 }
 
+/** Câu tóm tắt video có giọng ở bao nhiêu cảnh (giọng thu, giọng máy) hay chỉ có phụ đề. */
+function voiceNote(t: TFunction, script: LectureScript, voiced: number, machine: number): string {
+  if (voiced === 0) return t('lecture.panel.silentNote');
+  if (machine > 0) return t('lecture.panel.mixedNote', { recorded: voiced - machine, machine });
+  return t('lecture.panel.voicedNote', { done: voiced, total: script.scenes.filter((s) => s.lines.length > 0).length });
+}
+
 /** Hộp thoại "Video bài giảng" của dự án ảnh: chọn khổ, mức chi tiết, xem trước, tải phụ đề. */
 export function LecturePanel({ projectId, projectName, classes, samples, onClose }: LecturePanelProps) {
   const { t, i18n } = useTranslation();
@@ -53,9 +63,14 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
   const [level, setLevel] = useState<LectureLevel>('explore');
   const [burnSubtitles, setBurnSubtitles] = useState(true);
   const [includeStudentWriting, setIncludeStudentWriting] = useState(false);
-  const [useVoice, setUseVoice] = useState(true);
+  const [chosenVoice, setVoiceMode] = useState<VoiceMode>('recorded');
+  const canMachine = canUseMachineVoice(i18n.language);
+  // Đổi ngôn ngữ sang tiếng Anh khi đang chọn giọng máy (chỉ đọc tiếng Việt): quay về giọng thu.
+  const voiceMode: VoiceMode = chosenVoice === 'machine' && !canMachine ? 'recorded' : chosenVoice;
   const lecture = useImageLecture(projectId, projectName, classes, samples, { level, includeStudentWriting });
-  const voice = useLectureNarration(projectId, level, lecture.script, aspect, useVoice);
+  const voice = useLectureNarration(projectId, level, lecture.script, aspect, voiceMode);
+  /** Kịch bản đã thêm ghi công giọng máy (nếu video dùng giọng máy). */
+  const script = voice.script;
   const timeline = voice.timeline;
   const env = useMemo(() => ({ t, language: i18n.language, layout: frameLayout(aspect), images: lecture.images }), [t, i18n.language, aspect, lecture.images]);
   /** Chờ ảnh thu nhỏ và soi kỹ xong để video xuất ra có đủ cảnh, đủ ảnh. */
@@ -100,11 +115,21 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
               <input type="checkbox" checked={includeStudentWriting} onChange={(e) => setIncludeStudentWriting(e.target.checked)} />
               {t('lecture.panel.studentWriting')}
             </label>
-            <label className="flex items-center gap-1.5">
-              <input type="checkbox" checked={useVoice} onChange={(e) => setUseVoice(e.target.checked)} />
-              {t('lecture.voice.use')}
-            </label>
           </div>
+        </div>
+        <div className="space-y-1 text-sm">
+          <Choice
+            legend={t('lecture.voice.mode')}
+            name="lecture-voice"
+            value={voiceMode}
+            onChange={setVoiceMode}
+            options={[
+              { value: 'none', label: t('lecture.voice.modeNone') },
+              { value: 'recorded', label: t('lecture.voice.modeRecorded') },
+              ...(canMachine ? [{ value: 'machine' as const, label: t('lecture.voice.modeMachine') }] : []),
+            ]}
+          />
+          <p className="text-muted">{t(canMachine ? 'lecture.voice.machineAbout' : 'lecture.voice.machineOnlyVi')}</p>
         </div>
 
         <div className="space-y-1 text-sm" aria-live="polite">
@@ -115,14 +140,16 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
           {voice.voicesError && <p className="text-danger">{t('lecture.voice.loadError', { message: voice.voicesError })}</p>}
           {voice.skippedVoices > 0 && <p className="text-danger">{t('lecture.voice.skipped', { count: voice.skippedVoices })}</p>}
         </div>
+        {/* Ngoài vùng aria-live: không đọc to từng cảnh "đang đọc 3/17"; lỗi tự báo bằng role="alert". */}
+        <div className="text-sm">
+          <MachineVoiceStatus status={voice.machineStatus} onRetry={voice.retryMachine} />
+        </div>
 
-        {lecture.script && timeline && (
+        {script && timeline && (
           <>
-            <LecturePreview script={lecture.script} timeline={timeline} aspect={aspect} burnSubtitles={burnSubtitles} images={lecture.images} imagesPhase={lecture.imagesPhase} narration={voice.narration} />
-            <ExportControls job={{ projectName, aspect, script: lecture.script, timeline, burnSubtitles, env, narration: voice.narration }} isReady={isReadyToExport} />
-            <p className="text-sm text-muted">
-              {voice.voicedScenes > 0 ? t('lecture.panel.voicedNote', { done: voice.voicedScenes, total: lecture.script.scenes.filter((s) => s.lines.length > 0).length }) : t('lecture.panel.silentNote')}
-            </p>
+            <LecturePreview script={script} timeline={timeline} aspect={aspect} burnSubtitles={burnSubtitles} images={lecture.images} imagesPhase={lecture.imagesPhase} narration={voice.narration} />
+            <ExportControls job={{ projectName, aspect, script, timeline, burnSubtitles, env, narration: voice.narration }} isReady={isReadyToExport} />
+            <p className="text-sm text-muted">{voiceNote(t, script, voice.voicedScenes, voice.machineScenes.size)}</p>
             <div className="flex flex-wrap gap-2">
               <button type="button" className="btn btn-ghost" onClick={() => download('srt')}>
                 <Download /> {t('lecture.panel.downloadSrt')}
@@ -132,7 +159,7 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
               </button>
             </div>
             <p className="text-sm text-muted">{t('lecture.panel.privacyNote')}</p>
-            <VoiceScenes script={lecture.script} voices={voice.voices} recorder={voice.recorder} onRecord={voice.record} onStop={voice.stop} onRemove={voice.remove} />
+            <VoiceScenes script={script} voices={voice.voices} machineScenes={voice.machineScenes} recorder={voice.recorder} onRecord={voice.record} onStop={voice.stop} onRemove={voice.remove} />
           </>
         )}
       </div>

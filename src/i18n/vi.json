@@ -2549,6 +2549,7 @@
       "pixelCaption": "{{side}} × {{side}} điểm × 3 màu = {{numbers}} số",
       "creditLine": "Ảnh: {{list}}",
       "creditsLead": "Các ảnh thật trong video dùng theo giấy phép mở:",
+      "creditsLeadVoice": "Ảnh thật và giọng máy trong video dùng theo giấy phép mở:",
       "pairLeak": "Ảnh Kiểm tra gần trùng ảnh Huấn luyện",
       "pairSame": "Gần trùng trong cùng một tập",
       "pairDiff": "dấu vân tay lệch {{bits}} bit",
@@ -2610,7 +2611,8 @@
       "silentNote": "Video chưa có lời đọc, chỉ có hình và phụ đề.",
       "progress": "Tiến độ dựng video",
       "exportHidden": "Tab bị ẩn trong lúc ghi nên video sẽ đứng hình. Mở lại tab này rồi xuất lại.",
-      "voicedNote": "Video có giọng đã thu ở {{done}}/{{total}} cảnh. Cảnh chưa thu chỉ có phụ đề."
+      "voicedNote": "Video có giọng đã thu ở {{done}}/{{total}} cảnh. Cảnh chưa thu chỉ có phụ đề.",
+      "mixedNote": "Video có giọng đã thu ở {{recorded}} cảnh và giọng máy ở {{machine}} cảnh."
     },
     "voice": {
       "title": "Lời giảng và giọng đọc",
@@ -2626,13 +2628,29 @@
       "listen": "Nghe lại cảnh {{scene}}",
       "denied": "Không dùng được micro. Cho phép trang dùng micro rồi thử lại.",
       "failed": "Không thu được giọng: {{message}}",
-      "use": "Dùng giọng đã thu trong video",
       "count": "Đã thu {{done}}/{{total}} cảnh.",
       "localNote": "Giọng thu chỉ lưu trên máy này, không có trong tệp dự án.",
       "loadError": "Không đọc được giọng đã thu: {{message}}",
       "missing": "Không tìm thấy micro. Cắm micro rồi thử lại.",
       "recordingNow": "Đang thu giọng cảnh {{scene}}.",
-      "skipped": "Có {{count}} bản thu bị hỏng nên bị bỏ qua. Thu lại các cảnh đó."
+      "skipped": "Có {{count}} bản thu bị hỏng nên bị bỏ qua. Thu lại các cảnh đó.",
+      "mode": "Giọng đọc",
+      "modeNone": "Không có giọng (chỉ phụ đề)",
+      "modeRecorded": "Giọng em thu",
+      "modeMachine": "Giọng em thu, cảnh chưa thu dùng giọng máy",
+      "machineAbout": "Giọng máy đọc trên chính máy này, không gửi lời giảng đi đâu. Lần đầu cần tải khoảng 18 MB, sau đó dùng được cả khi mất mạng.",
+      "machineOnlyVi": "Giọng máy chỉ đọc được tiếng Việt: chuyển ngôn ngữ sang Tiếng Việt để dùng.",
+      "machineDownloading": "Đang tải giọng máy: {{percent}}%",
+      "machineProgress": "Tiến độ tải giọng máy",
+      "machineStarting": "Đang khởi động giọng máy…",
+      "machineGenerating": "Giọng máy đang đọc cảnh {{done}}/{{total}}…",
+      "machineError": "Không dùng được giọng máy: {{message}}",
+      "machineRetry": "Thử lại",
+      "machineScene": "Giọng máy đọc cảnh này (chưa thu giọng).",
+      "machineCreditData": "VAIS-1000 (dữ liệu học của giọng máy)",
+      "machineCreditBase": "Hi-Fi TTS, người đọc 92 (giọng gốc, đã tinh chỉnh thành giọng máy)",
+      "machineCreditModel": "Giọng Piper vi_VN-vais1000 (rhasspy), LUP Machine lượng tử hóa int8",
+      "creditsTitle": "Ghi công"
     }
   }
 }

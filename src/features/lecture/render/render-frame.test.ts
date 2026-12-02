@@ -247,6 +247,17 @@ describe('renderFrame', () => {
     expect(all).toContain('https://example.org/a1');
   });
 
+  test('có giọng máy: câu dẫn nói cả ảnh và giọng máy, liệt kê ghi công giọng máy', () => {
+    const credits = [{ author: 'VAIS-1000 (dữ liệu học của giọng máy)', source: 'ieee-dataport.org/x', license: 'CC BY 4.0', licenseUrl: '' }];
+    const scene = { id: 'credits' as const, title: 'Ghi công', step: null, lines: [], visual: { kind: 'credits' as const, credits, hasVoice: true }, holdSeconds: 4 };
+    const s: LectureScript = { language: 'vi', level: 'explore', images: [], scenes: [scene] };
+    const { ctx, texts } = fakeContext();
+    renderFrame(ctx, { script: s, timeline: buildTimeline(s, '16:9'), time: 3, burnSubtitles: false }, env('16:9'));
+    const all = texts.map((x) => x.text).join(' | ');
+    expect(all).toContain('giọng máy trong video');
+    expect(all).toContain('VAIS-1000 (dữ liệu học của giọng máy) · CC BY 4.0');
+  });
+
   test('nhiều tác giả: cảnh ghi công lật trang, mọi tác giả đều hiện và nằm trong khung', () => {
     const credits = Array.from({ length: 30 }, (_, i) => ({ author: `Tác giả ${i + 1}`, source: `https://example.org/${i}`, license: 'CC BY 2.0', licenseUrl: '' }));
     const scene = { id: 'credits' as const, title: 'Ghi công ảnh', step: null, lines: [], visual: { kind: 'credits' as const, credits }, holdSeconds: creditPages(30) * 4 };
