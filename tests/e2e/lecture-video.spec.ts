@@ -198,6 +198,19 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   await expect(dialog.getByRole('radio', { name: '1080p (Full HD)' })).toBeChecked();
   await expect(dialog.getByRole('heading', { name: 'Máy có tự nhận ra không?' })).toBeVisible({ timeout: 30_000 });
   await expect(dialog.getByRole('heading', { name: 'Tự thử nhé' })).toBeVisible();
+  // Bản ngắn sẽ đăng công khai: phải tự xác nhận quyền riêng tư rồi mới xuất được.
+  await expect(dialog.getByText('Đánh dấu đủ các mục trên để xuất bản ngắn.')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Xuất video' })).toBeDisabled();
+  for (const item of [/không có họ tên thật/, /đã cho phép đăng/, /đều đồng ý cho đăng/]) await dialog.getByRole('checkbox', { name: item }).check();
+  // Ảnh bìa và bài đăng gợi ý (kèm ghi công đầy đủ).
+  const coverDownload = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Tải ảnh bìa (.png)' }).click();
+  expect((await coverDownload).suggestedFilename()).toMatch(/-ban-ngan-9x16-anh-bia\.png$/);
+  const postDownload = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Tải bài đăng gợi ý (.txt)' }).click();
+  const post = Buffer.concat(await (await (await postDownload).createReadStream()).toArray()).toString('utf8');
+  expect(post).toContain('https://vantupham.github.io/lupmachine');
+  expect(post).toContain('Ghi công');
   const shortDownload = page.waitForEvent('download', { timeout: 300_000 });
   await expect(dialog.getByRole('button', { name: 'Xuất video' })).toBeEnabled({ timeout: 240_000 });
   await dialog.getByRole('button', { name: 'Xuất video' }).click();
