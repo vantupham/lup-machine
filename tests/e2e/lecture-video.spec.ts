@@ -51,13 +51,13 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   // Ảnh thu nhỏ luôn được làm mờ mặt trước khi vào video (BlazeFace thật).
   await expect(canvas).toHaveAttribute('data-thumbs', 'ready', { timeout: 60_000 });
 
-  // Lời giảng lấy số thật của dự án: 90 ảnh, 3 lớp; có cảnh Đánh giá vì mô hình đang mở.
+  // Lời giảng (mức Khám phá, lời dễ hiểu) lấy số thật của dự án: 72 ảnh học, 18 ảnh kiểm tra; có cảnh chấm bài vì mô hình đang mở.
   await expect(dialog.getByRole('region', { name: 'Lời giảng và giọng đọc' })).toBeVisible();
-  await expect(dialog.getByText(/Dự án có 90 ảnh/)).toBeVisible();
-  await expect(dialog.getByRole('heading', { name: 'Đánh giá' })).toBeVisible();
-  await expect(dialog.getByText(/Trên \d+ ảnh kiểm tra, máy đoán đúng \d+ ảnh\./)).toBeVisible();
-  // Soi kỹ chạy xong thì có cảnh "Soi kỹ dữ liệu".
-  await expect(dialog.getByRole('heading', { name: 'Soi kỹ dữ liệu' })).toBeVisible({ timeout: 60_000 });
+  await expect(dialog.getByText(/máy học bài với 72 ảnh, rồi làm bài kiểm tra với 18 ảnh khác/)).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Chấm bài kiểm tra' })).toBeVisible();
+  await expect(dialog.getByText(/^Chấm bài kiểm tra: máy đúng \d+ trên \d+ ảnh\.$/)).toBeVisible();
+  // Soi kỹ chạy xong thì có cảnh kiểm tra ảnh trùng.
+  await expect(dialog.getByRole('heading', { name: 'Có ảnh nào bị trùng không?' })).toBeVisible({ timeout: 60_000 });
 
   // Kéo tới giữa video: canvas có hình.
   await dialog.getByRole('slider', { name: 'Vị trí trong video' }).fill('30');
@@ -70,7 +70,7 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   const srt = await (await download.createReadStream()).toArray();
   const text = Buffer.concat(srt).toString('utf8');
   expect(text.startsWith('1\n00:00:00,000 --> ')).toBe(true);
-  expect(text).toContain('90 ảnh');
+  expect(text).toContain('72 ảnh');
 
   const shots = process.env.SCREENSHOT_DIR;
   const shoot = async (name: string, seconds: number) => {
@@ -99,8 +99,8 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   await expect(dialog.getByRole('heading', { name: 'Máy nhìn vào đâu' })).toBeVisible({ timeout: 60_000 });
   // Bước 6: ảnh mới (ảnh Kiểm tra thật) và ảnh lạ toàn màu xám đo bằng MobileNet thật.
   await expect(dialog.getByRole('heading', { name: 'Thử với ảnh mới' })).toBeVisible();
-  await expect(dialog.getByRole('heading', { name: 'Thử với ảnh lạ' })).toBeVisible({ timeout: 60_000 });
-  await expect(dialog.getByText(/máy vẫn chọn .+ với độ tin [\d,]+%\./)).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Thử làm khó máy' })).toBeVisible({ timeout: 60_000 });
+  await expect(dialog.getByText(/Máy vẫn đoán .+, chắc chắn [\d,]+%\./)).toBeVisible();
 
   // Xuất video thật (WebCodecs H.264 trong Chromium) rồi đọc lại tệp MP4 bằng mediabunny.
   await dialog.getByRole('radio', { name: '16:9 (máy chiếu)' }).check();

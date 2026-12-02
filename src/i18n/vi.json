@@ -2426,7 +2426,7 @@
         "topConfusion": "Hay nhầm nhất: {{count}} trên {{support}} ảnh {{actual}} bị đoán là {{predicted}}.",
         "weakestClass": "Lớp khó nhất là {{name}}: máy chỉ nhận ra {{percent}} số ảnh, hay nhầm sang {{other}}.",
         "confidentMistakes": "Có {{count}} ảnh máy đoán sai mà vẫn tin từ {{percent}} trở lên.",
-        "smallSet": "Chỉ có {{total}} ảnh kiểm tra nên mỗi ảnh làm điểm đổi {{step}} điểm."
+        "smallSet": "Chỉ có {{total}} ảnh kiểm tra nên đoán sai thêm một ảnh làm điểm giảm {{step}} điểm."
       },
       "experiments": {
         "count": "Dự án đã huấn luyện {{count}} lần.",
@@ -2475,7 +2475,8 @@
       },
       "embedding": {
         "lead": "Thu {{dim}} con số về 2 chiều thì mỗi ảnh thành một chấm, ảnh giống nhau nằm gần nhau.",
-        "nearest": "Với {{percent}} số ảnh, ảnh giống nó nhất cùng lớp với nó.",
+        "nearest": "Với {{percent}} số ảnh, ảnh nằm gần nó nhất trên bản đồ cùng lớp với nó.",
+        "nearestAll": "Với {{percent}} số ảnh, ảnh nằm gần nó nhất trên bản đồ cùng lớp với nó.",
         "pca": "Hai trục PCA giữ được {{percent}} sự khác nhau giữa các ảnh."
       },
       "learningStep": {
@@ -2510,6 +2511,130 @@
       },
       "notes": {
         "lead": "Ghi chép của học sinh ở bước này: {{text}}"
+      }
+    },
+    "imagePlain": {
+      "titles": {
+        "data": "Máy học từ những ảnh nào?",
+        "pixels": "Máy nhìn thấy gì?",
+        "quality": "Soát dữ liệu trước khi học",
+        "data-check": "Có ảnh nào bị trùng không?",
+        "backgrounds": "Máy có học nhầm theo nền không?",
+        "network": "Tìm dấu hiệu trong ảnh",
+        "features": "Dấu hiệu của mỗi ảnh",
+        "embedding": "Bản đồ các ảnh",
+        "training": "Máy học bài",
+        "prototypes": "Ảnh \"đúng chất\" nhất",
+        "experiments": "Thử nhiều lần",
+        "evaluation": "Chấm bài kiểm tra",
+        "mistakes": "Những ảnh máy đoán sai",
+        "cam": "Máy nhìn vào đâu?",
+        "new-image": "Thử với ảnh mới",
+        "odd-image": "Thử làm khó máy",
+        "limits": "Máy cũng có giới hạn"
+      },
+      "title": {
+        "intro": "Các em ơi, dự án {{name}} dạy máy tính tự nhận ra {{count}} loại ảnh: {{classes}}.",
+        "goal": "Cùng xem máy đã học như thế nào, từng bước một, bằng chính ảnh của dự án nhé."
+      },
+      "data": {
+        "total": "Giống như đi học: máy học bài với {{train}} ảnh, rồi làm bài kiểm tra với {{test}} ảnh khác.",
+        "perClass": "{{name}}: {{train}} ảnh để học, {{test}} ảnh để kiểm tra.",
+        "why": "Ảnh kiểm tra được giấu đi khi học, giống đề thi không được xem trước.",
+        "noTest": "Dự án chưa có ảnh kiểm tra, nên chưa biết máy làm bài mới giỏi đến đâu."
+      },
+      "pixels": {
+        "grid": "Máy không nhìn thấy chiếc lá như chúng ta. Nó chỉ thấy một lưới ô màu nhỏ xíu, giống tranh xếp hạt.",
+        "numbers": "Mỗi ô màu là ba con số, nên cả bức ảnh là {{numbers}} con số."
+      },
+      "quality": {
+        "lead": "Trước khi học, dữ liệu được soát lại, giống chuẩn bị sách vở trước giờ học.",
+        "allOk": "Mọi thứ đều ổn, có thể bắt đầu học.",
+        "classes": "Có {{count}} loại ảnh để phân biệt.",
+        "samplesAll": "Loại nào cũng có ít nhất {{count}} ảnh để học.",
+        "samples": "Loại {{name}} mới có {{count}} ảnh để học, nên có ít nhất {{minimum}} ảnh.",
+        "balance": "Loại {{big}} nhiều ảnh gấp {{ratio}} lần loại {{small}}. Lệch quá thì máy dễ thiên vị loại nhiều ảnh.",
+        "balanced": "Các loại có số ảnh bằng nhau, máy không thiên vị loại nào.",
+        "test": "{{done}}/{{total}} loại có ảnh để kiểm tra."
+      },
+      "check": {
+        "ok": "Không có ảnh nào bị trùng, bài kiểm tra công bằng.",
+        "leak": "Có {{count}} cặp ảnh kiểm tra gần giống hệt ảnh đã học. Giống đề thi trùng bài tập: điểm có thể cao hơn thực lực.",
+        "same": "Có {{count}} cặp ảnh gần giống hệt nhau. Học lại ảnh trùng thì máy không biết thêm điều gì mới.",
+        "shortcut": "Chỉ cần nhìn nền sáng hay tối đã đoán đúng {{percent}} ảnh {{a}} và {{b}}. Máy có thể \"học tủ\" theo nền thay vì nhìn vật."
+      },
+      "backgrounds": {
+        "lead": "Mỗi chấm là một ảnh. Chấm càng lệch sang phải, nền của ảnh càng sáng.",
+        "noShortcut": "Nhìn nền thôi thì chỉ đoán đúng {{percent}} ảnh, nên máy phải nhìn vào chính chiếc lá."
+      },
+      "network": {
+        "features": "Bác sĩ nhìn lá để tìm dấu hiệu: đốm, màu, mép lá. Máy cũng có một \"đôi mắt\" luyện sẵn tên là {{model}}. Đôi mắt ấy ghi lại {{dim}} dấu hiệu của mỗi ảnh.",
+        "frozen": "Đôi mắt này đã được luyện từ trước bằng rất nhiều ảnh, nên giữ nguyên.",
+        "head": "Việc máy cần học là: dấu hiệu nào quan trọng với từng loại."
+      },
+      "features": {
+        "lead": "Đây là dãy {{dim}} dấu hiệu của từng ảnh. Ô càng sáng, dấu hiệu đó càng rõ.",
+        "compare": "Hai ảnh {{a}} có dấu hiệu rất giống nhau ({{same}} trên thang 1). Ảnh {{a}} và ảnh {{b}} thì khác hơn ({{other}}).",
+        "compareOdd": "Lần này ảnh {{a}} lại giống ảnh {{b}} ({{other}}) hơn ảnh {{a}} kia ({{same}}). Máy dễ nhầm hai ảnh này.",
+        "close": "Hai cặp ảnh giống nhau gần ngang nhau ({{same}} và {{other}}), nên {{a}} và {{b}} còn khó phân biệt."
+      },
+      "embedding": {
+        "lead": "Mỗi ảnh là một chấm. Ảnh giống nhau nằm gần nhau, như bạn cùng nhóm ngồi cạnh nhau.",
+        "nearest": "Cứ 10 ảnh thì khoảng {{tenths}} ảnh có \"hàng xóm\" gần nhất cùng loại với mình.",
+        "nearestAll": "Gần như ảnh nào cũng có \"hàng xóm\" gần nhất cùng loại với mình."
+      },
+      "training": {
+        "setup": "Máy học bằng cách xem đi xem lại {{epochs}} lần toàn bộ ảnh học, mỗi lần sửa dần chỗ sai.",
+        "accuracy": "Kết quả: với ảnh đã học, máy đúng {{train}}; với ảnh kiểm tra mới, máy đúng {{test}}.",
+        "trainOnly": "Với ảnh đã học, máy đúng {{train}}.",
+        "gap": "Bài cũ cao hơn bài mới {{gap}} điểm: máy hơi \"học vẹt\", nhớ bài cũ hơn là hiểu cách nhận ra.",
+        "guess": "Trước khi chạy, các em đoán điểm kiểm tra là {{guess}}. Có đoán trúng không?"
+      },
+      "prototypes": {
+        "lead": "Đây là những ảnh máy thấy \"đúng chất\" nhất của từng loại.",
+        "meaning": "Nhìn các ảnh này, ta đoán được máy đang để ý điều gì ở mỗi loại."
+      },
+      "experiments": {
+        "count": "Dự án đã cho máy học {{count}} lần, mỗi lần thử một cách khác.",
+        "change": "Điểm kiểm tra đi từ {{first}} ở lần đầu đến {{last}} ở lần cuối.",
+        "best": "Lần thứ {{number}} làm tốt nhất: {{best}}."
+      },
+      "evaluation": {
+        "result": "Chấm bài kiểm tra: máy đúng {{correct}} trên {{total}} ảnh.",
+        "allCorrect": "Máy đúng hết. Nhưng thử tự hỏi: bài kiểm tra có quá dễ không?",
+        "topConfusion": "Máy hay nhầm nhất: {{count}} trên {{support}} ảnh {{actual}} bị đoán là {{predicted}}.",
+        "weakestClass": "Loại khó nhất là {{name}}: máy chỉ nhận ra {{percent}}, hay nhầm sang {{other}}.",
+        "confidentMistakes": "Có {{count}} ảnh máy đoán sai mà vẫn rất tự tin, từ {{percent}} trở lên. Tự tin chưa chắc đã đúng.",
+        "smallSet": "Bài kiểm tra chỉ có {{total}} ảnh, nên sai thêm một ảnh là điểm tụt {{step}} điểm. Muốn chắc hơn thì cần nhiều ảnh hơn."
+      },
+      "mistakes": {
+        "count": "Cùng xem {{count}} ảnh máy đoán sai.",
+        "top": "Ảnh {{actual}} này bị máy đoán là {{predicted}}, mà máy còn chắc tới {{percent}}."
+      },
+      "cam": {
+        "lead": "Chỗ màu đỏ là chỗ máy nhìn kỹ nhất khi đoán {{predicted}}, như được tô bút dạ quang.",
+        "mistake": "Thật ra đây là {{actual}}, nên vùng đỏ cho ta biết máy đã nhìn nhầm vào đâu.",
+        "correct": "Ở ảnh này máy đoán đúng {{actual}}, chắc chắn {{percent}}."
+      },
+      "newImage": {
+        "lead": "Giờ cho máy xem một ảnh {{actual}} nó chưa từng gặp.",
+        "right": "Máy đoán {{predicted}}, chắc chắn {{percent}}, và đoán đúng.",
+        "wrong": "Máy đoán {{predicted}}, chắc chắn {{percent}}, nhưng sai: ảnh này là {{actual}}."
+      },
+      "oddImage": {
+        "lead": "Thử làm khó máy bằng một ảnh toàn màu xám. Máy vẫn đoán {{predicted}}, chắc chắn {{percent}}.",
+        "why": "Một bạn chỉ biết {{count}} loại lá được hỏi về một tờ giấy xám, bạn ấy vẫn đoán bừa một loại. Máy cũng vậy."
+      },
+      "limits": {
+        "closedSet": "Máy chỉ biết {{count}} loại này. Gặp thứ khác hẳn, nó vẫn chọn một trong số đó.",
+        "human": "Máy có thể sai, nên khi kết quả ảnh hưởng đến người khác, con người cần kiểm tra lại."
+      },
+      "summary": {
+        "result": "Tóm lại, máy làm đúng {{test}} bài kiểm tra.",
+        "resultTrain": "Tóm lại, máy đúng {{train}} ảnh đã học. Cần thêm ảnh kiểm tra để biết máy làm bài mới ra sao.",
+        "improve": "Muốn máy giỏi hơn? Thêm nhiều ảnh {{actual}} khác nhau, rồi xem máy còn nhầm sang {{predicted}} không.",
+        "harder": "Bước tiếp theo: thử với ảnh khó hơn, chụp ở nơi khác, ánh sáng khác.",
+        "question": "Câu hỏi cho các em: khi dùng thật, máy sẽ gặp những ảnh nào mà nó chưa từng thấy?"
       }
     },
     "canvas": {

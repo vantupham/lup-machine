@@ -14,6 +14,16 @@ describe('lectureFormat', () => {
   test('phần trăm và số thập phân', () => {
     expect(vi.percent(0.7222)).toEqual({ display: '72,2%', spoken: 'bảy mươi hai phẩy hai phần trăm' });
     expect(vi.percent(0.5, 0)).toEqual({ display: '50%', spoken: 'năm mươi phần trăm' });
+    // Khám phá: phụ đề giữ số chính xác, lời đọc làm tròn cho dễ nghe.
+    const plain = lectureFormat(i18n.getFixedT('vi'), 'vi', { plainSpeech: true });
+    expect(plain.percent(0.7222)).toEqual({ display: '72,2%', spoken: 'bảy mươi hai phần trăm' });
+    // Không làm tròn thành 100% hay 0% khi số thật không phải vậy.
+    expect(plain.percent(0.997)).toEqual({ display: '99,7%', spoken: 'chín mươi chín phẩy bảy phần trăm' });
+    expect(plain.percent(0.004)).toEqual({ display: '0,4%', spoken: 'không phẩy bốn phần trăm' });
+    expect(plain.percent(1)).toEqual({ display: '100%', spoken: 'một trăm phần trăm' });
+    expect(plain.tenths(0.72)).toEqual({ display: '7', spoken: 'bảy' });
+    expect(plain.tenths(1.2)).toEqual({ display: '10', spoken: 'mười' });
+    expect(plain.tenths(Number.NaN).display).toBe(i18n.getFixedT('vi')('lecture.unknown'));
     expect(vi.decimal(0.001, 6)).toEqual({ display: '0,001', spoken: 'không phẩy không không một' });
     expect(vi.points(0.228)).toEqual({ display: '22,8', spoken: 'hai mươi hai phẩy tám' });
   });

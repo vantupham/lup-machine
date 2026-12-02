@@ -2426,7 +2426,7 @@
         "topConfusion": "Most common mistake: {{count}} of {{support}} {{actual}} images were labelled {{predicted}}.",
         "weakestClass": "The hardest class is {{name}}: only {{percent}} recognised, often confused with {{other}}.",
         "confidentMistakes": "{{count}} wrong answers still had confidence of {{percent}} or more.",
-        "smallSet": "With only {{total}} test images, each image moves the score by {{step}} points."
+        "smallSet": "With only {{total}} test pictures, one more mistake lowers the score by {{step}} points."
       },
       "experiments": {
         "count": "The project was trained {{count}} times.",
@@ -2475,7 +2475,8 @@
       },
       "embedding": {
         "lead": "Squeezing {{dim}} numbers into 2 dimensions turns each image into a dot; similar images sit close together.",
-        "nearest": "For {{percent}} of images, the most similar image is in the same class.",
+        "nearest": "For {{percent}} of the pictures, the nearest picture on the map is in the same class.",
+        "nearestAll": "For {{percent}} of the pictures, the nearest picture on the map is in the same class.",
         "pca": "The two PCA axes keep {{percent}} of the differences between images."
       },
       "learningStep": {
@@ -2510,6 +2511,130 @@
       },
       "notes": {
         "lead": "The students' notes for this step: {{text}}"
+      }
+    },
+    "imagePlain": {
+      "titles": {
+        "data": "What did the computer learn from?",
+        "pixels": "What does the computer see?",
+        "quality": "Checking the data first",
+        "data-check": "Any duplicate pictures?",
+        "backgrounds": "Is it learning the background?",
+        "network": "Finding clues in a picture",
+        "features": "The clues of each picture",
+        "embedding": "A map of the pictures",
+        "training": "The computer studies",
+        "prototypes": "The most typical pictures",
+        "experiments": "Trying again",
+        "evaluation": "Marking the test",
+        "mistakes": "Pictures it got wrong",
+        "cam": "Where does it look?",
+        "new-image": "A new picture",
+        "odd-image": "A tricky picture",
+        "limits": "The computer has limits"
+      },
+      "title": {
+        "intro": "Hi everyone. The project {{name}} teaches a computer to recognise {{count}} kinds of pictures: {{classes}}.",
+        "goal": "Let's see how it learned, step by step, using the project's own pictures."
+      },
+      "data": {
+        "total": "Just like school: the computer studies {{train}} pictures, then takes a test with {{test}} other pictures.",
+        "perClass": "{{name}}: {{train}} pictures to study, {{test}} to test.",
+        "why": "The test pictures stay hidden while it studies, like an exam you can’t see in advance.",
+        "noTest": "There are no test pictures yet, so we can’t tell how well it does on new pictures."
+      },
+      "pixels": {
+        "grid": "The computer doesn’t see a leaf like we do. It only sees a grid of tiny coloured squares, like a bead picture.",
+        "numbers": "Each square is three numbers, so the whole picture is {{numbers}} numbers."
+      },
+      "quality": {
+        "lead": "Before studying, the data is checked, like packing your school bag before class.",
+        "allOk": "Everything looks good, so it can start studying.",
+        "classes": "There are {{count}} kinds of pictures to tell apart.",
+        "samplesAll": "Every kind has at least {{count}} pictures to study.",
+        "samples": "{{name}} has only {{count}} pictures to study; it should have at least {{minimum}}.",
+        "balance": "{{big}} has {{ratio}} times as many pictures as {{small}}. Too uneven, and the computer favours the bigger group.",
+        "balanced": "Every kind has the same number of pictures, so no favourites.",
+        "test": "{{done}}/{{total}} kinds have test pictures."
+      },
+      "check": {
+        "ok": "No duplicate pictures, so the test is fair.",
+        "leak": "{{count}} pairs of test pictures are almost the same as pictures it studied. Like an exam copied from homework: the score may look better than it is.",
+        "same": "{{count}} pairs of pictures are almost identical. Studying the same picture twice teaches nothing new.",
+        "shortcut": "Just looking at a light or dark background already gets {{percent}} of {{a}} and {{b}} right. It might learn the background instead of the object."
+      },
+      "backgrounds": {
+        "lead": "Each dot is a picture. The further right, the brighter its background.",
+        "noShortcut": "Background alone only gets {{percent}} right, so the computer has to look at the leaf itself."
+      },
+      "network": {
+        "features": "A doctor looks for clues on a leaf: spots, colour, edges. The computer has trained \"eyes\" called {{model}}. They note {{dim}} clues in every picture.",
+        "frozen": "These eyes were trained before on lots of pictures, so they stay the same.",
+        "head": "What the computer learns is which clues matter for each kind."
+      },
+      "features": {
+        "lead": "This is the row of {{dim}} clues for each picture. The brighter the square, the stronger the clue.",
+        "compare": "Two {{a}} pictures have very similar clues ({{same}} out of 1). A {{a}} and a {{b}} picture are less alike ({{other}}).",
+        "compareOdd": "This time the {{a}} picture looks more like {{b}} ({{other}}) than the other {{a}} ({{same}}). Easy to mix up.",
+        "close": "Both pairs are about equally alike ({{same}} and {{other}}), so {{a}} and {{b}} are still hard to tell apart."
+      },
+      "embedding": {
+        "lead": "Each picture is a dot. Similar pictures end up close together, like friends sitting together.",
+        "nearest": "For about {{tenths}} in 10 pictures, the closest \"neighbour\" is the same kind.",
+        "nearestAll": "Almost every picture has a closest \"neighbour\" of the same kind."
+      },
+      "training": {
+        "setup": "The computer studies by going through all its pictures {{epochs}} times, fixing its mistakes a little each time.",
+        "accuracy": "Result: on pictures it studied it gets {{train}} right; on new test pictures, {{test}}.",
+        "trainOnly": "On pictures it studied, it gets {{train}} right.",
+        "gap": "The old pictures score {{gap}} points higher than the new ones: it partly memorised instead of understanding.",
+        "guess": "Before training, you guessed the test score would be {{guess}}. Were you right?"
+      },
+      "prototypes": {
+        "lead": "These are the pictures the computer finds most typical of each kind.",
+        "meaning": "Looking at them, we can guess what the computer pays attention to."
+      },
+      "experiments": {
+        "count": "The project trained the computer {{count}} times, trying something different each time.",
+        "change": "The test score went from {{first}} the first time to {{last}} the last time.",
+        "best": "Attempt {{number}} did best: {{best}}."
+      },
+      "evaluation": {
+        "result": "Marking the test: {{correct}} out of {{total}} pictures right.",
+        "allCorrect": "All correct. But ask yourself: was the test too easy?",
+        "topConfusion": "Its most common mistake: {{count}} of {{support}} {{actual}} pictures were called {{predicted}}.",
+        "weakestClass": "The hardest kind is {{name}}: it only recognises {{percent}}, often mixing it up with {{other}}.",
+        "confidentMistakes": "{{count}} pictures were wrong even though it felt very sure, {{percent}} or more. Being sure is not the same as being right.",
+        "smallSet": "The test has only {{total}} pictures, so one more mistake drops the score by {{step}} points. More pictures give a fairer score."
+      },
+      "mistakes": {
+        "count": "Let's look at the {{count}} pictures it got wrong.",
+        "top": "This {{actual}} picture was called {{predicted}}, and it was {{percent}} sure."
+      },
+      "cam": {
+        "lead": "The red areas are where it looked hardest when it chose {{predicted}}, like a highlighter.",
+        "mistake": "It is really {{actual}}, so the red shows where it looked in the wrong place.",
+        "correct": "Here it correctly chose {{actual}}, {{percent}} sure."
+      },
+      "newImage": {
+        "lead": "Now let's show it a {{actual}} picture it has never seen.",
+        "right": "It says {{predicted}}, {{percent}} sure, and that is correct.",
+        "wrong": "It says {{predicted}}, {{percent}} sure, but that’s wrong: it is {{actual}}."
+      },
+      "oddImage": {
+        "lead": "Let's trick it with a picture that is just grey. It still answers {{predicted}}, {{percent}} sure.",
+        "why": "Ask someone who only knows {{count}} kinds of leaves about a grey sheet of paper, and they still guess one of them. So does the computer."
+      },
+      "limits": {
+        "closedSet": "It only knows these {{count}} kinds. Show it something totally different and it still picks one of them.",
+        "human": "The computer can be wrong, so when results affect other people, a person should check."
+      },
+      "summary": {
+        "result": "In short, it got {{test}} of the test right.",
+        "resultTrain": "In short, it got {{train}} of the pictures it studied right. It needs test pictures to show how it does on new ones.",
+        "improve": "Want it to do better? Add more varied {{actual}} pictures, then see if it still mixes them up with {{predicted}}.",
+        "harder": "Next step: try harder pictures, taken in other places and other light.",
+        "question": "A question for you: when it is used for real, what pictures will it meet that it has never seen?"
       }
     },
     "canvas": {
