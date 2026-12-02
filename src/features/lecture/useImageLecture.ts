@@ -6,7 +6,8 @@ import { useRepositories } from '@/storage/repository-context';
 import { useDeepChecks } from '@/features/studio/image/deep-check/useDeepChecks';
 import { useImageLabContext } from '@/features/studio/image/lab/ImageLabContext';
 import { buildImageLecture } from './build-image-script';
-import { featureItems, imageLectureInput, testEvaluation } from './image-lecture-input';
+import { featureItems, imageLectureInput, isCurrentModelLatest, testEvaluation } from './image-lecture-input';
+import { useOddImage } from './useOddImage';
 import { useLectureCam } from './useLectureCam';
 import { summarizeFeatures } from '@/core/lecture/feature-summary';
 import type { LectureLevel } from './lecture-script';
@@ -52,6 +53,28 @@ function useLectureImages(samples: readonly SampleRecord[], ids: readonly string
   const isCurrent = loaded?.key === key;
   const phase: ImagesPhase = isCurrent ? loaded.phase : 'loading';
   return { phase, images: isCurrent ? loaded.map : NO_IMAGES };
+}
+
+const NO_NOTES: readonly { readonly step: string; readonly text: string }[] = [];
+
+/**
+ * Ghi chép sổ tay của dự án (chỉ dùng khi được phép đưa chữ học sinh viết vào video).
+ * Gắn với id dự án: đổi dự án thì không bao giờ dùng tạm ghi chép của dự án cũ.
+ */
+function useNotes(projectId: string) {
+  const repos = useRepositories();
+  const [loaded, setLoaded] = useState<{ readonly projectId: string; readonly notes: typeof NO_NOTES } | null>(null);
+  useEffect(() => {
+    let isActive = true;
+    repos.notebook.list(projectId).then(
+      (found) => isActive && setLoaded({ projectId, notes: found }),
+      (error: unknown) => console.error('Không đọc được sổ tay', error),
+    );
+    return () => {
+      isActive = false;
+    };
+  }, [repos, projectId]);
+  return loaded?.projectId === projectId ? loaded.notes : NO_NOTES;
 }
 
 function useModelCard(projectId: string): ModelCardFields | null {
@@ -108,7 +131,11 @@ export function useImageLecture(projectId: string, projectName: string, classes:
     [lab.readiness, finalParams],
   );
   const testItems = useMemo(() => testEvaluation({ samples, runs: lab.experiments.runs, current })?.items ?? null, [samples, lab.experiments.runs, current]);
-  const cam = useLectureCam(samples, testItems, testItems ? finalParams : null);
+  // Chỉ đo bằng mô hình khi nó đúng là lần chạy mới nhất (cùng điều kiện với cảnh Đánh giá).
+  const isLatest = isCurrentModelLatest({ runs: lab.experiments.runs, current });
+  const cam = useLectureCam(samples, testItems, isLatest ? finalParams : null);
+  const odd = useOddImage(isLatest ? finalParams : null);
+  const notes = useNotes(projectId);
   const input = useMemo(
     () =>
       imageLectureInput({
@@ -119,6 +146,8 @@ export function useImageLecture(projectId: string, projectName: string, classes:
         current,
         model,
         cam: cam.cam,
+        oddImage: odd.oddImage,
+        notes,
         deepCheck: isDeepReady ? { duplicates: deep.duplicates, backgrounds: deep.backgrounds, images: deep.images } : null,
         vectors: lab.features,
         featureSummary,
@@ -126,7 +155,7 @@ export function useImageLecture(projectId: string, projectName: string, classes:
         level: options.level,
         includeStudentWriting: options.includeStudentWriting,
       }),
-    [projectName, classes, samples, lab.experiments.runs, current, model, cam.cam, isDeepReady, deep.duplicates, deep.backgrounds, deep.images, lab.features, featureSummary, modelCard, options.level, options.includeStudentWriting],
+    [projectName, classes, samples, lab.experiments.runs, current, model, cam.cam, odd.oddImage, notes, isDeepReady, deep.duplicates, deep.backgrounds, deep.images, lab.features, featureSummary, modelCard, options.level, options.includeStudentWriting],
   );
   const script = useMemo(() => buildImageLecture(t, i18n.language, input), [t, i18n.language, input]);
   const imageIds = useMemo(() => script?.images.map((ref) => ref.id) ?? [], [script]);
@@ -140,6 +169,6 @@ export function useImageLecture(projectId: string, projectName: string, classes:
     images: images.images,
     imagesFailed: images.phase === 'error',
     imagesPhase: images.phase,
-    camPhase: cam.phase,
+    camPhase: cam.phase === 'loading' || odd.phase === 'loading' ? 'loading' : cam.phase,
   };
 }

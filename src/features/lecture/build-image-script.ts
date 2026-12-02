@@ -7,6 +7,7 @@ import { K, lastMetrics, pickThumbs, scene, type Ctx } from './scene-context';
 import { backgroundsScene, dataCheckScene, dataScene, pixelsScene, qualityScene } from './image-scenes-data';
 import { embeddingScene, featuresScene, networkScene } from './image-scenes-represent';
 import { camScene, learningStepScene, mistakesScene, prototypesScene } from './image-scenes-model';
+import { newImageScene, oddImageScene, withNotes } from './image-scenes-use';
 
 export type { ImageLectureInput, LectureDataChecks, LectureRun, LectureSampleImage } from './image-lecture-types';
 export { IMAGE_SIDE, OVERFIT_GAP, PIXEL_PATCH, THUMBS_PER_CLASS } from './image-lecture-types';
@@ -115,7 +116,8 @@ function limitsScene(ctx: Ctx): LectureScene {
     ctx,
     'limits',
     [
-      f.line(`${K}.limits.closedSet`, { count: f.count(input.classNames.length) }),
+      // Cảnh Ảnh lạ đã nói (bằng số đo) chuyện "chỉ biết các lớp đã học": không nhắc lại.
+      !input.oddImage && f.line(`${K}.limits.closedSet`, { count: f.count(input.classNames.length) }),
       limitations && f.line(`${K}.limits.cardLimitations`, { text: limitations }),
       misuse && f.line(`${K}.limits.cardMisuse`, { text: misuse }),
       f.line(`${K}.limits.human`),
@@ -177,7 +179,7 @@ export function buildImageLecture(t: TFunction, language: string, input: ImageLe
     featured: thumbs.flat()[0] ?? null,
   };
   // Đúng thứ tự 6 bước của Studio: 1 Dữ liệu, 2 Kiểm tra, 3 Biểu diễn, 4 Huấn luyện, 5 Đánh giá, 6 Sử dụng.
-  const body = [
+  const steps = [
     titleScene(ctx),
     dataScene(ctx),
     pixelsScene(ctx),
@@ -194,9 +196,12 @@ export function buildImageLecture(t: TFunction, language: string, input: ImageLe
     evaluationScene(ctx),
     mistakesScene(ctx),
     camScene(ctx),
+    newImageScene(ctx),
+    oddImageScene(ctx),
     limitsScene(ctx),
     summaryScene(ctx),
   ].filter((s): s is LectureScene => s !== null);
+  const body = withNotes(ctx, steps);
   const creditOf = new Map(input.images.map((img) => [img.id, img.credit]));
   const usedIds = [...new Set(body.flatMap((s) => visualImageIds(s.visual)))];
   const images: LectureImageRef[] = usedIds.map((id) => ({ id, credit: creditOf.get(id) ?? null }));

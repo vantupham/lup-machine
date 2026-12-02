@@ -6,7 +6,7 @@ import type { SamplePrediction } from '@/features/studio/image/lab/lab-data';
 import type { FeatureSummary } from '@/core/lecture/feature-summary';
 import type { CamEvidence, ImageLectureInput, LectureDataChecks } from './image-lecture-types';
 import type { LabeledVectors, SoftmaxParams } from '@/core/ml/softmax-regression';
-import { learningStepEvidence, prototypeIds } from './model-evidence';
+import { learningStepEvidence, pickNewImage, prototypeIds } from './model-evidence';
 import type { LectureLevel } from './lecture-script';
 
 /** Mô hình đang mở trong trang (ImageLab): chỉ dùng dự đoán khi đúng là lần chạy mới nhất, ở epoch cuối. */
@@ -44,6 +44,10 @@ export interface ImageLectureSources {
   readonly model: { readonly params: SoftmaxParams; readonly train: LabeledVectors; readonly trainIds: readonly string[] } | null;
   /** CAM đã tính (bất đồng bộ) cho ảnh chọn bởi pickCamTarget. */
   readonly cam: CamEvidence | null;
+  /** Ảnh xám đã chạy qua mô hình (bất đồng bộ). */
+  readonly oddImage: ImageLectureInput['oddImage'];
+  /** Ghi chép sổ tay của dự án. */
+  readonly notes: ImageLectureInput['notes'];
   readonly modelCard: ModelCardFields | null;
   readonly level: LectureLevel;
   readonly includeStudentWriting: boolean;
@@ -111,15 +115,26 @@ export function summarizeDeepCheck(check: DeepCheckSummary | null): LectureDataC
 }
 
 /** Bước học thật và ảnh tiêu biểu: chỉ khi mô hình đang mở đúng là lần chạy mới nhất (cùng seed, cùng dữ liệu). */
-function modelInputs(sources: ImageLectureSources): Pick<ImageLectureInput, 'learningStep' | 'prototypes' | 'cam'> {
+function modelInputs(sources: ImageLectureSources): Pick<ImageLectureInput, 'learningStep' | 'prototypes' | 'cam' | 'newImage' | 'oddImage'> {
   const latest = sources.runs[0];
   const model = sources.model;
-  if (!latest || !model || !isCurrentModelLatest(sources)) return { learningStep: null, prototypes: null, cam: null };
+  if (!latest || !model || !isCurrentModelLatest(sources)) return { learningStep: null, prototypes: null, cam: null, newImage: null, oddImage: null };
   return {
     learningStep: learningStepEvidence(model.train, model.trainIds, latest.options),
     prototypes: prototypeIds(model.params, model.train, model.trainIds),
     cam: sources.cam,
+    newImage: newImageEvidence(sources),
+    oddImage: sources.oddImage,
   };
+}
+
+/** Ảnh mới ở Bước 6: ảnh Kiểm tra (máy chưa học) với xác suất thật từng lớp của mô hình đang mở. */
+function newImageEvidence(sources: ImageLectureSources): ImageLectureInput['newImage'] {
+  const items = testEvaluation(sources)?.items ?? [];
+  const pick = pickNewImage(items);
+  const prediction = pick ? sources.current.predictions.get(pick.id) : undefined;
+  if (!pick || !prediction) return null;
+  return { imageId: pick.id, actual: pick.actual, probabilities: Array.from(prediction.probabilities) };
 }
 
 /** Gom dữ liệu đang có trong trang dự án ảnh thành đầu vào cho kịch bản bài giảng. */
@@ -143,6 +158,7 @@ export function imageLectureInput(sources: ImageLectureSources): ImageLectureInp
     vectors: sources.vectors,
     featureSummary: sources.featureSummary,
     ...modelInputs(sources),
+    notes: sources.notes,
     modelCard: sources.modelCard,
     level: sources.level,
     includeStudentWriting: sources.includeStudentWriting,

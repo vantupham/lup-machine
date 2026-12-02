@@ -48,6 +48,12 @@ export interface ImageLectureInput {
   readonly prototypes: readonly (readonly string[])[] | null;
   /** Bản đồ CAM thật của một ảnh Kiểm tra (null: chưa tính hoặc không có mô hình khớp). */
   readonly cam: CamEvidence | null;
+  /** Ảnh Kiểm tra dùng làm "ảnh mới" ở Bước 6, kèm xác suất thật từng lớp. */
+  readonly newImage: { readonly imageId: string; readonly actual: number; readonly probabilities: readonly number[] } | null;
+  /** Ảnh lạ (toàn màu xám) đã chạy qua mô hình thật: xác suất từng lớp (null: chưa tính). */
+  readonly oddImage: { readonly gray: number; readonly probabilities: readonly number[] } | null;
+  /** Ghi chép sổ tay theo bước của Studio ('data', 'check', 'represent', 'train', 'evaluate', 'use'). */
+  readonly notes: readonly { readonly step: string; readonly text: string }[];
   readonly modelCard: ModelCardFields | null;
   readonly level: LectureLevel;
   /** Chữ học sinh tự viết (kết luận, thẻ mô hình): mặc định không đưa vào video. */
@@ -75,6 +81,10 @@ export interface CamEvidence {
 
 /** Số ảnh đoán sai đặt trong cảnh Ảnh đoán sai; số ảnh tiêu biểu mỗi lớp. */
 export const MISTAKE_EXAMPLES = 4;
+/** Độ xám của ảnh lạ ở Bước 6 (0–255, cùng giá trị cho cả ba màu). */
+export const ODD_IMAGE_GRAY = 128;
+/** Ghi chép dài hơn ngần này ký tự thì cắt bớt trong video (sổ tay in đầy đủ). */
+export const NOTE_VIDEO_MAX_CHARS = 400;
 export const PROTOTYPES_PER_CLASS = 3;
 
 /** Chênh Huấn luyện − Kiểm tra từ mức này trở lên thì nhắc chuyện học thuộc. */

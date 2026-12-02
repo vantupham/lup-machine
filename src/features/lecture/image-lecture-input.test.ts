@@ -52,6 +52,8 @@ function sources(overrides: Partial<ImageLectureSources> = {}): ImageLectureSour
     featureSummary: null,
     model: null,
     cam: null,
+    oddImage: null,
+    notes: [],
     modelCard: null,
     level: 'explore',
     includeStudentWriting: false,
