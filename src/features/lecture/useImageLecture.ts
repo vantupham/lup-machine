@@ -6,7 +6,8 @@ import { useRepositories } from '@/storage/repository-context';
 import { useDeepChecks } from '@/features/studio/image/deep-check/useDeepChecks';
 import { useImageLabContext } from '@/features/studio/image/lab/ImageLabContext';
 import { buildImageLecture } from './build-image-script';
-import { featureItems, imageLectureInput } from './image-lecture-input';
+import { featureItems, imageLectureInput, testEvaluation } from './image-lecture-input';
+import { useLectureCam } from './useLectureCam';
 import { summarizeFeatures } from '@/core/lecture/feature-summary';
 import type { LectureLevel } from './lecture-script';
 import { LectureImagesCancelled, loadLectureImages } from './lecture-images.browser';
@@ -86,6 +87,28 @@ export function useImageLecture(projectId: string, projectName: string, classes:
   // Bản đồ 2D + "ảnh giống nhất": chỉ tính lại khi vector đổi (không phụ thuộc lựa chọn của bảng).
   const featureSummary = useMemo(() => summarizeFeatures(featureItems(classes, samples, lab.features)), [classes, samples, lab.features]);
   const lastEpoch = lab.snapshots.at(-1)?.epoch ?? null;
+  const current = useMemo(
+    () => ({
+      runNumber: lab.currentRunNumber,
+      fingerprint: lab.fingerprint,
+      isStale: lab.isStale,
+      isTraining: lab.isTraining,
+      isFinalEpoch: lab.shownEpoch !== null && lab.shownEpoch === lastEpoch,
+      predictions: lab.predictions,
+    }),
+    [lab.currentRunNumber, lab.fingerprint, lab.isStale, lab.isTraining, lab.shownEpoch, lastEpoch, lab.predictions],
+  );
+  // Mô hình cuối và đúng dữ liệu Huấn luyện của nó (để phát lại một bước học, tìm ảnh tiêu biểu, tính CAM).
+  const finalParams = lab.snapshots.at(-1)?.params ?? null;
+  const model = useMemo(
+    () =>
+      lab.readiness.readiness === 'ready' && finalParams
+        ? { params: finalParams, train: lab.readiness.data.train, trainIds: lab.readiness.trainSamples.map((s) => s.id) }
+        : null,
+    [lab.readiness, finalParams],
+  );
+  const testItems = useMemo(() => testEvaluation({ samples, runs: lab.experiments.runs, current })?.items ?? null, [samples, lab.experiments.runs, current]);
+  const cam = useLectureCam(samples, testItems, testItems ? finalParams : null);
   const input = useMemo(
     () =>
       imageLectureInput({
@@ -93,14 +116,9 @@ export function useImageLecture(projectId: string, projectName: string, classes:
         classes,
         samples,
         runs: lab.experiments.runs,
-        current: {
-          runNumber: lab.currentRunNumber,
-          fingerprint: lab.fingerprint,
-          isStale: lab.isStale,
-          isTraining: lab.isTraining,
-          isFinalEpoch: lab.shownEpoch !== null && lab.shownEpoch === lastEpoch,
-          predictions: lab.predictions,
-        },
+        current,
+        model,
+        cam: cam.cam,
         deepCheck: isDeepReady ? { duplicates: deep.duplicates, backgrounds: deep.backgrounds, images: deep.images } : null,
         vectors: lab.features,
         featureSummary,
@@ -108,7 +126,7 @@ export function useImageLecture(projectId: string, projectName: string, classes:
         level: options.level,
         includeStudentWriting: options.includeStudentWriting,
       }),
-    [projectName, classes, samples, lab.experiments.runs, lab.currentRunNumber, lab.fingerprint, lab.isStale, lab.isTraining, lab.shownEpoch, lastEpoch, lab.predictions, isDeepReady, deep.duplicates, deep.backgrounds, deep.images, lab.features, featureSummary, modelCard, options.level, options.includeStudentWriting],
+    [projectName, classes, samples, lab.experiments.runs, current, model, cam.cam, isDeepReady, deep.duplicates, deep.backgrounds, deep.images, lab.features, featureSummary, modelCard, options.level, options.includeStudentWriting],
   );
   const script = useMemo(() => buildImageLecture(t, i18n.language, input), [t, i18n.language, input]);
   const imageIds = useMemo(() => script?.images.map((ref) => ref.id) ?? [], [script]);
@@ -122,5 +140,6 @@ export function useImageLecture(projectId: string, projectName: string, classes:
     images: images.images,
     imagesFailed: images.phase === 'error',
     imagesPhase: images.phase,
+    camPhase: cam.phase,
   };
 }

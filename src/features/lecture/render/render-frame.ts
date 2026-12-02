@@ -6,6 +6,7 @@ import { VIDEO_COLORS as C } from './palette';
 import { paintData, paintLimits, paintOutro, paintSummary, paintTitle } from './paint-basic';
 import { paintBackgrounds, paintDataCheck, paintQuality } from './paint-step2';
 import { paintEmbedding, paintFeatures } from './paint-step3';
+import { paintCam, paintLearningStep, paintMistakes, paintPrototypes } from './paint-step45';
 import { paintEvaluation, paintExperiments, paintNetwork, paintTraining } from './paint-charts';
 import { paintCredits, paintPixels } from './paint-step1';
 import type { PaintEnv } from './paint-env';
@@ -62,6 +63,14 @@ function paintVisual(ctx: Ctx, visual: SceneVisual, rect: Rect, progress: number
       return paintTraining(ctx, visual, rect, progress, env);
     case 'evaluation':
       return paintEvaluation(ctx, visual, rect, progress, env);
+    case 'learning-step':
+      return paintLearningStep(ctx, visual, rect, progress, env);
+    case 'prototypes':
+      return paintPrototypes(ctx, visual, rect, progress, env);
+    case 'mistakes':
+      return paintMistakes(ctx, visual, rect, progress, env);
+    case 'cam':
+      return paintCam(ctx, visual, rect, progress, env);
     case 'experiments':
       return paintExperiments(ctx, visual, rect, progress, env);
     case 'limits':

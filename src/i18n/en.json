@@ -2371,7 +2371,11 @@
         "quality": "Data review",
         "backgrounds": "Background brightness",
         "features": "Feature vectors",
-        "embedding": "Map of images"
+        "embedding": "Map of images",
+        "learning-step": "One learning step",
+        "prototypes": "Typical images",
+        "mistakes": "Wrong guesses",
+        "cam": "Where the model looks"
       },
       "title": {
         "intro": "The project {{name}} teaches a computer to tell {{count}} image classes apart: {{classes}}.",
@@ -2404,7 +2408,8 @@
         "accuracy": "It got {{train}} of training images and {{test}} of test images right.",
         "trainOnly": "It got {{train}} of training images right.",
         "gap": "The two scores differ by {{gap}} points: it remembers seen images better than it recognises new ones.",
-        "guess": "Before training, the predicted test score was {{guess}}."
+        "guess": "Before training, the predicted test score was {{guess}}.",
+        "lossRose": "Training loss rose from {{from}} to {{to}}."
       },
       "evaluation": {
         "result": "Out of {{total}} test images, it got {{correct}} right.",
@@ -2463,6 +2468,26 @@
         "lead": "Squeezing {{dim}} numbers into 2 dimensions turns each image into a dot; similar images sit close together.",
         "nearest": "For {{percent}} of images, the most similar image is in the same class.",
         "pca": "The two PCA axes keep {{percent}} of the differences between images."
+      },
+      "learningStep": {
+        "before": "One learning step: the model looks at a batch of {{batch}} images. For this {{name}} image it starts {{before}} sure it is {{name}}, loss {{loss}}.",
+        "after": "After one weight update it is {{after}} sure, and the loss drops to {{loss}}.",
+        "afterOdd": "The update follows the whole batch, so for this one image it is {{after}} sure, loss {{loss}}.",
+        "repeat": "Repeating this for every batch over {{epochs}} epochs is the whole training."
+      },
+      "prototypes": {
+        "lead": "After training, these are the training images the model scores highest for each class.",
+        "meaning": "They show what the model treats as typical of each class."
+      },
+      "mistakes": {
+        "count": "The model got {{count}} test images wrong.",
+        "top": "This {{actual}} image was labelled {{predicted}}, with {{percent}} confidence."
+      },
+      "cam": {
+        "lead": "The heat map shows which parts of the image push the model towards {{predicted}}: red supports it, blue argues against.",
+        "mistake": "This image is really {{actual}}, so the red areas show where the model looked by mistake.",
+        "correct": "Here the model is right: {{actual}}, with {{percent}} confidence.",
+        "how": "Each cell sums {{dim}} activations of that region multiplied by the weights of class {{predicted}}."
       }
     },
     "canvas": {
@@ -2510,7 +2535,18 @@
       "cutLabel": "cut {{cut}}",
       "similarTo": "similar to image 1",
       "featureCaption": "{{dim}} feature numbers per image, bright = large",
-      "mapCaption": "Each dot is one image (2D PCA)"
+      "mapCaption": "Each dot is one image (2D PCA)",
+      "probBefore": "Before the update",
+      "probAfter": "After one step",
+      "lossValue": "loss {{value}}",
+      "accuracyTitle": "Accuracy",
+      "lossTitle": "Loss",
+      "recallTitle": "Recognised",
+      "actualLabel": "Actual: {{name}}",
+      "guessLabel": "Guess: {{name}} ({{percent}})",
+      "camLegend": "red: supports {{name}}, blue: against",
+      "guessName": "Guess: {{name}}",
+      "confidenceLabel": "{{percent}} confident"
     },
     "panel": {
       "open": "Lecture video",

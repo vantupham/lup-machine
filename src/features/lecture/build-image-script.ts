@@ -6,6 +6,7 @@ import { OVERFIT_GAP, type ImageLectureInput } from './image-lecture-types';
 import { K, lastMetrics, pickThumbs, scene, type Ctx } from './scene-context';
 import { backgroundsScene, dataCheckScene, dataScene, pixelsScene, qualityScene } from './image-scenes-data';
 import { embeddingScene, featuresScene, networkScene } from './image-scenes-represent';
+import { camScene, learningStepScene, mistakesScene, prototypesScene } from './image-scenes-model';
 
 export type { ImageLectureInput, LectureDataChecks, LectureRun, LectureSampleImage } from './image-lecture-types';
 export { IMAGE_SIDE, OVERFIT_GAP, PIXEL_PATCH, THUMBS_PER_CLASS } from './image-lecture-types';
@@ -44,7 +45,7 @@ function trainingScene(ctx: Ctx): LectureScene {
       isExpert
         ? f.line(`${K}.training.setupExpert`, { number: f.count(run.number), epochs: f.count(run.options.epochs), lr: f.decimal(run.options.learningRate, 6) })
         : f.line(`${K}.training.setup`, { number: f.count(run.number), epochs: f.count(run.options.epochs) }),
-      isExpert && first && last && f.line(`${K}.training.loss`, { from: f.decimal(first.trainLoss, 2), to: f.decimal(last.trainLoss, 2) }),
+      isExpert && first && last && f.line(last.trainLoss < first.trainLoss ? `${K}.training.loss` : `${K}.training.lossRose`, { from: f.decimal(first.trainLoss, 2), to: f.decimal(last.trainLoss, 2) }),
       train !== null && (test === null ? f.line(`${K}.training.trainOnly`, { train: f.percent(train) }) : f.line(`${K}.training.accuracy`, { train: f.percent(train), test: f.percent(test) })),
       train !== null && test !== null && train - test >= OVERFIT_GAP && f.line(`${K}.training.gap`, { gap: f.points(train - test) }),
       run.guess && f.line(`${K}.training.guess`, { guess: f.percent(run.guess.testAccuracy, 0) }),
@@ -187,8 +188,12 @@ export function buildImageLecture(t: TFunction, language: string, input: ImageLe
     featuresScene(ctx),
     embeddingScene(ctx),
     trainingScene(ctx),
+    learningStepScene(ctx),
+    prototypesScene(ctx),
     experimentsScene(ctx),
     evaluationScene(ctx),
+    mistakesScene(ctx),
+    camScene(ctx),
     limitsScene(ctx),
     summaryScene(ctx),
   ].filter((s): s is LectureScene => s !== null);
