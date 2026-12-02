@@ -11,7 +11,8 @@ import { paintNewImage, paintNotes, paintOddImage } from './paint-step6';
 import { paintEvaluation, paintExperiments, paintNetwork, paintTraining } from './paint-charts';
 import { paintCredits, paintPixels } from './paint-step1';
 import type { PaintEnv } from './paint-env';
-import type { Rect } from './frame-layout';
+import type { FrameSize, Rect } from './frame-layout';
+import { ambientScale, calloutPop, sceneCallout, stepTheme, sweepAt, transitionFor, transitionMotion, type StepTheme } from './frame-style';
 
 export interface FrameInput {
   readonly script: LectureScript;
@@ -89,48 +90,132 @@ function paintVisual(ctx: Ctx, visual: SceneVisual, rect: Rect, progress: number
   }
 }
 
-/**
- * Thanh tiêu đề: nhãn "Bước n/6" giống thanh bước trong Studio, tên cảnh, và 6 vạch tiến độ
- * (vạch của các bước đã qua tô màu). Cảnh ngoài 6 bước (mở đầu, tổng kết) chỉ có tên cảnh.
- */
-function paintHeader(ctx: Ctx, scene: LectureScene, env: PaintEnv): void {
-  const { header, fonts } = env.layout;
-  const midY = header.y + header.h / 2;
-  const segW = fonts.small * 1.1;
-  const segGap = fonts.small * 0.3;
-  // Khổ dọc hẹp: nhãn "Bước n/6" đã đủ, bỏ 6 vạch để tên cảnh không bị cắt.
-  const hasBars = scene.step !== null && env.layout.size.width > env.layout.size.height;
-  const barsW = hasBars ? LECTURE_STEPS * segW + (LECTURE_STEPS - 1) * segGap : 0;
-  let x = header.x;
-  ctx.textBaseline = 'middle';
+/** Nhãn "Bước n/6" màu của bước; trả về bề rộng đã chiếm. */
+function paintStepPill(ctx: Ctx, step: number, env: PaintEnv, theme: StepTheme, x: number, midY: number): number {
+  const { fonts } = env.layout;
+  ctx.font = font(fonts.small, 700);
+  const label = env.t('lecture.canvas.stepLabel', { n: step, total: LECTURE_STEPS });
+  const padX = fonts.small * 0.6;
+  const pillW = ctx.measureText(label).width + padX * 2;
+  const pillH = fonts.small * 1.6;
+  ctx.fillStyle = theme.accent;
+  ctx.beginPath();
+  ctx.roundRect(x, midY - pillH / 2, pillW, pillH, pillH / 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'left';
-  if (scene.step) {
-    ctx.font = font(fonts.small, 700);
-    const label = env.t('lecture.canvas.stepLabel', { n: scene.step, total: LECTURE_STEPS });
-    const padX = fonts.small * 0.6;
-    const pillW = ctx.measureText(label).width + padX * 2;
-    const pillH = fonts.small * 1.6;
-    ctx.fillStyle = C.primary;
-    ctx.beginPath();
-    ctx.roundRect(x, midY - pillH / 2, pillW, pillH, pillH / 2);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(label, x + padX, midY);
-    x += pillW + fonts.small * 0.8;
-    for (let i = 0; hasBars && i < LECTURE_STEPS; i++) {
-      ctx.fillStyle = i < scene.step ? C.primary : C.rule;
-      ctx.fillRect(header.x + header.w - barsW + i * (segW + segGap), midY - 3, segW, 6);
-    }
-  }
-  // Tên cảnh: thu nhỏ chữ (tới cỡ chữ thân bài) trước khi phải cắt bớt.
-  const room = header.x + header.w - barsW - (hasBars ? fonts.body : 0) - x;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, x + padX, midY);
+  return pillW;
+}
+
+/** Tên cảnh: thu nhỏ chữ (tới cỡ chữ thân bài) trước khi phải cắt bớt. */
+function paintTitleText(ctx: Ctx, title: string, env: PaintEnv, x: number, midY: number, room: number): void {
+  const { fonts } = env.layout;
   let titleSize = fonts.title;
   ctx.font = font(titleSize, 700);
-  while (titleSize > fonts.body && ctx.measureText(scene.title).width > room) ctx.font = font(--titleSize, 700);
+  while (titleSize > fonts.body && ctx.measureText(title).width > room) ctx.font = font(--titleSize, 700);
   ctx.fillStyle = C.ink;
-  ctx.fillText(fitOneLine(ctx, scene.title, room), x, midY);
-  ctx.fillStyle = C.rule;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(fitOneLine(ctx, title, room), x, midY);
+}
+
+/**
+ * Thanh tiêu đề: nhãn "Bước n/6" giống thanh bước trong Studio, tên cảnh, con số chính của cảnh, và 6 vạch tiến độ
+ * (vạch của các bước đã qua tô màu của bước). Khổ dọc hẹp: hai hàng (nhãn + con số ở trên, tên cảnh đủ rộng ở dưới),
+ * bỏ 6 vạch. Cảnh ngoài 6 bước (mở đầu, tổng kết) không có nhãn bước.
+ */
+function paintHeader(ctx: Ctx, scene: LectureScene, env: PaintEnv, theme: StepTheme, progress: number): void {
+  const { header, fonts, size } = env.layout;
+  const right = header.x + header.w;
+  if (size.width < size.height) {
+    const rowY = header.y + header.h * 0.25;
+    const pillW = scene.step ? paintStepPill(ctx, scene.step, env, theme, header.x, rowY) + fonts.small : 0;
+    paintCallout(ctx, scene, env, theme, progress, right, rowY, header.x + pillW);
+    paintTitleText(ctx, scene.title, env, header.x, header.y + header.h * 0.7, header.w);
+  } else {
+    const midY = header.y + header.h / 2;
+    const segW = fonts.small * 1.1;
+    const segGap = fonts.small * 0.3;
+    const barsW = scene.step ? LECTURE_STEPS * segW + (LECTURE_STEPS - 1) * segGap + fonts.body : 0;
+    for (let i = 0; scene.step && i < LECTURE_STEPS; i++) {
+      ctx.fillStyle = i < scene.step ? theme.accent : C.rule;
+      ctx.fillRect(right - barsW + fonts.body + i * (segW + segGap), midY - 3, segW, 6);
+    }
+    const x = header.x + (scene.step ? paintStepPill(ctx, scene.step, env, theme, header.x, midY) + fonts.small * 0.8 : 0);
+    const calloutW = paintCallout(ctx, scene, env, theme, progress, right - barsW, midY, x);
+    paintTitleText(ctx, scene.title, env, x, midY, right - barsW - calloutW - x);
+  }
+  ctx.fillStyle = theme.accent;
+  ctx.globalAlpha = 0.35;
   ctx.fillRect(header.x, header.y + header.h - 2, header.w, 2);
+  ctx.globalAlpha = 1;
+}
+
+/**
+ * Nhãn "con số chính" của cảnh (điểm kiểm tra, số ảnh đúng, độ chắc chắn…), mép phải đặt tại `right`, giữa theo `midY`
+ * (trong thanh tiêu đề, không che hình), bật lên sau khi cảnh vào. Không đủ chỗ (mép trái lấn qua `left`) thì bỏ.
+ * Trả về bề rộng đã chiếm (kể cả khoảng cách) để tên cảnh chừa chỗ.
+ */
+function paintCallout(ctx: Ctx, scene: LectureScene, env: PaintEnv, theme: StepTheme, progress: number, right: number, midY: number, left: number): number {
+  const callout = sceneCallout(scene.visual, env.language);
+  if (!callout) return 0;
+  const { fonts } = env.layout;
+  const text = env.t(`lecture.canvas.callouts.${callout.key}`, { value: callout.value });
+  ctx.font = font(fonts.body, 700);
+  const padX = fonts.body * 0.6;
+  const w = ctx.measureText(text).width + padX * 2;
+  const h = fonts.body * 1.7;
+  if (right - w < left) return 0;
+  const pop = calloutPop(progress);
+  if (pop > 0) {
+    ctx.save();
+    ctx.translate(right - w / 2, midY);
+    ctx.scale(pop, pop);
+    ctx.fillStyle = theme.accent;
+    ctx.beginPath();
+    ctx.roundRect(-w / 2, -h / 2, w, h, h / 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+  return w + fonts.small;
+}
+
+/** Nền theo màu của bước: chuyển màu từ trên xuống, hai mảng màu mờ trôi chậm ở hai góc (đổi góc theo cảnh). */
+function paintBackground(ctx: Ctx, size: FrameSize, theme: StepTheme, sceneIndex: number, progress: number): void {
+  const gradient = ctx.createLinearGradient(0, 0, 0, size.height);
+  gradient.addColorStop(0, theme.bgTop);
+  gradient.addColorStop(1, theme.bgBottom);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, size.width, size.height);
+  const short = Math.min(size.width, size.height);
+  const flip = sceneIndex % 2 === 0;
+  const drift = progress * short * 0.04;
+  ctx.fillStyle = theme.glow;
+  ctx.globalAlpha = 0.08;
+  ctx.beginPath();
+  ctx.arc(flip ? size.width + drift - short * 0.1 : -drift + short * 0.1, short * 0.05, short * 0.45, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 0.06;
+  ctx.beginPath();
+  ctx.arc(flip ? -drift : size.width + drift, size.height - short * 0.05, short * 0.35, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+/** Dải màu của bước quét ngang khung lúc chuyển cảnh. */
+function paintSweep(ctx: Ctx, size: FrameSize, theme: StepTheme, elapsed: number): void {
+  const sweep = sweepAt(elapsed);
+  if (!sweep) return;
+  ctx.globalAlpha = sweep.alpha;
+  ctx.fillStyle = theme.accent;
+  ctx.fillRect(sweep.left * size.width, 0, size.width * 0.35, size.height);
+  ctx.globalAlpha = 1;
 }
 
 /** Dòng ghi công nhỏ ngay dưới hình, khi cảnh đang hiện ảnh có giấy phép (CC BY yêu cầu ghi tác giả, giấy phép). */
@@ -169,27 +254,65 @@ function paintSubtitle(ctx: Ctx, cue: Cue, env: PaintEnv): void {
   ctx.textAlign = 'left';
 }
 
+interface SceneClock {
+  readonly index: number;
+  /** Tiến độ cảnh 0 → 1. */
+  readonly progress: number;
+  /** Số giây kể từ đầu cảnh (cho chuyển cảnh). */
+  readonly elapsed: number;
+}
+
+/** Thanh tiêu đề và hình của cảnh, vào bằng chuyển cảnh riêng của cảnh, hình phóng rất chậm suốt cảnh. */
+function paintScene(ctx: Ctx, scene: LectureScene, env: PaintEnv, theme: StepTheme, clock: SceneClock): void {
+  const { size, visual, fonts } = env.layout;
+  const motion = transitionMotion(transitionFor(clock.index), clock.elapsed, size.width, size.height);
+  // Cảnh kết chiếm cả khung, không có thanh tiêu đề cảnh.
+  const isOutro = scene.visual.kind === 'outro';
+  const area = isOutro ? { x: 0, y: 0, w: size.width, h: size.height } : visual;
+  ctx.save();
+  try {
+    ctx.globalAlpha = motion.alpha;
+    ctx.translate(size.width / 2 + motion.dx, size.height / 2 + motion.dy);
+    ctx.scale(motion.scale, motion.scale);
+    ctx.translate(-size.width / 2, -size.height / 2);
+    if (!isOutro) paintHeader(ctx, scene, env, theme, clock.progress);
+    ctx.save();
+    try {
+      // Phóng chậm quanh tâm vùng hình (không phóng thanh tiêu đề); cắt theo vùng hình (chừa một chút cho nét
+      // vẽ sát mép) để hình phóng to không lấn lên thanh tiêu đề hay xuống dòng ghi công.
+      const pad = isOutro ? 0 : fonts.small * 0.5;
+      ctx.beginPath();
+      ctx.rect(area.x - pad, area.y - pad, area.w + 2 * pad, area.h + 2 * pad);
+      ctx.clip();
+      const zoom = ambientScale(clock.progress);
+      ctx.translate(area.x + area.w / 2, area.y + area.h / 2);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-(area.x + area.w / 2), -(area.y + area.h / 2));
+      ctx.textAlign = 'left';
+      paintVisual(ctx, scene.visual, area, clock.progress, env);
+    } finally {
+      ctx.restore();
+    }
+  } finally {
+    ctx.restore();
+  }
+}
+
 /** Vẽ một khung hình hoàn chỉnh: dùng chung cho xem trước và xuất video (xem sao, xuất vậy). */
 export function renderFrame(ctx: Ctx, input: FrameInput, env: PaintEnv): void {
-  const { size, visual } = env.layout;
+  const { size } = env.layout;
   ctx.save();
   try {
     ctx.globalAlpha = 1;
-    ctx.fillStyle = C.paper;
-    ctx.fillRect(0, 0, size.width, size.height);
     const { index, progress } = sceneAt(input.timeline, input.time);
     const scene = input.script.scenes[index];
+    const theme = stepTheme(scene?.step ?? null);
+    paintBackground(ctx, size, theme, index, progress);
     if (scene) {
-      // Cảnh kết chiếm cả khung, không có thanh tiêu đề cảnh.
-      const isOutro = scene.visual.kind === 'outro';
-      if (!isOutro) paintHeader(ctx, scene, env);
-      ctx.save();
-      try {
-        ctx.textAlign = 'left';
-        paintVisual(ctx, scene.visual, isOutro ? { x: 0, y: 0, w: size.width, h: size.height } : visual, progress, env);
-      } finally {
-        ctx.restore();
-      }
+      const elapsed = input.time - (input.timeline.scenes[index]?.start ?? 0);
+      paintScene(ctx, scene, env, theme, { index, progress, elapsed });
+      paintSweep(ctx, size, theme, elapsed);
+      // Sau dải quét: dòng ghi công ảnh (CC BY) không bao giờ bị che.
       paintCreditLine(ctx, input.script, scene, env);
     }
     const cue = input.burnSubtitles ? cueAt(input.timeline.cues, input.time) : null;
