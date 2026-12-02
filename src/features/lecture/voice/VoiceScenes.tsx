@@ -9,6 +9,8 @@ import type { RecorderState } from './useVoiceRecorder';
 interface VoiceScenesProps {
   readonly script: LectureScript;
   readonly voices: ReadonlyMap<string, SceneVoice>;
+  /** Cảnh chưa thu mà giọng máy đang đọc thay. */
+  readonly machineScenes?: { has(sceneId: string): boolean };
   readonly recorder: RecorderState;
   readonly onRecord: (scene: LectureScene) => void;
   readonly onStop: () => void;
@@ -22,7 +24,9 @@ function VoiceClip({ voice, label }: { readonly voice: SceneVoice; readonly labe
   return <audio controls src={url} aria-label={label} className="h-8 max-w-full" />;
 }
 
-function SceneRow({ scene, voice, recorder, onRecord, onStop, onRemove }: { readonly scene: LectureScene; readonly voice: SceneVoice | undefined } & Omit<VoiceScenesProps, 'script' | 'voices'>) {
+type SceneRowProps = { readonly scene: LectureScene; readonly voice: SceneVoice | undefined; readonly isMachine: boolean } & Omit<VoiceScenesProps, 'script' | 'voices' | 'machineScenes'>;
+
+function SceneRow({ scene, voice, isMachine, recorder, onRecord, onStop, onRemove }: SceneRowProps) {
   const { t, i18n } = useTranslation();
   const isThis = recorder.phase !== 'idle' && recorder.sceneId === scene.id;
   const isRecording = isThis && recorder.phase === 'recording';
@@ -57,6 +61,7 @@ function SceneRow({ scene, voice, recorder, onRecord, onStop, onRemove }: { read
         ))}
       </ul>
       {voice && !isRecording && <VoiceClip voice={voice} label={t('lecture.voice.listen', { scene: scene.title })} />}
+      {!voice && !isRecording && isMachine && <p className="text-sm text-muted">{t('lecture.voice.machineScene')}</p>}
       {isChanged && <p className="text-sm text-warning">{t('lecture.voice.changed')}</p>}
       {isThis && recorder.phase === 'saving' && <p className="text-sm text-muted">{t('lecture.voice.saving')}</p>}
       {isThis && recorder.phase === 'error' && (
@@ -97,7 +102,7 @@ export function VoiceScenes(props: VoiceScenesProps) {
       </div>
       <ol className="space-y-3">
         {spoken.map((scene) => (
-          <SceneRow key={scene.id} scene={scene} voice={props.voices.get(scene.id)} recorder={props.recorder} onRecord={props.onRecord} onStop={props.onStop} onRemove={props.onRemove} />
+          <SceneRow key={scene.id} scene={scene} voice={props.voices.get(scene.id)} isMachine={props.machineScenes?.has(scene.id) ?? false} recorder={props.recorder} onRecord={props.onRecord} onStop={props.onStop} onRemove={props.onRemove} />
         ))}
       </ol>
     </section>
