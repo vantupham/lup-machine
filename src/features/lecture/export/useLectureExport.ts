@@ -77,7 +77,7 @@ export function useLectureExport() {
       });
       if (abort.signal.aborted) return setState({ phase: 'idle' });
       if (result === 'unsupported') return setState({ phase: 'unsupported' });
-      const fileName = videoFileName(job.projectName, job.aspect, result.format.container);
+      const fileName = videoFileName(job.projectName, job.aspect, result.format.container, job.script.format);
       downloadBlob(fileName, result.blob);
       setState({ phase: 'done', fileName, sizeMb: megabytes(result.blob.size), container: result.format.container });
     } catch (error: unknown) {

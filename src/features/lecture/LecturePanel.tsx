@@ -2,7 +2,6 @@ import type { TFunction } from 'i18next';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toSrt, toVtt } from '@/core/lecture/subtitles';
-import { fileSlug } from '@/core/file-name';
 import type { ClassRecord, SampleRecord } from '@/storage/db';
 import { Dialog } from '@/ui/Dialog';
 import { downloadText } from '@/ui/download';
@@ -11,7 +10,9 @@ import type { AspectRatio, LectureLevel, LectureScript } from './lecture-script'
 import { LecturePreview } from './LecturePreview';
 import { useImageLecture } from './useImageLecture';
 import { ExportControls } from './export/ExportControls';
-import { frameLayout } from './render/frame-layout';
+import { frameLayout, type Resolution } from './render/frame-layout';
+import { buildShortLecture } from './build-short-script';
+import { lectureFileStem } from './export/export-plan';
 import type { VoiceStyle } from '@/core/tts/voice-style';
 import { canUseMachineVoice, type VoiceMode } from './voice/machine-voice';
 import { MachineVoiceStatus } from './voice/MachineVoiceStatus';
@@ -61,62 +62,112 @@ function voiceNote(t: TFunction, script: LectureScript, voiced: number, machine:
 export function LecturePanel({ projectId, projectName, classes, samples, onClose }: LecturePanelProps) {
   const { t, i18n } = useTranslation();
   const [aspect, setAspect] = useState<AspectRatio>('16:9');
+  const [format, setFormat] = useState<'full' | 'short'>('full');
+  const [resolution, setResolution] = useState<Resolution>('720p');
   const [level, setLevel] = useState<LectureLevel>('explore');
+  const isShort = format === 'short';
+  /** Khổ và độ phân giải người dùng đã chọn cho bài giảng đầy đủ: quay lại từ bản ngắn thì trả lại đúng như cũ. */
+  const [fullChoice, setFullChoice] = useState<{ readonly aspect: AspectRatio; readonly resolution: Resolution }>({ aspect: '16:9', resolution: '720p' });
+  /** Bản ngắn luôn dọc 9:16 (đăng mạng xã hội), mặc định Full HD. */
+  const chooseFormat = (next: 'full' | 'short') => {
+    if (next === format) return;
+    setFormat(next);
+    if (next === 'short') {
+      setFullChoice({ aspect, resolution });
+      setAspect('9:16');
+      setResolution('1080p');
+    } else {
+      setAspect(fullChoice.aspect);
+      setResolution(fullChoice.resolution);
+    }
+  };
   const [burnSubtitles, setBurnSubtitles] = useState(true);
   const [includeStudentWriting, setIncludeStudentWriting] = useState(false);
   const [chosenVoice, setVoiceMode] = useState<VoiceMode>('recorded');
   const canMachine = canUseMachineVoice(i18n.language);
   // Đổi ngôn ngữ sang tiếng Anh khi đang chọn giọng máy (chỉ đọc tiếng Việt): quay về giọng thu.
   const voiceMode: VoiceMode = chosenVoice === 'machine' && !canMachine ? 'recorded' : chosenVoice;
-  const lecture = useImageLecture(projectId, projectName, classes, samples, { level, includeStudentWriting });
+  // Bản ngắn dựng từ lời dễ hiểu (Khám phá), không đưa chữ học sinh viết lên mạng xã hội.
+  const lecture = useImageLecture(projectId, projectName, classes, samples, { level: isShort ? 'explore' : level, includeStudentWriting: isShort ? false : includeStudentWriting });
+  const baseScript = useMemo(() => (isShort ? buildShortLecture(lecture.script, t, i18n.language) : lecture.script), [isShort, lecture.script, t, i18n.language]);
   const [machineStyle, setMachineStyle] = useState<VoiceStyle>('adult');
-  const voice = useLectureNarration(projectId, level, lecture.script, aspect, voiceMode, machineStyle);
+  const voice = useLectureNarration(projectId, isShort ? 'short' : level, baseScript, aspect, voiceMode, machineStyle);
   /** Kịch bản đã thêm ghi công giọng máy (nếu video dùng giọng máy). */
   const script = voice.script;
   const timeline = voice.timeline;
-  const env = useMemo(() => ({ t, language: i18n.language, layout: frameLayout(aspect), images: lecture.images }), [t, i18n.language, aspect, lecture.images]);
+  /** Khung xuất video theo độ phân giải đã chọn (xem trước luôn vẽ 720p cho nhẹ). */
+  const env = useMemo(() => ({ t, language: i18n.language, layout: frameLayout(aspect, resolution), images: lecture.images }), [t, i18n.language, aspect, resolution, lecture.images]);
   /** Chờ ảnh thu nhỏ và soi kỹ xong để video xuất ra có đủ cảnh, đủ ảnh. */
   const isReadyToExport = lecture.imagesPhase !== 'loading' && lecture.camPhase !== 'loading' && lecture.deepStatus.phase !== 'running' && !voice.isPreparing && (voice.recorder.phase === 'idle' || voice.recorder.phase === 'error');
 
   const download = (kind: 'srt' | 'vtt') => {
     if (!timeline) return;
-    const name = `${fileSlug(projectName)}-bai-giang-${aspect === '16:9' ? '16x9' : '9x16'}.${kind}`;
+    const name = `${lectureFileStem(projectName, aspect, format)}.${kind}`;
     downloadText(name, kind === 'srt' ? toSrt(timeline.cues) : toVtt(timeline.cues), kind === 'srt' ? 'application/x-subrip' : 'text/vtt');
   };
 
   return (
     <Dialog title={t('lecture.panel.title')} subtitle={t('lecture.panel.lead')} closeLabel={t('lecture.panel.close')} onClose={onClose}>
       <div className="space-y-4">
+        <div className="space-y-1 text-sm">
+          <Choice
+            legend={t('lecture.panel.format')}
+            name="lecture-format"
+            value={format}
+            onChange={chooseFormat}
+            options={[
+              { value: 'full', label: t('lecture.panel.formatFull') },
+              { value: 'short', label: t('lecture.panel.formatShort') },
+            ]}
+          />
+          {isShort && <p className="text-muted">{t('lecture.panel.shortNote')}</p>}
+        </div>
         <div className="flex flex-wrap gap-x-8 gap-y-3">
+          {!isShort && (
+            <Choice
+              legend={t('lecture.panel.aspect')}
+              name="lecture-aspect"
+              value={aspect}
+              onChange={setAspect}
+              options={[
+                { value: '16:9', label: t('lecture.panel.landscape') },
+                { value: '9:16', label: t('lecture.panel.portrait') },
+              ]}
+            />
+          )}
           <Choice
-            legend={t('lecture.panel.aspect')}
-            name="lecture-aspect"
-            value={aspect}
-            onChange={setAspect}
+            legend={t('lecture.panel.resolution')}
+            name="lecture-resolution"
+            value={resolution}
+            onChange={setResolution}
             options={[
-              { value: '16:9', label: t('lecture.panel.landscape') },
-              { value: '9:16', label: t('lecture.panel.portrait') },
+              { value: '720p', label: t('lecture.panel.res720') },
+              { value: '1080p', label: t('lecture.panel.res1080') },
             ]}
           />
-          <Choice
-            legend={t('lecture.panel.level')}
-            name="lecture-level"
-            value={level}
-            onChange={setLevel}
-            options={[
-              { value: 'explore', label: t('lecture.panel.explore') },
-              { value: 'expert', label: t('lecture.panel.expert') },
-            ]}
-          />
+          {!isShort && (
+            <Choice
+              legend={t('lecture.panel.level')}
+              name="lecture-level"
+              value={level}
+              onChange={setLevel}
+              options={[
+                { value: 'explore', label: t('lecture.panel.explore') },
+                { value: 'expert', label: t('lecture.panel.expert') },
+              ]}
+            />
+          )}
           <div className="space-y-1 text-sm">
             <label className="flex items-center gap-1.5">
               <input type="checkbox" checked={burnSubtitles} onChange={(e) => setBurnSubtitles(e.target.checked)} />
               {t('lecture.panel.burn')}
             </label>
-            <label className="flex items-center gap-1.5">
-              <input type="checkbox" checked={includeStudentWriting} onChange={(e) => setIncludeStudentWriting(e.target.checked)} />
-              {t('lecture.panel.studentWriting')}
-            </label>
+            {!isShort && (
+              <label className="flex items-center gap-1.5">
+                <input type="checkbox" checked={includeStudentWriting} onChange={(e) => setIncludeStudentWriting(e.target.checked)} />
+                {t('lecture.panel.studentWriting')}
+              </label>
+            )}
           </div>
         </div>
         <div className="space-y-1 text-sm">

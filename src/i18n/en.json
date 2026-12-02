@@ -2637,6 +2637,29 @@
         "question": "A question for you: when it is used for real, what pictures will it meet that it has never seen?"
       }
     },
+    "short": {
+      "titles": {
+        "hook": "Can it tell them apart?",
+        "learn": "Teaching the computer",
+        "pixels": "What does it see?",
+        "score": "Its score",
+        "look": "Where did it look?",
+        "trick": "Tricking it",
+        "cta": "Try it yourself"
+      },
+      "hook": "Can a computer learn to tell {{classes}} apart? Let’s see.",
+      "learn": "We taught it with {{train}} pictures and kept {{test}} for a test.",
+      "learnNoTest": "We taught it with {{train}} pictures.",
+      "pixels": "It doesn’t see a leaf like we do. It sees thousands of tiny coloured squares, like a bead picture, each one a few numbers.",
+      "score": "On pictures it studied: {{train}} right. On new pictures: only {{test}}.",
+      "scoreTrain": "On pictures it studied: {{train}} right.",
+      "parrot": "It partly memorised instead of understanding.",
+      "look": "This {{actual}} picture was called {{predicted}}. The red shows where it looked.",
+      "mistake": "This {{actual}} picture was mistaken for {{predicted}}.",
+      "trick": "Show it a plain grey picture and it still says {{predicted}}.",
+      "trickWhy": "It can only choose from what it has learned.",
+      "cta": "Where else do you think it goes wrong? Try it yourself at LUP Machine."
+    },
     "canvas": {
       "brand": "LUP Machine lecture video",
       "train": "Training",
@@ -2753,7 +2776,14 @@
       "progress": "Video build progress",
       "exportHidden": "The tab was hidden during recording, so the video would freeze. Return to this tab and export again.",
       "voicedNote": "The video uses recorded voice in {{done}}/{{total}} scenes. Other scenes have subtitles only.",
-      "mixedNote": "The video uses recorded voice in {{recorded}} scenes and the computer voice in {{machine}} scenes."
+      "mixedNote": "The video uses recorded voice in {{recorded}} scenes and the computer voice in {{machine}} scenes.",
+      "format": "Format",
+      "formatFull": "Full lecture",
+      "formatShort": "Social media short (under 1 minute)",
+      "shortNote": "Short: vertical, Full HD, big word-by-word captions, the most interesting moments of the project.",
+      "resolution": "Resolution",
+      "res720": "720p",
+      "res1080": "1080p (Full HD)"
     },
     "voice": {
       "title": "Narration and voice",

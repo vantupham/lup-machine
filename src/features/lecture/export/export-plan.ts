@@ -31,8 +31,13 @@ export function frameTime(index: number, fps = EXPORT_FPS): number {
   return index / fps;
 }
 
-export function videoFileName(projectName: string, aspect: AspectRatio, container: VideoContainer): string {
-  return `${fileSlug(projectName)}-bai-giang-${aspect === '16:9' ? '16x9' : '9x16'}.${container}`;
+/** Tên tệp (không đuôi) theo định dạng và khổ: "…-bai-giang-16x9" hay "…-ban-ngan-9x16". */
+export function lectureFileStem(projectName: string, aspect: AspectRatio, format: 'full' | 'short' = 'full'): string {
+  return `${fileSlug(projectName)}-${format === 'short' ? 'ban-ngan' : 'bai-giang'}-${aspect === '16:9' ? '16x9' : '9x16'}`;
+}
+
+export function videoFileName(projectName: string, aspect: AspectRatio, container: VideoContainer, format: 'full' | 'short' = 'full'): string {
+  return `${lectureFileStem(projectName, aspect, format)}.${container}`;
 }
 
 /** Dung lượng theo MB, một chữ số thập phân (hiển thị cho người dùng). */
