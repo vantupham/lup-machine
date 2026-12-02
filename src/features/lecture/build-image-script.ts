@@ -36,6 +36,15 @@ function titleScene(ctx: Ctx): LectureScene {
 
 /** Số ảnh tối đa ở cảnh mở đầu (vừa một hàng trên khổ dọc). */
 const TITLE_IMAGES = 4;
+/** Bìa đầu video hiện ngần này giây: đủ đọc tên dự án, cũng là khung hình đầu trước khi bấm phát. */
+export const COVER_SECONDS = 2.5;
+
+/** Bìa đầu video: tên dự án, các lớp, ảnh thật, thương hiệu LUP Machine (không lời, không tiêu đề cảnh). */
+function coverScene(ctx: Ctx): LectureScene {
+  const { input } = ctx;
+  const imageIds = ctx.thumbs.flatMap((t) => t.slice(0, 1)).slice(0, TITLE_IMAGES);
+  return { ...scene(ctx, 'cover', [], { kind: 'cover', projectName: input.projectName, classNames: input.classNames, imageIds }), holdSeconds: COVER_SECONDS };
+}
 
 function trainingScene(ctx: Ctx): LectureScene {
   const { f, input, run } = ctx;
@@ -188,6 +197,7 @@ export function buildImageLecture(t: TFunction, language: string, input: ImageLe
   };
   // Đúng thứ tự 6 bước của Studio: 1 Dữ liệu, 2 Kiểm tra, 3 Biểu diễn, 4 Huấn luyện, 5 Đánh giá, 6 Sử dụng.
   const steps = [
+    coverScene(ctx),
     titleScene(ctx),
     dataScene(ctx),
     pixelsScene(ctx),

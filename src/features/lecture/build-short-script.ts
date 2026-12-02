@@ -81,14 +81,20 @@ function callToAction(full: LectureScript, t: TFunction, f: LectureFormat): Lect
   return outro && scene(outro.scene, t(`${K}.titles.cta`), [f.line(`${K}.cta`)]);
 }
 
+/** Bìa đầu video giữ nguyên ở bản ngắn (khung đầu tiên người xem thấy trên mạng xã hội). */
+function cover(full: LectureScript): LectureScene | null {
+  return full.scenes.find((s) => s.visual.kind === 'cover') ?? null;
+}
+
 /** Bản ngắn từ kịch bản đầy đủ; null khi chưa có kịch bản. Không có cảnh nào cần thiếu dữ liệu thì bỏ cảnh đó. */
 export function buildShortLecture(full: LectureScript | null, t: TFunction, language: string): LectureScript | null {
   if (!full) return null;
   const f = lectureFormat(t, language, { plainSpeech: true });
-  const scenes = [hook, learn, pixels, score, look, trick, callToAction]
+  const moments = [hook, learn, pixels, score, look, trick, callToAction]
     .map((build) => build(full, t, f))
     .filter((s): s is LectureScene => s !== null);
-  if (scenes.length === 0) return null;
+  if (moments.length === 0) return null;
+  const scenes = [cover(full), ...moments].filter((s): s is LectureScene => s !== null);
   const used = new Set(scenes.flatMap((s) => visualImageIds(s.visual)));
   return { ...full, format: 'short', scenes, images: full.images.filter((ref) => used.has(ref.id)) };
 }

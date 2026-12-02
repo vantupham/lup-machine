@@ -69,7 +69,8 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   expect(download.suggestedFilename()).toMatch(/-bai-giang-16x9\.srt$/);
   const srt = await (await download.createReadStream()).toArray();
   const text = Buffer.concat(srt).toString('utf8');
-  expect(text.startsWith('1\n00:00:00,000 --> ')).toBe(true);
+  // Phụ đề bắt đầu sau bìa đầu video (2,5 giây không lời + 0,6 giây nghỉ giữa hai cảnh).
+  expect(text.startsWith('1\n00:00:03,100 --> ')).toBe(true);
   expect(text).toContain('72 ảnh');
 
   const shots = process.env.SCREENSHOT_DIR;
@@ -162,7 +163,7 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   await expect(dialog.getByText('Giọng máy đọc cảnh này (chưa thu giọng).')).toHaveCount(machineScenes);
   // Hỏi–đáp (mặc định khi dùng giọng máy): bạn nhỏ hỏi ở đầu các cảnh chưa thu, giọng người lớn trả lời.
   await expect(dialog.getByRole('checkbox', { name: /Hỏi–đáp/ })).toBeChecked();
-  await expect(dialog.getByText('Sao máy lại đoán sai vậy?')).toBeVisible();
+  await expect(dialog.getByText('Sao máy lại đoán sai vậy ạ?')).toBeVisible();
   const machineDownload = page.waitForEvent('download', { timeout: 180_000 });
   await expect(dialog.getByRole('button', { name: 'Xuất video' })).toBeEnabled({ timeout: 30_000 });
   await dialog.getByRole('button', { name: 'Xuất video' }).click();
@@ -176,7 +177,7 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   machineVideo.dispose();
   // Kiểu trẻ em: cùng giọng máy, đọc chậm rồi phát nhanh để giọng cao hơn; đọc lại các cảnh rồi xuất.
   await dialog.getByRole('checkbox', { name: /Hỏi–đáp/ }).uncheck();
-  await expect(dialog.getByText('Sao máy lại đoán sai vậy?')).toHaveCount(0);
+  await expect(dialog.getByText('Sao máy lại đoán sai vậy ạ?')).toHaveCount(0);
   await dialog.getByRole('radio', { name: 'Kiểu trẻ em' }).check();
   await expect(dialog.getByText(/^Giọng máy đang đọc cảnh \d+\/\d+…$/)).toBeVisible({ timeout: 30_000 });
   await expect(mixedNote).toBeVisible({ timeout: 240_000 });

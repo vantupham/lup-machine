@@ -63,7 +63,8 @@ export function serveSynthesizer(port: PortLike, create: (onProgress: (p: Downlo
     if (request.kind === 'init') return { value: synth.sampleRate, transfer: [] };
     if (typeof request.text !== 'string') throw new Error('Thiếu chữ cần đọc');
     // Tin nhắn lạ (kiểu giọng không biết) thì đọc giọng người lớn, không tin dữ liệu từ ngoài.
-    const samples = await synth.speak(request.text, request.style === 'child' ? 'child' : 'adult');
+    const style = request.style === 'child' || request.style === 'child-question' ? request.style : 'adult';
+    const samples = await synth.speak(request.text, style);
     return { value: samples, transfer: [samples.buffer as ArrayBuffer] };
   }
 

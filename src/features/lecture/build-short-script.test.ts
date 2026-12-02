@@ -31,6 +31,7 @@ describe('buildShortLecture', () => {
     const short = buildShortLecture(full(), vi, 'vi')!;
     expect(short.format).toBe('short');
     expect(short.scenes.map((s) => s.visual.kind)).toEqual(['title', 'data', 'pixels', 'training', 'cam', 'odd-image', 'outro']);
+    // (Kịch bản thử không có bìa; kịch bản thật có bìa đầu: xem test riêng.)
     const text = short.scenes.map((s) => s.lines.map((l) => l.display).join(' '));
     expect(text[0]).toBe('Máy tính có tự phân biệt được Lá khỏe, Gỉ sắt và Đốm góc không? Cùng xem nhé.');
     expect(text[1]).toBe('Các bạn cho máy học 72 ảnh, rồi giữ lại 18 ảnh để kiểm tra.');
@@ -76,6 +77,13 @@ describe('buildShortLecture', () => {
     const short = buildShortLecture(full({ cam: null, training: { kind: 'training', metrics: metrics(0.8, 0.75), epochs: 10 } }), vi, 'vi')!;
     expect(short.scenes.find((s) => s.visual.kind === 'mistakes')!.lines[0]!.display).toBe('Ảnh Gỉ sắt này bị máy đoán nhầm là Đốm góc.');
     expect(short.scenes.find((s) => s.visual.kind === 'training')!.lines.map((l) => l.display).join(' ')).not.toContain('học vẹt');
+  });
+
+  test('kịch bản có bìa đầu thì bản ngắn giữ bìa ở đầu', () => {
+    const withCover: LectureScript = { ...full(), scenes: [at('cover', { kind: 'cover', projectName: 'P', classNames: NAMES, imageIds: [] }), ...full().scenes] };
+    const short = buildShortLecture(withCover, vi, 'vi')!;
+    expect(short.scenes[0]!.visual.kind).toBe('cover');
+    expect(short.scenes[1]!.visual.kind).toBe('title');
   });
 
   test('tiếng Anh; chưa có kịch bản thì null', () => {

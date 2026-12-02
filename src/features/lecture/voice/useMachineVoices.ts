@@ -94,8 +94,8 @@ const downloading = (p: DownloadProgress): MachineStatus =>
 /** Khoảng lặng giữa câu hỏi của bạn nhỏ và lời giảng (đổi người nói). */
 const SPEAKER_GAP_SECONDS = 0.3;
 
-/** Kiểu giọng của một đoạn: câu hỏi của bạn nhỏ luôn kiểu trẻ em, lời giảng theo lựa chọn. */
-const styleOf = (segment: MachineSegment, style: VoiceStyle): VoiceStyle => (segment.speaker === 'child' ? 'child' : style);
+/** Kiểu giọng của một đoạn: câu hỏi của bạn nhỏ luôn kiểu trẻ em, đọc chậm hơn chút; lời giảng theo lựa chọn. */
+const styleOf = (segment: MachineSegment, style: VoiceStyle): VoiceStyle => (segment.speaker === 'child' ? 'child-question' : style);
 
 /** Ghép âm thanh các đoạn của một cảnh, chèn khoảng lặng ngắn khi đổi người nói. */
 function joinSegments(parts: readonly MachineAudio[]): MachineAudio {

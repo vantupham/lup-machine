@@ -3,13 +3,24 @@
  * (length_scale × k) rồi phát nhanh k lần → độ dài như cũ, cao độ và formant cùng tăng k lần,
  * nghe như giọng nhỏ tuổi. Thanh điệu tiếng Việt vẫn rõ vì cả đường cao độ cùng nâng đều.
  */
-export type VoiceStyle = 'adult' | 'child';
+/** 'child-question': câu hỏi của bạn nhỏ trong hỏi–đáp: giọng kiểu trẻ em, đọc chậm hơn một chút cho rõ. */
+export type VoiceStyle = 'adult' | 'child' | 'child-question';
 
 /** k = 1,25: cao hơn ~3,9 nửa cung (đã nghe thử 1,15 / 1,25 / 1,35 và chọn 1,25). */
 export const CHILD_SPEED = 1.25;
 
+/** Câu hỏi của bạn nhỏ chậm hơn ~12% so với giọng kiểu trẻ em thường (cùng cao độ). */
+export const CHILD_QUESTION_PACE = 1.12;
+
+/** Hệ số phát nhanh (nâng cao độ và formant): kiểu trẻ em, câu hỏi của bạn nhỏ. */
 export function styleSpeed(style: VoiceStyle): number {
-  return style === 'child' ? CHILD_SPEED : 1;
+  return style === 'adult' ? 1 : CHILD_SPEED;
+}
+
+/** Hệ số đọc chậm của mô hình (length_scale) trước khi phát nhanh: lớn hơn styleSpeed thì nghe chậm hơn bình thường. */
+export function styleLength(style: VoiceStyle): number {
+  if (style === 'adult') return 1;
+  return style === 'child-question' ? CHILD_SPEED * CHILD_QUESTION_PACE : CHILD_SPEED;
 }
 
 /** Nửa bề rộng nhân lọc theo mẫu đầu ra: 16 cho dải chuyển tiếp hẹp, đủ cho tiếng nói. */

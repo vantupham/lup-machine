@@ -297,6 +297,65 @@ export const paintSummary: Painter<'summary'> = (ctx, visual, rect, progress, en
 };
 
 /** Cảnh kết: dòng chữ mời trải nghiệm LUP Machine giữa khung, kèm địa chỉ trang. */
+/**
+ * Bìa đầu video: nhãn "LUP Machine", tên dự án thật to, dòng giới thiệu, các lớp, hàng ảnh thật,
+ * và dòng thương hiệu + link ở đáy. Hiện ngay từ khung đầu (cũng là ảnh xem trước của video).
+ */
+export const paintCover: Painter<'cover'> = (ctx, visual, rect, progress, env) => {
+  const { fonts } = env.layout;
+  const cx = rect.x + rect.w / 2;
+  const area = { x: rect.x + rect.w * 0.07, w: rect.w * 0.86 };
+  // Nhãn thương hiệu ở trên.
+  ctx.font = font(fonts.small, 700);
+  const brand = env.t(`${K}.coverBrand`);
+  const padX = fonts.small * 0.8;
+  const pillW = ctx.measureText(brand).width + padX * 2;
+  const pillH = fonts.small * 1.9;
+  const top = rect.y + rect.h * 0.1;
+  ctx.fillStyle = C.primary;
+  ctx.beginPath();
+  ctx.roundRect(cx - pillW / 2, top, pillW, pillH, pillH / 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(brand, cx, top + pillH / 2);
+  // Tên dự án thật to (tối đa 3 dòng, thu nhỏ nếu cần).
+  let size = Math.round(fonts.hero * 0.75);
+  let lines: string[] = [];
+  for (; size > fonts.title; size--) {
+    ctx.font = font(size, 700, DISPLAY);
+    lines = wrapToWidth(ctx, visual.projectName, area.w);
+    if (lines.length <= 3) break;
+  }
+  ctx.font = font(size, 700, DISPLAY);
+  lines = lines.length > 0 ? lines.slice(0, 3) : wrapToWidth(ctx, visual.projectName, area.w).slice(0, 3);
+  ctx.fillStyle = C.ink;
+  ctx.textBaseline = 'top';
+  const nameTop = top + pillH + fonts.body * 1.6;
+  const afterName = drawLines(ctx, lines, cx, nameTop, size * 1.15);
+  ctx.font = font(fonts.body, 600);
+  ctx.fillStyle = C.muted;
+  ctx.fillText(env.t(`${K}.coverTagline`), cx, afterName + fonts.body * 0.6);
+  const chipsBottom = drawClassChips(ctx, visual.classNames, cx, afterName + fonts.body * 2.9, area.w, fonts.body);
+  // Ảnh thật hiện sẵn (không chờ): bìa là khung đầu tiên người xem thấy.
+  const footerTop = rect.y + rect.h * 0.86;
+  drawTitleCollage(ctx, visual.imageIds, { x: rect.x, y: chipsBottom + fonts.body, w: rect.w, h: footerTop - chipsBottom - fonts.body * 2 }, Math.max(progress, 1), env);
+  // Thương hiệu và link ở đáy.
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.font = font(fonts.body, 700);
+  ctx.fillStyle = C.ink;
+  // Khổ dọc hẹp: dòng thương hiệu xuống dòng (tối đa 2 dòng) thay vì bị cắt.
+  const madeWith = wrapToWidth(ctx, env.t(`${K}.coverMadeWith`), area.w).slice(0, 2);
+  const afterMadeWith = drawLines(ctx, madeWith, cx, footerTop - (madeWith.length - 1) * fonts.body * 1.3, fonts.body * 1.3);
+  ctx.font = font(fonts.small, 600);
+  ctx.fillStyle = C.primary;
+  ctx.fillText(fitOneLine(ctx, env.t(`${K}.outroUrl`), area.w), cx, afterMadeWith + fonts.small * 0.4);
+  ctx.textAlign = 'left';
+};
+
 export const paintOutro: Painter<'outro'> = (ctx, _visual, rect, progress, env) => {
   const { fonts } = env.layout;
   ctx.globalAlpha = ease(progress, 0, 0.3);

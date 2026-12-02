@@ -1,4 +1,4 @@
-import { CHILD_SPEED, speedUp, styleSpeed } from './voice-style';
+import { CHILD_QUESTION_PACE, CHILD_SPEED, speedUp, styleLength, styleSpeed } from './voice-style';
 
 const RATE = 22050;
 const sine = (hz: number, seconds: number) => Float32Array.from({ length: Math.round(RATE * seconds) }, (_, i) => 0.5 * Math.sin((2 * Math.PI * hz * i) / RATE));
@@ -19,6 +19,13 @@ describe('kiểu giọng', () => {
     expect(styleSpeed('child')).toBe(CHILD_SPEED);
     expect(CHILD_SPEED).toBe(1.25);
   });
+});
+
+test('câu hỏi của bạn nhỏ (hỏi–đáp): cùng cao độ kiểu trẻ em nhưng đọc chậm hơn ~12%', () => {
+  expect(styleSpeed('child-question')).toBe(CHILD_SPEED);
+  expect(styleLength('child-question') / styleSpeed('child-question')).toBeCloseTo(CHILD_QUESTION_PACE);
+  expect(styleLength('child') / styleSpeed('child')).toBe(1);
+  expect(styleLength('adult')).toBe(1);
 });
 
 describe('speedUp', () => {

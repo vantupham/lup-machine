@@ -14,6 +14,7 @@ export interface NarrationLine {
 }
 
 export type SceneId =
+  | 'cover'
   | 'title'
   | 'data'
   | 'pixels'
@@ -84,6 +85,8 @@ export interface PixelPatch {
 
 /** Số liệu thật để dựng hình cho từng cảnh. */
 export type SceneVisual =
+  /** Bìa đầu video (không lời): tên dự án thật to, các lớp, ảnh thật, thương hiệu LUP Machine và link. */
+  | { readonly kind: 'cover'; readonly projectName: string; readonly classNames: readonly string[]; readonly imageIds: readonly string[] }
   /** Mở đầu: tên dự án, các lớp, và một ảnh thật mỗi lớp (đã làm mờ mặt) để video không mở bằng khung trống. */
   | { readonly kind: 'title'; readonly projectName: string; readonly classNames: readonly string[]; readonly imageIds?: readonly string[] }
   | {
@@ -231,6 +234,8 @@ export function confidenceDigits(p: number): number {
 /** Id các ảnh thật mà một cảnh vẽ ra. */
 export function visualImageIds(visual: SceneVisual): string[] {
   switch (visual.kind) {
+    case 'cover':
+      return [...visual.imageIds];
     case 'title':
       return [...(visual.imageIds ?? [])];
     case 'data':
