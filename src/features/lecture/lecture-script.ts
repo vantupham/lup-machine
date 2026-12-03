@@ -191,7 +191,8 @@ export type SceneVisual =
   /** `hasVoice`: danh sách có cả ghi công giọng máy (câu dẫn nói "ảnh và giọng máy" thay vì chỉ "ảnh"). */
   | { readonly kind: 'credits'; readonly credits: readonly ImageCredit[]; readonly hasVoice?: boolean }
   /** Cảnh kết: dòng chữ giới thiệu LUP Machine, không có lời đọc. */
-  | { readonly kind: 'outro' };
+  /** captionSafe: bản ngắn có phụ đề karaoke ở cảnh kết → chỉ vẽ link + mã QR, gọn phía trên phụ đề. */
+  | { readonly kind: 'outro'; readonly captionSafe?: boolean };
 
 export interface LectureScene {
   readonly id: SceneId;

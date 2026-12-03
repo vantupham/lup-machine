@@ -78,7 +78,8 @@ function trick(full: LectureScript, t: TFunction, f: LectureFormat): LectureScen
 
 function callToAction(full: LectureScript, t: TFunction, f: LectureFormat): LectureScene | null {
   const outro = find(full, 'outro');
-  return outro && scene(outro.scene, t(`${K}.titles.cta`), [f.line(`${K}.cta`)]);
+  // Phụ đề karaoke đọc lời mời; khung chỉ còn link + mã QR, đặt trên vùng phụ đề để không bị che.
+  return outro && { ...scene(outro.scene, t(`${K}.titles.cta`), [f.line(`${K}.cta`)]), visual: { kind: 'outro', captionSafe: true } };
 }
 
 /** Bìa đầu video giữ nguyên ở bản ngắn (khung đầu tiên người xem thấy trên mạng xã hội). */

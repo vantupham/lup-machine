@@ -2869,7 +2869,7 @@
       "postTitle": "{{name}}: can a computer learn to tell {{classes}} apart?",
       "postBody": "Made with LUP Machine: teach a computer to recognise pictures right in your browser and watch each step of its learning.",
       "postLink": "Try it yourself: {{url}}",
-      "hashtags": "#AI #MachineLearning #STEM #LUPMachine",
+      "hashtags": "#LUPMachine #MachineLearning #AI #STEM",
       "creditsHeading": "Credits (pictures and computer voice used under open licences):",
       "checklistTitle": "Check before posting",
       "checkFaces": "Faces in the pictures have been blurred automatically.",
@@ -2880,7 +2880,11 @@
       },
       "checklistNote": "Tick every item above to export the short.",
       "changes": "Changes from the originals: pictures were cropped square and faces blurred; the computer voice is a quantized Piper model (pitched up in the child-like style).",
-      "exportBlocked": "Tick the \"Check before posting\" list below to export the short."
+      "exportBlocked": "Tick the \"Check before posting\" list below to export the short.",
+      "follow": "Follow @lupmachine for more AI experiments.",
+      "chaptersHeading": "Chapters (paste into the YouTube description):",
+      "chapterIntro": "Introduction",
+      "chapterEnd": "Summary"
     },
     "canvas": {
       "brand": "LUP Machine lecture video",
@@ -2962,7 +2966,8 @@
       },
       "coverBrand": "LUP Machine",
       "coverTagline": "Lecture video: teaching a computer to recognise pictures",
-      "coverMadeWith": "Made with LUP Machine · Learn AI through real projects"
+      "coverMadeWith": "Made with LUP Machine · Learn AI through real projects",
+      "outroScan": "Scan to try it yourself"
     },
     "panel": {
       "open": "Lecture video",
