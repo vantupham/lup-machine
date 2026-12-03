@@ -6,6 +6,7 @@ import { ACCEPTED_IMAGE_TYPES } from './image-file';
 import { SampleThumb } from './SampleThumb';
 import { ClassMarker } from '@/ui/ClassMarker';
 import { Pencil, Trash2 } from '@/ui/icons';
+import { PendingLine, PendingTiles, pendingCount, type PendingSamples } from './pending-samples';
 
 export interface ClassPanelActions {
   readonly onUpload: (cls: ClassRecord, files: File[], split: Split) => void;
@@ -21,11 +22,15 @@ interface ClassPanelProps extends ClassPanelActions {
   readonly cls: ClassRecord;
   readonly samples: readonly SampleRecord[];
   readonly markerIndex: number;
+  /** Việc thêm ảnh đang chạy nền cho CHÍNH lớp này (null: không có). */
+  readonly pending: PendingSamples | null;
+  /** Đang thêm ảnh vào một lớp bất kỳ: khóa nút Tải ảnh / Webcam để không chạy chồng. */
+  readonly isAdding: boolean;
 }
 
 const SPLITS: readonly Split[] = ['train', 'test'];
 
-export function ClassPanel({ cls, samples, markerIndex, ...actions }: ClassPanelProps) {
+export function ClassPanel({ cls, samples, markerIndex, pending, isAdding, ...actions }: ClassPanelProps) {
   const { t } = useTranslation();
   const [split, setSplit] = useState<Split>('train');
   const fileInput = useRef<HTMLInputElement>(null);
@@ -33,9 +38,10 @@ export function ClassPanel({ cls, samples, markerIndex, ...actions }: ClassPanel
   const counts = { train: 0, test: 0 };
   for (const s of samples) counts[s.split] += 1;
   const visible = samples.filter((s) => s.split === split);
+  const placeholders = pending ? pendingCount(pending) : 0;
 
   return (
-    <article aria-labelledby={headingId} className="lab-card p-4">
+    <article aria-labelledby={headingId} aria-busy={pending !== null} className="lab-card p-4">
       <header className="mb-3 flex flex-wrap items-center gap-3">
         <ClassMarker index={markerIndex} className="text-lg" />
         <ClassName cls={cls} headingId={headingId} onRename={actions.onRename} />
@@ -68,10 +74,10 @@ export function ClassPanel({ cls, samples, markerIndex, ...actions }: ClassPanel
             </button>
           ))}
         </div>
-        <button type="button" className="btn btn-ghost px-3 py-1 text-sm" onClick={() => fileInput.current?.click()}>
+        <button type="button" className="btn btn-ghost px-3 py-1 text-sm" disabled={isAdding} onClick={() => fileInput.current?.click()}>
           {t('project.class.upload')}
         </button>
-        <button type="button" className="btn btn-ghost px-3 py-1 text-sm" onClick={() => actions.onWebcam(cls, split)}>
+        <button type="button" className="btn btn-ghost px-3 py-1 text-sm" disabled={isAdding} onClick={() => actions.onWebcam(cls, split)}>
           {t('project.class.webcam')}
         </button>
         <input
@@ -89,7 +95,9 @@ export function ClassPanel({ cls, samples, markerIndex, ...actions }: ClassPanel
         />
       </div>
 
-      {visible.length === 0 ? (
+      {pending && <div className="mb-2"><PendingLine pending={pending} /></div>}
+
+      {visible.length === 0 && placeholders === 0 ? (
         <p className="rounded border border-dashed border-rule p-4 text-center text-sm text-muted">
           {t('project.class.empty')}
         </p>
@@ -105,6 +113,7 @@ export function ClassPanel({ cls, samples, markerIndex, ...actions }: ClassPanel
               onDelete={actions.onDeleteSample}
             />
           ))}
+          <PendingTiles count={placeholders} className="aspect-square" />
         </ul>
       )}
     </article>

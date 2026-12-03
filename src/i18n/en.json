@@ -512,7 +512,8 @@
       "full": "This class already has {{max}} images.",
       "blurError": "Could not blur faces, so this image was not saved. Check your connection and try again, or turn blurring off.",
       "snapError": "Could not capture the frame. Try again.",
-      "shotsLabel": "Images just captured"
+      "shotsLabel": "Images just captured",
+      "preparing": "Getting ready to capture (the first time can take a few seconds)…"
     },
     "quality": {
       "title": "Check the data",
@@ -1102,6 +1103,13 @@
       "featureLabel": "Feature {{j}}: adds {{value}} points to {{cls}} on average",
       "prototypes": "Images scored highest for \"{{cls}}\"",
       "profileCaption": "1280 weights, sorted largest to smallest at the last epoch"
+    },
+    "pending": {
+      "loadingModel": "Loading the face blur model (first time only, a few seconds)…",
+      "saving": "Saving {{count}} images, one moment…",
+      "toast": "Class \"{{name}}\": {{status}}",
+      "done": "Done: images added to class \"{{name}}\".",
+      "failed": "No images were added; see the notice at the top of the page."
     }
   },
   "samples": {

@@ -48,6 +48,22 @@ describe('WebcamCapture', () => {
     expect(await screen.findByText('Đã chụp 2 ảnh')).toBeInTheDocument();
   });
 
+  test('khung hình xử lý lâu (lần đầu tải bộ làm mờ) thì báo đang chuẩn bị, xong thì ẩn', async () => {
+    const user = userEvent.setup();
+    let release: (image: StoredImage) => void = () => undefined;
+    const captureFrame = vi.fn(() => new Promise<StoredImage>((resolve) => (release = resolve)));
+    render(<WebcamCapture title="Lớp 1" remaining={10} captureFrame={captureFrame} onDone={vi.fn()} />);
+    const snap = await screen.findByRole('button', { name: 'Chụp 1 ảnh' });
+    await waitFor(() => expect(snap).toBeEnabled());
+
+    await user.click(snap);
+    expect(await screen.findByTestId('webcam-preparing', {}, { timeout: 2000 })).toHaveTextContent(/Đang chuẩn bị chụp/);
+
+    await act(async () => release(IMAGE));
+    expect(await screen.findByText('Đã chụp 1 ảnh')).toBeInTheDocument();
+    expect(screen.queryByTestId('webcam-preparing')).not.toBeInTheDocument();
+  });
+
   test('giữ nút chụp liên tục: ảnh vừa chụp hiện ngay thành dải ảnh nhỏ trong hộp, ảnh mới nhất đứng đầu', async () => {
     const created: Blob[] = [];
     vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {

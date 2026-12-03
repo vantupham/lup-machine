@@ -38,6 +38,8 @@ import { StepNotebook } from '@/features/notebook/StepNotebook';
 import { StepIntro } from '@/features/studio/StepIntro';
 import { TermText } from '@/ui/term/TermText';
 import { useStableCallback } from '@/ui/use-stable-callback';
+import { BusyToast } from '@/ui/BusyToast';
+import { pendingText, type PendingSamples } from './pending-samples';
 
 /** Lớp phân biệt bằng cả ký hiệu, không chỉ màu (thân thiện người mù màu). */
 export const SPLIT_SEED = 42;
@@ -101,7 +103,27 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
 
   useModeSwitch();
   const [blurFaces, setBlurFaces] = useFaceBlurSetting(projectId);
-  const { upload, progress } = useImageUpload(projectId, (text, kind) => setMessage({ kind, text }), reload, blurFaces);
+  /** Việc thêm ảnh đang chạy nền (xử lý, lưu, hiện ảnh). Trong lúc đó khóa các nút thêm ảnh. */
+  const [pending, setPending] = useState<PendingSamples | null>(null);
+  const isAdding = pending !== null;
+  /** Lớp của việc thêm ảnh gần nhất: để thông báo nổi nói "xong" cho đúng lớp sau khi `pending` đã về null. */
+  const [lastAddedTo, setLastAddedTo] = useState('');
+  if (pending && pending.className !== lastAddedTo) setLastAddedTo(pending.className);
+  const { upload: uploadFiles } = useImageUpload({ projectId, notify: (text, kind) => setMessage({ kind, text }), reload, blurFaces, onPending: setPending });
+  /**
+   * Các lần thêm ảnh chạy LẦN LƯỢT: nút đã khóa trong lúc chạy, nhưng lần chọn tệp lọt vào đúng lúc việc trước
+   * sắp xong (ảnh đã hiện, trạng thái chờ chưa tắt) thì xếp hàng chạy sau, không bị bỏ qua âm thầm.
+   */
+  const uploadQueue = useRef<Promise<void>>(Promise.resolve());
+  const upload = (cls: ClassRecord, files: File[], split: Split) => {
+    const job = uploadQueue.current.then(async () => {
+      setMessage(null);
+      // Đếm số ảnh hiện có lúc BẮT ĐẦU chạy (lần trước có thể vừa thêm ảnh vào cùng lớp).
+      await uploadFiles(cls, files, split, (await dataset.listSamples(projectId)).filter((s) => s.classId === cls.id).length);
+    });
+    uploadQueue.current = job.catch(() => undefined);
+    return job;
+  };
 
   const byClass = useMemo(() => {
     const map = new Map<string, SampleRecord[]>(classes.map((c) => [c.id, []]));
@@ -165,11 +187,12 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
     const faces = webcamFaces.current;
     setWebcam(null);
     if (!target || images.length === 0) return;
+    setPending({ classId: target.cls.id, className: target.cls.name, phase: 'saving', done: 0, total: images.length });
     void run(async () => {
       await dataset.addSamples(images.map((image) => ({ projectId, classId: target.cls.id, split: target.split, source: 'webcam' as const, image })));
       const added = t('project.upload.added', { count: images.length, name: target.cls.name, split: t(`project.class.${target.split}`) });
       return blurFaces ? `${added} ${faceBlurSummary(t, faces, images.length)}` : added;
-    });
+    }).finally(() => setPending(null));
   };
 
   /**
@@ -213,7 +236,7 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
       webcamFaces.current = 0;
       setWebcam({ cls, split: 'train' });
     },
-    upload: (cls, files) => void upload(cls, files, 'train', byClass.get(cls.id)?.length ?? 0).catch(logActionError),
+    upload: (cls, files) => void upload(cls, files, 'train').catch(logActionError),
     deleteSample: (sample) => deleteSample(sample, true),
   };
 
@@ -236,14 +259,19 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
 
       <StepBar targets={IMAGE_STEP_TARGETS} />
 
-      {(message || progress) && (
+      {message && (
         <p
-          role={message?.kind === 'error' ? 'alert' : 'status'}
-          className={`rounded border p-3 text-sm ${message?.kind === 'error' ? 'border-danger text-danger' : 'border-rule bg-surface'}`}
+          role={message.kind === 'error' ? 'alert' : 'status'}
+          className={`rounded border p-3 text-sm ${message.kind === 'error' ? 'border-danger text-danger' : 'border-rule bg-surface'}`}
         >
-          {progress ? t('project.upload.processing', progress) : message?.text}
+          {message.text}
         </p>
       )}
+      <BusyToast
+        busyText={pending ? t('project.pending.toast', { name: pending.className, status: pendingText(t, pending) }) : null}
+        doneText={message ? t(message.kind === 'error' ? 'project.pending.failed' : 'project.pending.done', { name: lastAddedTo }) : null}
+        isError={message?.kind === 'error'}
+      />
 
       <StepDetails
         quick={
@@ -255,10 +283,11 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
               webcamFaces.current = 0;
               setWebcam({ cls: c, split: 'train' });
             }}
-            onUpload={(c, files) => upload(c, [...files], 'train', byClass.get(c.id)?.length ?? 0).catch(logActionError)}
+            onUpload={(c, files) => upload(c, [...files], 'train').catch(logActionError)}
             onAddClass={() => addNextClass().catch(logActionError)}
             onRename={renameClass}
             isCapturing={webcam !== null}
+            pending={pending}
           />
         }
       >
@@ -291,7 +320,9 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
               cls={cls}
               markerIndex={i}
               samples={byClass.get(cls.id) ?? []}
-              onUpload={(c, files, split) => void upload(c, files, split, byClass.get(c.id)?.length ?? 0)}
+              pending={pending?.classId === cls.id ? pending : null}
+              isAdding={isAdding}
+              onUpload={(c, files, split) => void upload(c, files, split).catch(logActionError)}
               onWebcam={(c, split) => {
                 webcamFaces.current = 0;
                 setWebcam({ cls: c, split });
