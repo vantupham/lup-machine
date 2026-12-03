@@ -4,6 +4,13 @@
 
 ## [Chưa phát hành]
 
+### Thêm (HTML tạo sẵn cho từng trang: máy tìm kiếm và mạng xã hội đọc được)
+
+- Lúc build sinh `index.html` riêng cho 21 trang công khai (trang chủ, 6 mục, 4 bài học + 4 phiếu bài tập, 6 thuật toán): tiêu đề và mô tả riêng, `canonical`, Open Graph, Twitter Card (`@lupmachine`), JSON-LD (tổ chức + các kênh @lupmachine, ứng dụng giáo dục miễn phí, breadcrumb, tài nguyên học tập CC BY 4.0) và `<noscript>` có nội dung + liên kết. GitHub Pages trả các trang này với mã 200 nên Google lập chỉ mục được.
+- Tiêu đề tab và mô tả đổi theo trang khi chuyển trang trong ứng dụng (cả tiếng Anh).
+- Trang dự án của học sinh không có HTML riêng, vẫn đi qua `404.html` có `noindex`.
+- Lõi: `src/app/seo/` (`publicPages`, `renderPageHtml`, `jsonLdFor`, `usePageMeta`), chữ SEO ở `seo.*` trong vi/en.json, plugin `build/prerender.ts` (nạp mã qua `runnerImport`).
+
 ### Đổi (URL thật cho từng trang, đường dẫn tiếng Việt)
 
 - Bỏ dạng `…/lupmachine/#/…`: mỗi trang có địa chỉ riêng để máy tìm kiếm lập chỉ mục và chia sẻ đúng trang. Đường dẫn mới: `/bai-hoc`, `/bai-hoc/:id/phieu-bai-tap`, `/thu-nghiem/:thuat-toan` (`knn`, `cay-quyet-dinh`, `hoi-quy-tuyen-tinh`, `gradient-descent`, `phan-cum-k-means`, `mang-no-ron`), `/gioi-thieu`; `/studio`, `/giao-vien`, `/dao-duc` giữ nguyên.

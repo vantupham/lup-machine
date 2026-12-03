@@ -3270,5 +3270,50 @@
     "stepExplorer": "Xem phép tính: một bước học từ đầu đến cuối",
     "cosine": "Độ giống: {{sim}}. Xem phép tính",
     "score": "Xem phép tính: các con số cộng thành điểm"
+  },
+  "seo": {
+    "siteName": "LUP Machine",
+    "titleTemplate": "{{title}} – LUP Machine",
+    "breadcrumbHome": "Trang chủ",
+    "noscript": "LUP Machine cần bật JavaScript để chạy.",
+    "home": {
+      "title": "LUP Machine – Tự dạy máy học ngay trên trình duyệt",
+      "summary": "Phòng thí nghiệm AI miễn phí cho học sinh: dạy máy nhận ra ảnh, âm thanh, cử chỉ, câu chữ và xem từng bước máy học. Không cần tài khoản, dữ liệu ở lại trên máy."
+    },
+    "studio": {
+      "title": "Mô hình: dạy máy nhận ra ảnh, âm thanh, cử chỉ, văn bản",
+      "summary": "Tạo dự án học máy không cần lập trình: thu dữ liệu bằng camera, micro hoặc tệp, rồi huấn luyện và kiểm tra mô hình ngay trên trình duyệt."
+    },
+    "lessons": {
+      "title": "Bài học AI cho học sinh: giáo án và phiếu bài tập",
+      "summary": "Bài học trí tuệ nhân tạo có mục tiêu, các bước làm, câu hỏi dự đoán, câu hỏi kiểm tra nhanh và phiếu bài tập in được. Nội dung theo giấy phép CC BY 4.0."
+    },
+    "lesson": {
+      "summary": "{{summary}} Bài học {{minutes}} phút, có phiếu bài tập in được."
+    },
+    "worksheet": {
+      "title": "Phiếu bài tập: {{title}}",
+      "summary": "Phiếu bài tập in khổ A4 cho bài \"{{title}}\": bản học sinh để điền và bản giáo viên có số liệu mẫu."
+    },
+    "playground": {
+      "title": "Thuật toán học máy trực quan: k-NN, cây quyết định, k-means",
+      "summary": "Sáu thuật toán học máy cơ bản chạy từng bước trên dữ liệu 2 chiều: k-NN, cây quyết định, hồi quy tuyến tính, gradient descent, k-means và mạng nơ-ron."
+    },
+    "algo": {
+      "title": "{{name}}: minh họa trực quan từng bước",
+      "summary": "{{intro}} Chạy thử từng bước ngay trên trình duyệt."
+    },
+    "ethics": {
+      "title": "Đạo đức AI cho học sinh: thí nghiệm thiên lệch dữ liệu",
+      "summary": "Tự làm thí nghiệm để thấy dữ liệu thiếu có thể khiến AI làm kém với một nhóm, tìm hiểu dữ liệu đi đâu và thảo luận các tình huống thật."
+    },
+    "teacher": {
+      "title": "Góc giáo viên: giao bài và chấm bài AI không cần tài khoản",
+      "summary": "Tạo gói bài tập, gửi học sinh qua Zalo, Drive hay USB, nhận bài nộp, chấm theo rubric và xuất bảng điểm Excel. Không cần tài khoản, không máy chủ."
+    },
+    "about": {
+      "title": "Giới thiệu và quyền riêng tư",
+      "summary": "LUP Machine chạy hoàn toàn trên trình duyệt: không máy chủ nhận dữ liệu, không cookie theo dõi, không công cụ phân tích. Mã nguồn mở, nội dung bài học CC BY 4.0."
+    }
   }
 }
