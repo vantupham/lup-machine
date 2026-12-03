@@ -58,7 +58,8 @@ test('Studio bảng số, Khám phá: bảng Iris ở cột 1, huấn luyện nh
   await expect(quick.getByLabel('Máy cần đoán cột')).toHaveValue('Loài');
 
   await quick.getByRole('button', { name: 'Huấn luyện nhanh' }).click();
-  await expect(quick.getByRole('list', { name: 'Các chặng huấn luyện' }).getByText('Máy học: Cây quyết định')).toContainText('(đang làm)');
+  // Chặng chỉ "đang làm" 500 ms: hỏi mỗi 50 ms (mặc định Playwright giãn tới 1 s nên dễ bỏ lỡ).
+  await expect.poll(() => quick.getByRole('list', { name: 'Các chặng huấn luyện' }).getByText('Máy học: Cây quyết định').textContent(), { intervals: [50] }).toContain('(đang làm)');
   await expect(quick.getByText(/^Xong\. Máy đoán đúng \d+% mẫu Kiểm tra\.$/)).toBeVisible({ timeout: 10_000 });
 
   await quick.getByRole('button', { name: 'Thử một dòng Kiểm tra' }).click();

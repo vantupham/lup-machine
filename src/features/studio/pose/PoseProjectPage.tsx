@@ -24,6 +24,7 @@ import { StepDetails } from '../StepDetails';
 import { useVectorModel } from '../quick/useVectorModel';
 import { usePoseData } from './usePoseData';
 import { PoseQuickWorkspace } from './quick/PoseQuickWorkspace';
+import { TermText } from '@/ui/term/TermText';
 
 /** Id tiêu đề 6 bước trên trang, cho thanh các bước. */
 const STEP_TARGETS = studioStepTargets('pose');
@@ -94,7 +95,7 @@ export function PoseProjectPage({ projectId }: { readonly projectId: string }) {
           <ModelCardLink projectId={projectId} />
           <NotebookPrintLink projectId={projectId} />
         </div>
-        <p className="max-w-3xl text-muted">{t('pose.lead')}</p>
+        <p className="max-w-3xl text-muted"><TermText text={t('pose.lead')} /></p>
       </header>
 
       <StepBar targets={STEP_TARGETS} />

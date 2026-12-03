@@ -17,7 +17,7 @@ async function extractAndTrain(page: Page): Promise<void> {
   await page.getByRole('button', { name: /Biến ảnh thành vector \(48 ảnh/ }).click();
   await expect(page.getByText('Tất cả ảnh đã có vector đặc trưng.')).toBeVisible({ timeout: 120_000 });
   await page.getByRole('button', { name: /^(Bắt đầu huấn luyện|Huấn luyện lại)$/ }).click();
-  await expect(page.getByText('Xong 50 epoch.')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('Xong 50 lượt học.')).toBeVisible({ timeout: 60_000 });
 }
 
 // ── Số liệu mẫu trên bản giáo viên của phiếu bài tập ──────────────────────────────
@@ -99,7 +99,7 @@ test('bài 3 "AI học nhầm": mô hình học theo nền — điểm Huấn lu
   expect(dialogs).toHaveLength(1);
   expect(dialogs[0]).toContain('đề thi');
   await page.getByRole('button', { name: /^(Bắt đầu huấn luyện|Huấn luyện lại)$/ }).click();
-  await expect(page.getByText('Xong 50 epoch.')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('Xong 50 lượt học.')).toBeVisible({ timeout: 60_000 });
   const fixed = await scores(page);
   console.warn(`[sau khi sửa] Huấn luyện ${fixed.train}% / Kiểm tra ${fixed.test}%`);
   test.info().annotations.push({ type: 'scores', description: `bẫy: ${trap.train}/${trap.test} → sau khi sửa: ${fixed.train}/${fixed.test}` });
@@ -126,7 +126,7 @@ test('bộ "Tròn, vuông, tam giác": ảnh vẽ đúng và mô hình học đ�
   await page.getByRole('button', { name: /Biến ảnh thành vector \(72 ảnh/ }).click();
   await expect(page.getByText('Tất cả ảnh đã có vector đặc trưng.')).toBeVisible({ timeout: 120_000 });
   await page.getByRole('button', { name: 'Bắt đầu huấn luyện' }).click();
-  await expect(page.getByText('Xong 50 epoch.')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('Xong 50 lượt học.')).toBeVisible({ timeout: 60_000 });
   const { test: testScore } = await scores(page);
   test.info().annotations.push({ type: 'scores', description: `kiểm tra: ${testScore}%` });
   expect(testScore).toBeGreaterThanOrEqual(60);
@@ -148,7 +148,7 @@ test('bài 4 "AI làm bác sĩ cây trồng": mọi khẳng định của bài �
   await page.getByRole('button', { name: /Biến ảnh thành vector \(90 ảnh/ }).click();
   await expect(page.getByText('Tất cả ảnh đã có vector đặc trưng.')).toBeVisible({ timeout: 120_000 });
   await page.getByRole('button', { name: 'Bắt đầu huấn luyện' }).click();
-  await expect(page.getByText('Xong 50 epoch.')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('Xong 50 lượt học.')).toBeVisible({ timeout: 60_000 });
 
   // Bước 3: quá khớp — Huấn luyện ~100%, Kiểm tra quanh 70–80%, có cảnh báo; học lâu hơn không giúp.
   const finalTest = await pct('score-test');
@@ -229,7 +229,7 @@ test('bài 2: số liệu mẫu (bản đồ, điểm theo epoch, ma trận epoc
   expect(Math.abs(kept - num(recordOf(lessonTraining, 'fields').answers![0]!))).toBeLessThanOrEqual(1);
 
   await page.getByRole('button', { name: 'Bắt đầu huấn luyện' }).click();
-  await expect(page.getByText('Xong 50 epoch.')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('Xong 50 lượt học.')).toBeVisible({ timeout: 60_000 });
   const epochs = recordOf(lessonTraining, 'table', (r) => r.rows.includes('5'));
   const slider = page.getByRole('slider', { name: /phát lại/i });
   for (const [i, epoch] of epochs.rows.entries()) {
@@ -242,9 +242,9 @@ test('bài 2: số liệu mẫu (bản đồ, điểm theo epoch, ma trận epoc
 
   // Thí nghiệm nhỏ: 3 epoch (chế độ Chuyên sâu).
   await page.locator('label', { has: page.getByRole('radio', { name: /Chuyên sâu/ }) }).click();
-  await page.getByLabel('Số epoch').fill('3');
+  await page.getByLabel('Số lượt học (epoch)').fill('3');
   await page.getByRole('button', { name: /^(Bắt đầu huấn luyện|Huấn luyện lại)$/ }).click();
-  await expect(page.getByText('Xong 3 epoch.')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('Xong 3 lượt học.')).toBeVisible({ timeout: 60_000 });
   const short = recordOf(lessonTraining, 'table', (r) => r.rows.includes('3')).answers![1]!;
   expect(Math.abs((await pctOf(page, 'score-train')) - num(short[0]!))).toBeLessThanOrEqual(1.9);
   expect(Math.abs((await pctOf(page, 'score-test')) - num(short[1]!))).toBeLessThanOrEqual(5.6);

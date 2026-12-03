@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNotebook } from '@/features/notebook/NotebookContext';
 import { Check, Lightbulb, Target } from '@/ui/icons';
 import { useModeStore } from '@/ui/mode-store';
+import { TermText } from '@/ui/term/TermText';
 import type { StepKey } from './StepBar';
 
 /**
@@ -32,7 +33,9 @@ function Row({ icon, label, text }: { readonly icon: ReactNode; readonly label: 
         <span aria-hidden="true" className="text-primary">{icon}</span>
         {label}:
       </dt>
-      <dd className="text-muted">{text}</dd>
+      <dd className="text-muted">
+        <TermText text={text} />
+      </dd>
     </div>
   );
 }

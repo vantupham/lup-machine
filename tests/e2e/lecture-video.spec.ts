@@ -11,7 +11,7 @@ async function createAndTrain(page: Page): Promise<void> {
   await page.getByRole('button', { name: /Biến ảnh thành vector \(90 ảnh/ }).click();
   await expect(page.getByText('Tất cả ảnh đã có vector đặc trưng.')).toBeVisible({ timeout: 120_000 });
   await page.getByRole('button', { name: 'Bắt đầu huấn luyện' }).click();
-  await expect(page.getByText('Xong 50 epoch.')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('Xong 50 lượt học.')).toBeVisible({ timeout: 60_000 });
 }
 
 /** Canvas không trống: có nhiều hơn một màu điểm ảnh. */

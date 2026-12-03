@@ -579,7 +579,7 @@
       "mapExactHint": "Vị trí mỗi chấm được tính đúng bằng phép chiếu tuyến tính PCA.",
       "mapKept": "Bản đồ giữ được {{percent}}% độ biến thiên của 1.280 chiều. Phần còn lại bị ẩn, nên hai chấm gần nhau trên bản đồ chưa chắc thật sự gần nhau.",
       "axis": "Trục {{n}} ({{percent}}%)",
-      "wrongLegend": "Vòng đỏ: mô hình đoán sai ảnh này (ở epoch đang chọn)",
+      "wrongLegend": "Vòng đỏ: mô hình đoán sai ảnh này (ở lượt học đang chọn)",
       "selected": "Ảnh đang chọn · lớp \"{{name}}\" · ngăn {{split}}",
       "vectorTitle": "1.280 con số đặc trưng của ảnh này",
       "vectorHint": "Mỗi ô là một con số: càng đậm càng lớn. Các số này đúng là dữ liệu đưa vào bước huấn luyện.",
@@ -599,18 +599,18 @@
         "slow": "Chậm",
         "step": "Từng bước"
       },
-      "epochs": "Số epoch",
+      "epochs": "Số lượt học (epoch)",
       "learningRate": "Tốc độ học",
-      "batchSize": "Batch size",
+      "batchSize": "Cỡ lô (batch size)",
       "start": "Bắt đầu huấn luyện",
       "restart": "Huấn luyện lại",
       "next": "Epoch tiếp theo",
       "finish": "Chạy hết",
-      "running": "Đang huấn luyện… epoch {{epoch}}/{{total}}",
-      "done": "Xong {{total}} epoch.",
+      "running": "Đang huấn luyện… lượt học {{epoch}}/{{total}}",
+      "done": "Xong {{total}} lượt học.",
       "invalid": "Tham số không hợp lệ.",
-      "replay": "Phát lại: epoch {{epoch}}",
-      "replayHint": "Kéo để xem mô hình ở từng thời điểm. Epoch 0 là lúc máy còn đoán bừa.",
+      "replay": "Phát lại: lượt học {{epoch}}",
+      "replayHint": "Kéo để xem mô hình ở từng thời điểm. Lượt 0 là lúc máy còn đoán bừa.",
       "chartAccuracy": "Độ chính xác (%)",
       "chartLoss": "Mất mát (loss): càng thấp càng tốt",
       "seriesTrain": "Tập Huấn luyện",
@@ -632,7 +632,7 @@
     "evaluate": {
       "title": "Đánh giá: máy đúng, sai ở đâu",
       "empty": "Huấn luyện ở bước 4 để xem kết quả.",
-      "atEpoch": "Kết quả tại epoch {{epoch}}",
+      "atEpoch": "Kết quả sau lượt học {{epoch}}",
       "trainScore": "Điểm trên bài đã học",
       "testScore": "Điểm trên bài chưa học",
       "trainHint": "Tập Huấn luyện",
@@ -649,8 +649,8 @@
       "cellEmpty": "Không có ảnh nào ở ô này.",
       "confidence": "{{percent}}% chắc chắn",
       "perClass": "Theo từng lớp",
-      "precision": "Precision",
-      "recall": "Recall",
+      "precision": "Gọi đúng (precision)",
+      "recall": "Nhận ra (recall)",
       "support": "Số ảnh",
       "precisionHint": "Trong các ảnh máy đoán là lớp này, bao nhiêu phần đúng",
       "recallHint": "Trong các ảnh thật sự thuộc lớp này, máy nhận ra bao nhiêu phần",
@@ -679,8 +679,8 @@
       "changedHint": "Ảnh hoặc lớp đã thay đổi sau lần chạy này nên không chạy lại đúng được.",
       "delete": "Xóa",
       "deleteLabel": "Xóa lần {{n}}",
-      "chartTitle": "Điểm Kiểm tra theo epoch của các lần đã chọn",
-      "chartTitleTrain": "Điểm Huấn luyện theo epoch của các lần đã chọn",
+      "chartTitle": "Điểm Kiểm tra theo lượt học của các lần đã chọn",
+      "chartTitleTrain": "Điểm Huấn luyện theo lượt học của các lần đã chọn",
       "run": "Lần {{n}}",
       "restored": "Đã khôi phục lần {{n}} bằng cách chạy lại với cùng seed {{seed}}.",
       "replaying": "Đang xem lại lần {{n}}.",
@@ -789,7 +789,7 @@
       "title": "Sử dụng: thử với ảnh mới",
       "lead": "Thử mô hình với ảnh nó chưa từng thấy, từ webcam hoặc tệp, để tìm chỗ nó còn sai.",
       "needModel": "Huấn luyện mô hình ở bước 4 để thử với ảnh mới.",
-      "atEpoch": "Đang dùng mô hình ở epoch {{epoch}} (giống bước 5).",
+      "atEpoch": "Đang dùng mô hình sau lượt học {{epoch}} (giống bước 5).",
       "startCamera": "Bật camera",
       "stopCamera": "Tắt camera",
       "freeze": "Dừng hình để giải thích",
@@ -900,7 +900,7 @@
       "planTitle": "So với lần #{{n}}, em đã đổi:",
       "noChange": "Chưa đổi gì so với lần #{{n}}. Cùng seed nên kết quả sẽ giống hệt.",
       "changes": {
-        "epochs": "số epoch {{from}} → {{to}}",
+        "epochs": "số lượt học {{from}} → {{to}}",
         "learningRate": "tốc độ học {{from}} → {{to}}",
         "batchSize": "batch size {{from}} → {{to}}",
         "trainCount": "ảnh Huấn luyện {{from}} → {{to}}",
@@ -2060,7 +2060,7 @@
     "observe": "Quan sát",
     "explain": "Giải thích",
     "label": "Ghi chép của em",
-    "placeholder": "Em thấy gì, và vì sao em nghĩ vậy?",
+    "placeholder": "Em thấy… Em nghĩ vì…",
     "image": {
       "data": {
         "observe": "Mỗi lớp có bao nhiêu ảnh? Ảnh trong cùng một lớp khác nhau ở điểm nào?",
@@ -2076,11 +2076,14 @@
       },
       "train": {
         "observe": "Độ chính xác và mất mát thay đổi thế nào qua các epoch?",
-        "explain": "Vì sao ở epoch 0 máy đoán gần như bừa?"
+        "explain": "Vì sao ở epoch 0 máy đoán gần như bừa?",
+        "observeExplore": "Qua các lượt học, đường điểm đúng và đường lỗi thay đổi thế nào?",
+        "explainExplore": "Vì sao lúc mới bắt đầu, máy đoán gần như bừa?"
       },
       "evaluate": {
         "observe": "Ô nào ngoài đường chéo có số lớn nhất? Bấm vào để xem ảnh.",
-        "explain": "Vì sao máy hay nhầm hai lớp đó với nhau?"
+        "explain": "Vì sao máy hay nhầm hai lớp đó với nhau?",
+        "observeExplore": "Trong bảng nhầm lẫn, ô nào ngoài đường chéo có số lớn nhất? Bấm vào để xem ảnh."
       },
       "use": {
         "observe": "Ảnh mới nào làm máy đoán sai hoặc không chắc chắn?",
@@ -2094,15 +2097,20 @@
       },
       "check": {
         "observe": "Trợ lý nhắc gì? Có đoạn nào quá nhỏ hoặc gần như im lặng không?",
-        "explain": "Đổi seed thì các mẫu Kiểm tra đổi theo. Vì sao điểm có thể khác đi?"
+        "explain": "Đổi seed thì các mẫu Kiểm tra đổi theo. Vì sao điểm có thể khác đi?",
+        "explainExplore": "Nếu chọn những đoạn khác làm đề thi (Kiểm tra), điểm có thể khác đi. Vì sao?"
       },
       "represent": {
         "observe": "Ảnh phổ mel của hai nhóm khác nhau ở dải tần nào, đoạn thời gian nào?",
-        "explain": "Vì sao máy dùng 160 con số thay vì toàn bộ dạng sóng?"
+        "explain": "Vì sao máy dùng 160 con số thay vì toàn bộ dạng sóng?",
+        "observeExplore": "Hình phổ của hai nhóm khác nhau ở chỗ nào: âm trầm hay cao, đầu hay cuối?",
+        "explainExplore": "Vì sao máy chỉ giữ 160 con số thay vì cả đoạn âm thanh?"
       },
       "train": {
         "observe": "Đổi loại mô hình hoặc tham số thì điểm Huấn luyện và điểm Kiểm tra thay đổi thế nào?",
-        "explain": "Vì sao k-NN không học trọng số mà vẫn đoán được?"
+        "explain": "Vì sao k-NN không học trọng số mà vẫn đoán được?",
+        "observeExplore": "Đổi cách học hoặc các nút chỉnh thì điểm Huấn luyện và điểm Kiểm tra thay đổi thế nào?",
+        "explainExplore": "Có cách học chỉ tìm đoạn giống nhất đã nghe. Vì sao cách đó vẫn đoán được?"
       },
       "evaluate": {
         "observe": "Nhóm nào hay bị nhầm với nhóm nào? Mô hình nghe vào vùng phổ nào?",
@@ -2120,15 +2128,20 @@
       },
       "check": {
         "observe": "Trợ lý nhắc gì về dữ liệu của em?",
-        "explain": "Đổi seed thì các mẫu Kiểm tra đổi theo. Vì sao điểm có thể khác đi?"
+        "explain": "Đổi seed thì các mẫu Kiểm tra đổi theo. Vì sao điểm có thể khác đi?",
+        "explainExplore": "Nếu chọn những mẫu khác làm đề thi (Kiểm tra), điểm có thể khác đi. Vì sao?"
       },
       "represent": {
         "observe": "Sau khi chuẩn hóa, tọa độ các khớp thay đổi ra sao?",
-        "explain": "Vì sao phải chuẩn hóa theo chiều dài thân hoặc cỡ bàn tay?"
+        "explain": "Vì sao phải chuẩn hóa theo chiều dài thân hoặc cỡ bàn tay?",
+        "observeExplore": "Sau khi quy về cùng cỡ người, tọa độ các khớp thay đổi ra sao?",
+        "explainExplore": "Vì sao phải quy về cùng cỡ người, dù người cao hay thấp, đứng xa hay gần?"
       },
       "train": {
         "observe": "Đổi loại mô hình hoặc tham số thì điểm Huấn luyện và điểm Kiểm tra thay đổi thế nào?",
-        "explain": "Vì sao k-NN không học trọng số mà vẫn đoán được?"
+        "explain": "Vì sao k-NN không học trọng số mà vẫn đoán được?",
+        "observeExplore": "Đổi cách học hoặc các nút chỉnh thì điểm Huấn luyện và điểm Kiểm tra thay đổi thế nào?",
+        "explainExplore": "Có cách học chỉ tìm tư thế giống nhất đã thấy. Vì sao cách đó vẫn đoán được?"
       },
       "evaluate": {
         "observe": "Nhóm nào hay bị nhầm? Mô hình dựa vào khớp nào nhiều nhất?",
@@ -2146,18 +2159,21 @@
       },
       "check": {
         "observe": "Trợ lý nhắc gì về dữ liệu? Các nhóm có số câu gần bằng nhau không?",
-        "explain": "Đổi seed thì các mẫu Kiểm tra đổi theo. Vì sao điểm có thể khác đi?"
+        "explain": "Đổi seed thì các mẫu Kiểm tra đổi theo. Vì sao điểm có thể khác đi?",
+        "explainExplore": "Nếu chọn những câu khác làm đề thi (Kiểm tra), điểm có thể khác đi. Vì sao?"
       },
       "represent": {
         "observe": "Âm tiết nào hay gặp ở mỗi nhóm? Âm tiết nào có TF-IDF cao trong câu đang xem?",
-        "explain": "Vì sao một từ xuất hiện ở mọi nhóm lại ít giúp phân biệt?"
+        "explain": "Vì sao một từ xuất hiện ở mọi nhóm lại ít giúp phân biệt?",
+        "observeExplore": "Âm tiết nào hay gặp ở mỗi nhóm? Âm tiết nào có con số lớn nhất trong câu đang xem?"
       },
       "train": {
         "observe": "Đổi loại mô hình hoặc tham số thì điểm Huấn luyện và điểm Kiểm tra thay đổi thế nào?",
-        "explain": "Mô hình chỉ đếm âm tiết. Vì sao nó vẫn đoán được câu thuộc nhóm nào?"
+        "explain": "Mô hình chỉ đếm âm tiết. Vì sao nó vẫn đoán được câu thuộc nhóm nào?",
+        "observeExplore": "Đổi cách học hoặc các nút chỉnh thì điểm Huấn luyện và điểm Kiểm tra thay đổi thế nào?"
       },
       "evaluate": {
-        "observe": "Câu Kiểm tra nào bị đoán sai? Từ đặc trưng của mỗi nhóm là gì?",
+        "observe": "Câu Kiểm tra nào bị đoán sai? Từ nổi bật của mỗi nhóm là gì?",
         "explain": "Vì sao những câu đó làm máy nhầm (mỉa mai, phủ định, từ lạ)?"
       },
       "use": {
@@ -2172,24 +2188,36 @@
       },
       "check": {
         "observe": "Em chọn cột nào để đoán, cột nào làm đặc trưng? Trợ lý nhắc gì?",
-        "explain": "Vì sao không nên dùng một cột chứa sẵn đáp án làm đặc trưng?"
+        "explain": "Vì sao không nên dùng một cột chứa sẵn đáp án làm đặc trưng?",
+        "observeExplore": "Em chọn cột nào để đoán, cột nào cho máy nhìn? Trợ lý nhắc gì?"
       },
       "represent": {
         "observe": "Trên bản đồ hai cột, các nhóm có tách nhau không?",
-        "explain": "Vì sao phải chuẩn hóa các cột trước khi đưa vào mô hình?"
+        "explain": "Vì sao phải chuẩn hóa các cột trước khi đưa vào mô hình?",
+        "explainExplore": "Vì sao phải đưa các cột về cùng thang đo, ví dụ cm và kg?"
       },
       "train": {
         "observe": "Đổi loại mô hình hoặc tham số thì điểm Huấn luyện và điểm Kiểm tra thay đổi thế nào?",
-        "explain": "Vì sao mô hình phức tạp hơn chưa chắc tốt hơn trên tập Kiểm tra?"
+        "explain": "Vì sao mô hình phức tạp hơn chưa chắc tốt hơn trên tập Kiểm tra?",
+        "observeExplore": "Đổi cách học hoặc các nút chỉnh thì điểm Huấn luyện và điểm Kiểm tra thay đổi thế nào?"
       },
       "evaluate": {
         "observe": "Mô hình sai nhiều nhất ở đâu? Cột nào quan trọng nhất?",
-        "explain": "Hệ số lớn có nghĩa là cột đó gây ra kết quả không? Vì sao?"
+        "explain": "Hệ số lớn có nghĩa là cột đó gây ra kết quả không? Vì sao?",
+        "explainExplore": "Một cột ảnh hưởng nhiều tới dự đoán thì có phải nó gây ra kết quả không? Vì sao?"
       },
       "use": {
         "observe": "Đổi một cột của dòng mới thì dự đoán thay đổi thế nào?",
         "explain": "Vì sao dự đoán cho một dòng rất khác dữ liệu Huấn luyện thì kém tin cậy?"
       }
+    },
+    "starters": {
+      "label": "Gợi ý mở đầu",
+      "items": [
+        "Em thấy…",
+        "Em nghĩ vì…",
+        "Em sẽ thử…"
+      ]
     }
   },
   "codeTrace": {
@@ -2995,7 +3023,7 @@
         "needs": "cần ít nhất 6 câu dùng được, từ 2 nhóm trở lên."
       },
       "train": {
-        "purpose": "Chọn cách học rồi để máy tìm từ đặc trưng mỗi nhóm.",
+        "purpose": "Chọn cách học rồi để máy tìm từ nổi bật của mỗi nhóm.",
         "done": "Đã bấm Huấn luyện và có kết quả mới nhất.",
         "needs": "cần ít nhất 6 câu dùng được, từ 2 nhóm trở lên."
       },
@@ -3070,6 +3098,162 @@
         "purpose": "Đứng trước camera để máy đoán, như khi dùng thật.",
         "done": "Em tìm được một tư thế làm máy phân vân.",
         "needs": "cần bấm Huấn luyện ở bước 4."
+      }
+    }
+  },
+  "glossary": {
+    "open": "Giải thích \"{{term}}\"",
+    "example": "Ví dụ",
+    "terms": {
+      "epoch": {
+        "match": "lượt học|epoch",
+        "name": "Lượt học (epoch)",
+        "def": "Một lần máy xem hết các ví dụ Huấn luyện rồi tự sửa.",
+        "example": "Như làm hết một quyển bài tập rồi chữa bài."
+      },
+      "loss": {
+        "match": "mất mát|loss",
+        "name": "Mất mát (loss)",
+        "def": "Con số đo máy đoán sai nhiều hay ít. Càng nhỏ càng tốt.",
+        "example": "Như số lỗi trong bài kiểm tra."
+      },
+      "learningRate": {
+        "match": "tốc độ học|learning rate",
+        "name": "Tốc độ học (learning rate)",
+        "def": "Mỗi lần sửa, máy chỉnh các con số nhiều hay ít.",
+        "example": "Bước quá dài dễ đi quá đích, bước quá ngắn thì lâu tới."
+      },
+      "batch": {
+        "match": "cỡ lô|batch size|batch",
+        "name": "Cỡ lô (batch size)",
+        "def": "Số ví dụ máy xem trước mỗi lần tự sửa.",
+        "example": "Chấm 8 bài rồi mới rút kinh nghiệm một lần."
+      },
+      "vector": {
+        "match": "vector",
+        "name": "Vector",
+        "def": "Một dãy con số mô tả một mẫu.",
+        "example": "Như phiếu ghi chiều cao, cân nặng, cỡ giày của một bạn."
+      },
+      "feature": {
+        "match": "đặc trưng",
+        "name": "Đặc trưng (feature)",
+        "def": "Một con số mô tả một đặc điểm của mẫu mà máy được nhìn.",
+        "example": "Với quả, đặc trưng có thể là màu, cỡ, độ tròn."
+      },
+      "seed": {
+        "match": "seed",
+        "name": "Seed",
+        "def": "Con số khởi đầu cho phép chia ngẫu nhiên, để lần sau chia lại vẫn y hệt.",
+        "example": "Như rút thăm theo cùng một thứ tự đã ghi sẵn."
+      },
+      "overfit": {
+        "match": "quá khớp|overfit",
+        "name": "Quá khớp (học thuộc)",
+        "def": "Máy nhớ đúng bài đã học nhưng làm kém bài mới.",
+        "example": "Như thuộc lòng đáp án mà không hiểu cách giải."
+      },
+      "confusion": {
+        "match": "ma trận nhầm lẫn",
+        "name": "Ma trận nhầm lẫn",
+        "def": "Bảng đếm mỗi lớp thật bị máy đoán thành lớp nào.",
+        "example": "Hàng là lớp thật, cột là máy đoán. Ô hàng \"mèo\", cột \"chó\": số ảnh mèo bị gọi là chó."
+      },
+      "precision": {
+        "match": "precision",
+        "name": "Gọi đúng (precision)",
+        "def": "Trong các lần máy gọi tên một lớp, bao nhiêu lần đúng.",
+        "example": "Máy gọi 10 ảnh là mèo, 8 ảnh đúng là mèo: 80%."
+      },
+      "recall": {
+        "match": "recall",
+        "name": "Nhận ra (recall)",
+        "def": "Trong các mẫu thật của một lớp, máy nhận ra bao nhiêu.",
+        "example": "Có 10 ảnh mèo, máy nhận ra 7: 70%."
+      },
+      "pca": {
+        "match": "PCA",
+        "name": "PCA",
+        "def": "Cách chiếu nhiều chiều xuống 2 chiều mà giữ được nhiều khác biệt nhất.",
+        "example": "Như chụp bóng một vật 3D lên tường từ góc rõ nhất."
+      },
+      "umap": {
+        "match": "UMAP",
+        "name": "UMAP",
+        "def": "Cách vẽ bản đồ đặt mẫu giống nhau gần nhau. Khoảng cách trên bản đồ không mang ý nghĩa chính xác.",
+        "example": "Như xếp chỗ ngồi theo nhóm bạn thân."
+      },
+      "cosine": {
+        "match": "cosine",
+        "name": "Độ giống cosine",
+        "def": "Đo hai dãy số có cùng hướng không: 1 là giống hệt, 0 là không liên quan.",
+        "example": "Hai bạn cùng thích và cùng ghét những món giống nhau."
+      },
+      "softmax": {
+        "match": "softmax",
+        "name": "Softmax",
+        "def": "Phép biến điểm của các lớp thành xác suất cộng lại bằng 100%.",
+        "example": "Điểm 5, 3, 2 thành khoảng 84%, 11%, 4%."
+      },
+      "logit": {
+        "match": "logit",
+        "name": "Logit",
+        "def": "Điểm thô máy chấm cho mỗi lớp, trước khi đổi thành xác suất.",
+        "example": "Như điểm thi chưa quy đổi."
+      },
+      "knn": {
+        "match": "k-NN",
+        "name": "k-NN (k láng giềng gần nhất)",
+        "def": "Tìm k mẫu đã học giống nhất rồi theo số đông.",
+        "example": "Hỏi 3 bạn ngồi gần nhất rồi chọn câu trả lời nhiều bạn nói."
+      },
+      "tfidf": {
+        "match": "TF-IDF",
+        "name": "TF-IDF",
+        "def": "Điểm của một từ: hay gặp trong câu này nhưng hiếm ở các câu khác thì cao.",
+        "example": "Từ \"ngon\" nói nhiều về câu khen hơn từ \"là\"."
+      },
+      "r2": {
+        "match": "R²",
+        "name": "R²",
+        "def": "Đo dự đoán sát số thật đến đâu: 1 là đúng hết, 0 là ngang đoán bằng trung bình.",
+        "example": "R² = 0,8: đoán khá sát. Âm là còn kém hơn đoán bằng trung bình."
+      },
+      "rmse": {
+        "match": "RMSE",
+        "name": "RMSE",
+        "def": "Sai số điển hình của dự đoán, cùng đơn vị với số cần đoán.",
+        "example": "RMSE 2 kg: thường đoán lệch khoảng 2 kg."
+      },
+      "normalize": {
+        "match": "chuẩn hóa",
+        "name": "Chuẩn hóa",
+        "def": "Đưa các con số về cùng một thang để so được với nhau.",
+        "example": "Đổi cm và kg về cùng thang trước khi so."
+      },
+      "neuralNet": {
+        "match": "mạng nơ-ron",
+        "name": "Mạng nơ-ron",
+        "def": "Nhiều lớp phép tính nối nhau, mỗi lớp biến các con số thành con số mới.",
+        "example": "Như dây chuyền nhiều trạm, mỗi trạm làm một việc nhỏ."
+      },
+      "mobilenet": {
+        "match": "MobileNetV2",
+        "name": "MobileNetV2",
+        "def": "Mạng nơ-ron đã học sẵn trên hơn một triệu ảnh, dùng để biến ảnh thành con số.",
+        "example": "Như một người đã xem rất nhiều ảnh, giúp ghi đặc điểm."
+      },
+      "mel": {
+        "match": "ảnh phổ mel|phổ mel",
+        "name": "Ảnh phổ mel",
+        "def": "Hình cho thấy âm trầm, âm cao to nhỏ thế nào theo thời gian.",
+        "example": "Như bản nhạc: dưới là nốt trầm, trên là nốt cao."
+      },
+      "threshold": {
+        "match": "ngưỡng tin cậy",
+        "name": "Ngưỡng tin cậy",
+        "def": "Mức chắc chắn tối thiểu để máy dám trả lời.",
+        "example": "Chỉ giơ tay khi chắc từ 80% trở lên."
       }
     }
   }

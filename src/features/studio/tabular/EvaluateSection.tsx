@@ -8,6 +8,7 @@ import { TreeDiagram } from '@/features/playground/tree/TreeDiagram';
 import { growthOrder } from '@/features/playground/tree/tree-view';
 import { colorFor } from '@/features/studio/image/lab/class-style';
 import { ExactBadge } from '@/ui/ExactBadge';
+import { TermText } from '@/ui/term/TermText';
 
 const OVERFIT_GAP = 0.1;
 
@@ -126,7 +127,7 @@ export function EvaluateSection({ evaluation, trained, data }: { readonly evalua
               <Stat label={t('playground.common.testAccuracy')} value={evaluation.test.accuracy === null ? '—' : formatPercent(evaluation.test.accuracy)} />
             </dl>
             {evaluation.train.accuracy !== null && evaluation.test.accuracy !== null && evaluation.train.accuracy - evaluation.test.accuracy > OVERFIT_GAP && (
-              <p className="border-l-4 border-warning pl-2 text-sm" role="note">{t('tabular.evaluate.overfit')}</p>
+              <p className="border-l-4 border-warning pl-2 text-sm" role="note"><TermText text={t('tabular.evaluate.overfit')} /></p>
             )}
             <ConfusionTable matrix={evaluation.test.confusion} classNames={data.classNames} />
           </>
@@ -138,7 +139,7 @@ export function EvaluateSection({ evaluation, trained, data }: { readonly evalua
               <Stat label={t('tabular.evaluate.rmseTrain')} value={formatNumber(evaluation.train.mse === null ? null : Math.sqrt(evaluation.train.mse), 1)} />
               <Stat label={t('tabular.evaluate.rmseTest')} value={formatNumber(evaluation.test.mse === null ? null : Math.sqrt(evaluation.test.mse), 1)} />
             </dl>
-            <p className="text-xs text-muted">{t('tabular.evaluate.regressionHint', { target: data.target })}</p>
+            <p className="text-xs text-muted"><TermText text={t('tabular.evaluate.regressionHint', { target: data.target })} /></p>
             {data.test.y.length > 0 && (
               <Plot2d
                 label={t('tabular.evaluate.predVsTrue')}

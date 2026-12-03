@@ -36,6 +36,7 @@ import { NotebookProvider } from '@/features/notebook/NotebookContext';
 import type { ImproveActions } from './lab/improve-actions';
 import { StepNotebook } from '@/features/notebook/StepNotebook';
 import { StepIntro } from '@/features/studio/StepIntro';
+import { TermText } from '@/ui/term/TermText';
 
 /** Lớp phân biệt bằng cả ký hiệu, không chỉ màu (thân thiện người mù màu). */
 export const SPLIT_SEED = 42;
@@ -262,7 +263,7 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
         <section aria-labelledby="data-title" data-step-done={dataReady ? 'true' : undefined} className="space-y-4">
           <div>
             <h2 id="data-title" className="flex items-center gap-3 text-2xl font-semibold"><StepNumber n={1} />{t('project.data.title')}</h2>
-            <p className="max-w-2xl text-sm text-muted">{t('project.data.lead')}</p>
+            <p className="max-w-2xl text-sm text-muted"><TermText text={t('project.data.lead')} /></p>
           </div>
           <StepIntro step="data" />
           <DataJourney classCount={classes.length} samples={samples} />

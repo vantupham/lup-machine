@@ -4,6 +4,7 @@ import { thresholdCurve } from '@/core/ml/explain';
 import { LineChart } from './LineChart';
 import type { SamplePrediction } from './lab-data';
 import { Info } from '@/ui/icons';
+import { TermText } from '@/ui/term/TermText';
 
 const CURVE_STEPS = Array.from({ length: 20 }, (_, i) => i / 20); // 0, 0.05, …, 0.95
 
@@ -26,7 +27,7 @@ export function ThresholdPanel({ predictions }: ThresholdPanelProps) {
   return (
     <section aria-labelledby="threshold-title" className="space-y-3">
       <h3 id="threshold-title" className="font-semibold">{t('project.threshold.title')}</h3>
-      <p className="max-w-2xl text-xs text-muted">{t('project.threshold.lead')}</p>
+      <p className="max-w-2xl text-xs text-muted"><TermText text={t('project.threshold.lead')} /></p>
       <label className="block max-w-md text-sm">
         <span className="font-medium">{t('project.threshold.label', { percent: pct(threshold) })}</span>
         <input type="range" min={0} max={0.95} step={0.05} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="mt-1 block w-full" />
@@ -54,7 +55,7 @@ export function ThresholdPanel({ predictions }: ThresholdPanelProps) {
           ]}
         />
       </div>
-      <p className="max-w-2xl text-xs text-muted"><Info /> {t('project.threshold.tradeoff')}</p>
+      <p className="max-w-2xl text-xs text-muted"><Info /> <TermText text={t('project.threshold.tradeoff')} /></p>
     </section>
   );
 }

@@ -81,7 +81,7 @@ test('quy trình đầy đủ với MobileNetV2 thật: dữ liệu → biểu d
   await expect(page.getByTestId('feature-strip').locator('rect')).toHaveCount(1280);
 
   await page.getByRole('button', { name: 'Bắt đầu huấn luyện' }).click();
-  await expect(page.getByText('Xong 50 epoch.')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('Xong 50 lượt học.')).toBeVisible({ timeout: 60_000 });
   const testScore = Number((await page.getByTestId('score-test').textContent())?.replace(',', '.').replace(/[^\d.]/g, ''));
   expect(testScore).toBeGreaterThanOrEqual(75);
 
