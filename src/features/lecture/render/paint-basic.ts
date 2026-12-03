@@ -2,6 +2,9 @@ import { DISPLAY, drawLines, ease, fitOneLine, font, wrapToWidth } from './canva
 import { classColor, VIDEO_COLORS as C } from './palette';
 import { formatNumber, formatPercent, imageSource, type Painter } from './paint-env';
 import type { FrameLayout, Rect } from './frame-layout';
+import { drawQr, qrDrawSize } from './qr';
+import { KARAOKE_SAFE_ZONE } from './karaoke';
+import { absoluteUrl, SOCIAL_HANDLE } from '@/app/seo/site';
 
 const K = 'lecture.canvas';
 
@@ -352,24 +355,41 @@ export const paintCover: Painter<'cover'> = (ctx, visual, rect, progress, env) =
   const afterMadeWith = drawLines(ctx, madeWith, cx, footerTop - (madeWith.length - 1) * fonts.body * 1.3, fonts.body * 1.3);
   ctx.font = font(fonts.small, 600);
   ctx.fillStyle = C.primary;
-  ctx.fillText(fitOneLine(ctx, env.t(`${K}.outroUrl`), area.w), cx, afterMadeWith + fonts.small * 0.4);
+  ctx.fillText(fitOneLine(ctx, `${env.t(`${K}.outroUrl`)} · ${SOCIAL_HANDLE}`, area.w), cx, afterMadeWith + fonts.small * 0.4);
   ctx.textAlign = 'left';
 };
 
-export const paintOutro: Painter<'outro'> = (ctx, _visual, rect, progress, env) => {
+/** Mã QR ở cảnh cuối dẫn về trang chủ (đường link github.io dài, người xem video khó gõ lại). */
+export const OUTRO_QR_URL = absoluteUrl('/');
+
+/**
+ * Bản ngắn: khối link + mã QR nằm giữa hai mốc này (tỉ lệ chiều cao): dưới thanh trên cùng của TikTok/Reels,
+ * trên vùng phụ đề karaoke (tối đa 3 dòng).
+ */
+const CAPTION_SAFE_TOP = 0.1;
+const CAPTION_SAFE_BOTTOM = KARAOKE_SAFE_ZONE.bottom - 0.24;
+
+export const paintOutro: Painter<'outro'> = (ctx, visual, rect, progress, env) => {
   const { fonts } = env.layout;
   ctx.globalAlpha = ease(progress, 0, 0.3);
-  const area = { x: rect.x + rect.w * 0.08, y: rect.y, w: rect.w * 0.84, h: rect.h };
+  const area = visual.captionSafe
+    ? { x: rect.x + rect.w * 0.08, y: rect.y + rect.h * CAPTION_SAFE_TOP, w: rect.w * 0.84, h: rect.h * (CAPTION_SAFE_BOTTOM - CAPTION_SAFE_TOP) }
+    : { x: rect.x + rect.w * 0.08, y: rect.y, w: rect.w * 0.84, h: rect.h };
+  const cx = area.x + area.w / 2;
   ctx.font = font(Math.round(fonts.title * 1.4), 700, DISPLAY);
-  const lines = wrapToWidth(ctx, env.t(`${K}.outro`), area.w);
+  // Bản ngắn: phụ đề đã đọc lời mời, không vẽ lại tiêu đề lớn.
+  const lines = visual.captionSafe ? [] : wrapToWidth(ctx, env.t(`${K}.outro`), area.w);
   const lineH = fonts.title * 1.9;
-  const blockH = lines.length * lineH + fonts.body * 3;
-  const top = area.y + (area.h - blockH) / 2;
-  ctx.fillStyle = C.primary;
-  ctx.fillRect(area.x + area.w / 2 - fonts.title, top - fonts.body * 1.5, fonts.title * 2, Math.max(4, fonts.small * 0.3));
+  const qrSize = Math.min(area.w * 0.5, visual.captionSafe ? area.h * 0.6 : rect.h * 0.3);
+  const blockH = lines.length * lineH + fonts.body * 2.6 + qrSize + fonts.body * 2.4;
+  const top = area.y + Math.max(fonts.body * 2, (area.h - blockH) / 2);
   ctx.textAlign = 'center';
+  if (lines.length > 0) {
+    ctx.fillStyle = C.primary;
+    ctx.fillRect(cx - fonts.title, top - fonts.body * 1.5, fonts.title * 2, Math.max(4, fonts.small * 0.3));
+  }
   ctx.fillStyle = C.ink;
-  const below = drawLines(ctx, lines, area.x + area.w / 2, top, lineH);
+  const below = lines.length > 0 ? drawLines(ctx, lines, cx, top, lineH) : top - fonts.body;
   // Link đầy đủ: thu nhỏ chữ cho vừa bề ngang khung dọc, không cắt mất ký tự nào.
   const url = env.t(`${K}.outroUrl`);
   let urlSize = fonts.body;
@@ -377,7 +397,14 @@ export const paintOutro: Painter<'outro'> = (ctx, _visual, rect, progress, env) 
   while (urlSize > 12 && ctx.measureText(url).width > area.w) ctx.font = font(--urlSize, 600);
   ctx.fillStyle = C.primary;
   ctx.textBaseline = 'top';
-  ctx.fillText(url, area.x + area.w / 2, below + fonts.body);
+  ctx.fillText(url, cx, below + fonts.body);
+  // Mã QR + lời mời quét + tài khoản mạng xã hội.
+  const qrTop = below + fonts.body * 2.6;
+  const side = qrDrawSize(OUTRO_QR_URL, qrSize);
+  const drawn = drawQr(ctx, OUTRO_QR_URL, cx - side / 2, qrTop, qrSize, { dark: C.ink, light: '#ffffff' });
+  ctx.font = font(fonts.small, 600);
+  ctx.fillStyle = C.ink;
+  ctx.fillText(fitOneLine(ctx, `${env.t(`${K}.outroScan`)} · ${SOCIAL_HANDLE}`, area.w), cx, qrTop + drawn + fonts.small * 0.6);
   ctx.globalAlpha = 1;
   ctx.textAlign = 'left';
 };

@@ -31,6 +31,8 @@ describe('buildShortLecture', () => {
     const short = buildShortLecture(full(), vi, 'vi')!;
     expect(short.format).toBe('short');
     expect(short.scenes.map((s) => s.visual.kind)).toEqual(['title', 'data', 'pixels', 'training', 'cam', 'odd-image', 'outro']);
+    // Cảnh kết có phụ đề karaoke: link + mã QR đặt trên vùng phụ đề (không bị che).
+    expect(short.scenes.at(-1)!.visual).toEqual({ kind: 'outro', captionSafe: true });
     // (Kịch bản thử không có bìa; kịch bản thật có bìa đầu: xem test riêng.)
     const text = short.scenes.map((s) => s.lines.map((l) => l.display).join(' '));
     expect(text[0]).toBe('Máy tính có tự phân biệt được Lá khỏe, Gỉ sắt và Đốm góc không? Cùng xem nhé.');

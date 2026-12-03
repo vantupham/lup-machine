@@ -2869,7 +2869,7 @@
       "postTitle": "{{name}}: máy tính có tự phân biệt được {{classes}} không?",
       "postBody": "Video làm bằng LUP Machine: tự dạy máy nhận ra ảnh ngay trên trình duyệt, xem từng bước máy học.",
       "postLink": "Tự thử tại: {{url}}",
-      "hashtags": "#AI #HocMay #TriTueNhanTao #STEM #LUPMachine",
+      "hashtags": "#LUPMachine #HocMay #TriTueNhanTao #STEM",
       "creditsHeading": "Ghi công (ảnh và giọng máy dùng theo giấy phép mở):",
       "checklistTitle": "Kiểm tra trước khi đăng",
       "checkFaces": "Khuôn mặt trong ảnh đã được làm mờ tự động.",
@@ -2880,7 +2880,11 @@
       },
       "checklistNote": "Đánh dấu đủ các mục trên để xuất bản ngắn.",
       "changes": "Thay đổi so với bản gốc: ảnh được cắt vuông và làm mờ khuôn mặt; giọng máy là mô hình Piper đã lượng tử hóa (và nâng cao độ nếu dùng kiểu trẻ em).",
-      "exportBlocked": "Đánh dấu danh sách \"Kiểm tra trước khi đăng\" bên dưới để xuất bản ngắn."
+      "exportBlocked": "Đánh dấu danh sách \"Kiểm tra trước khi đăng\" bên dưới để xuất bản ngắn.",
+      "follow": "Theo dõi @lupmachine để xem thêm thí nghiệm AI.",
+      "chaptersHeading": "Mốc thời gian (dán vào mô tả YouTube):",
+      "chapterIntro": "Mở đầu",
+      "chapterEnd": "Tổng kết"
     },
     "canvas": {
       "brand": "Video bài giảng LUP Machine",
@@ -2962,7 +2966,8 @@
       },
       "coverBrand": "LUP Machine",
       "coverTagline": "Video bài giảng: dạy máy nhận biết ảnh",
-      "coverMadeWith": "Thực hiện với LUP Machine · Học AI qua dự án thật"
+      "coverMadeWith": "Thực hiện với LUP Machine · Học AI qua dự án thật",
+      "outroScan": "Quét mã để tự thử"
     },
     "panel": {
       "open": "Video bài giảng",

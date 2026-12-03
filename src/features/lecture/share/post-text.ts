@@ -1,10 +1,12 @@
 /**
  * Bài đăng gợi ý kèm video (tệp .txt để dán vào TikTok, Facebook, YouTube): tiêu đề, mô tả ngắn, đường link,
- * thẻ hashtag và ĐẦY ĐỦ ghi công (ảnh CC BY, giọng máy) — trên video chỉ có dòng ghi công ngắn.
+ * lời mời theo dõi @lupmachine, hashtag (#LUPMachine đứng đầu), mốc thời gian YouTube và ĐẦY ĐỦ ghi công (ảnh CC BY, giọng máy) — trên video chỉ có dòng ghi công ngắn.
  */
 import type { TFunction } from 'i18next';
 import type { ImageCredit } from '@/storage/db';
 import { uniqueCredits, type LectureScript } from '../lecture-script';
+import type { LectureTimeline } from '../script-timeline';
+import { chaptersText, youtubeChapters } from './youtube-chapters';
 
 /** Link giấy phép Creative Commons suy từ tên ("CC BY 4.0", "CC BY-SA 2.0") khi nguồn ảnh không ghi link. */
 export function licenseLink(credit: ImageCredit): string {
@@ -23,9 +25,11 @@ export interface PostInput {
   readonly projectName: string;
   readonly classNames: readonly string[];
   readonly script: LectureScript;
+  /** Có dòng thời gian thì thêm mốc thời gian cho mô tả YouTube (bài giảng đầy đủ). */
+  readonly timeline?: LectureTimeline;
 }
 
-export function buildPostText(t: TFunction, language: string, { projectName, classNames, script }: PostInput): string {
+export function buildPostText(t: TFunction, language: string, { projectName, classNames, script, timeline }: PostInput): string {
   const classes = new Intl.ListFormat(language, { type: 'conjunction' }).format(classNames);
   const credits = allCredits(script);
   const lines = [
@@ -33,9 +37,12 @@ export function buildPostText(t: TFunction, language: string, { projectName, cla
     '',
     t('lecture.share.postBody'),
     t('lecture.share.postLink', { url: t('lecture.canvas.outroUrl') }),
+    t('lecture.share.follow'),
     '',
     t('lecture.share.hashtags'),
   ];
+  const chapters = timeline ? youtubeChapters(t, script, timeline) : [];
+  if (chapters.length > 0) lines.push('', t('lecture.share.chaptersHeading'), chaptersText(chapters));
   if (credits.length > 0) {
     lines.push('', t('lecture.share.creditsHeading'));
     for (const c of credits) {

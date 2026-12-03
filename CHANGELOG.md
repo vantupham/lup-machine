@@ -4,6 +4,13 @@
 
 ## [Chưa phát hành]
 
+### Thêm (video bài giảng lan tỏa về @lupmachine)
+
+- Cảnh kết của video có **mã QR** dẫn về trang chủ LUP Machine (link github.io dài, người xem khó gõ lại) kèm "Quét mã để tự thử · @lupmachine". Bản ngắn 9:16: phụ đề karaoke đọc lời mời, khung chỉ còn link + mã QR đặt giữa thanh trên cùng của TikTok/Reels và vùng phụ đề. Mã được giải lại bằng một bộ đọc QR độc lập (jsQR) ở cả 16:9, 9:16 và bản ngắn.
+- Ảnh bìa ghi thêm `@lupmachine` cạnh đường link.
+- Bài đăng gợi ý: thêm "Theo dõi @lupmachine…", hashtag `#LUPMachine` đứng đầu (bỏ `#AI` quá chung), và **mốc thời gian cho mô tả YouTube** theo các bước của video (mốc đầu 0:00, ≥ 3 mốc, mỗi đoạn ≥ 10 giây; đoạn ngắn được gộp).
+- Thư viện mới: `uqr` 0.1.3 (MIT, không phụ thuộc) để mã hóa QR, chỉ tải cùng phần làm video.
+
 ### Thêm (trang Thuật ngữ và trang Hỏi đáp)
 
 - `/thuat-ngu`: mọi thuật ngữ của ứng dụng theo 4 nhóm (Dữ liệu, Huấn luyện, Đánh giá, Thuật toán và hình vẽ), định nghĩa và ví dụ lấy nguyên từ bảng thuật ngữ, mỗi thuật ngữ có neo riêng (`/thuat-ngu/#qua-khop`) và dòng "Gặp ở đâu". Ô giải thích thuật ngữ trong ứng dụng có liên kết "Xem tất cả thuật ngữ".
