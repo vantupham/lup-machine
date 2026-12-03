@@ -10,7 +10,7 @@ async function createAndTrain(page: Page, cardTitle: string): Promise<{ train: n
   await page.getByRole('button', { name: /Biến ảnh thành vector \(90 ảnh/ }).click();
   await expect(page.getByText('Tất cả ảnh đã có vector đặc trưng.')).toBeVisible({ timeout: 120_000 });
   await page.getByRole('button', { name: 'Bắt đầu huấn luyện' }).click();
-  await expect(page.getByText('Xong 50 epoch.')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('Xong 50 lượt học.')).toBeVisible({ timeout: 60_000 });
   const read = async (id: string) => Number((await page.getByTestId(id).textContent())?.replace(',', '.').replace(/[^\d.]/g, ''));
   return { train: await read('score-train'), test: await read('score-test') };
 }

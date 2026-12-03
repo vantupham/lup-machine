@@ -20,6 +20,7 @@ import { HELPERS_PROGRAM } from '@/core/trace/helpers-program';
 import { EVALUATE_PROGRAM, traceEvaluate } from '@/core/trace/evaluate-trace';
 import { colorFor } from './class-style';
 import { StepIntro } from '@/features/studio/StepIntro';
+import { TermText } from '@/ui/term/TermText';
 
 /** Chênh lệch điểm Huấn luyện − Kiểm tra vượt ngưỡng này thì cảnh báo quá khớp. */
 export const OVERFIT_GAP = 0.15;
@@ -82,7 +83,7 @@ export function EvaluateSection({ classes, snapshot, samplesBySplit, predictions
             )}
           </div>
           {snapshot.test && snapshot.train.accuracy - snapshot.test.accuracy > OVERFIT_GAP && (
-            <p role="alert" className="border-l-4 border-warning pl-3 text-sm">{t('project.evaluate.overfit')}</p>
+            <p role="alert" className="border-l-4 border-warning pl-3 text-sm"><TermText text={t('project.evaluate.overfit')} /></p>
           )}
           <FindingsPanel classes={classes} split={split} samples={scoredSamples} predictions={predictions} onShowCell={showCell} onInspect={onInspect} />
           <ConfusionPanel
@@ -285,8 +286,8 @@ function PerClassTable({ matrix, classes }: { matrix: number[][]; classes: reado
       <thead>
         <tr className="text-muted">
           <th className="pr-3 text-left">{t('project.evaluate.perClass')}</th>
-          <th className="pr-3" title={t('project.evaluate.precisionHint')}>{t('project.evaluate.precision')}</th>
-          <th className="pr-3" title={t('project.evaluate.recallHint')}>{t('project.evaluate.recall')}</th>
+          <th className="pr-3" title={t('project.evaluate.precisionHint')}><TermText text={t('project.evaluate.precision')} /></th>
+          <th className="pr-3" title={t('project.evaluate.recallHint')}><TermText text={t('project.evaluate.recall')} /></th>
           <th>{t('project.evaluate.support')}</th>
         </tr>
       </thead>
@@ -332,7 +333,7 @@ function RecallBars({ matrix, classes, split }: { readonly matrix: number[][]; r
           );
         })}
       </ul>
-      <p className="text-xs text-muted">{t('project.evaluate.recallNote')}</p>
+      <p className="text-xs text-muted"><TermText text={t('project.evaluate.recallNote')} /></p>
     </figure>
   );
 }

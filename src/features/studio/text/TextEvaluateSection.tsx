@@ -4,6 +4,7 @@ import { formatPercent, Stat } from '@/features/playground/controls';
 import { colorFor } from '@/features/studio/image/lab/class-style';
 import { ExactBadge } from '@/ui/ExactBadge';
 import { ConfusionTable } from '../tabular/EvaluateSection';
+import { TermText } from '@/ui/term/TermText';
 
 const TOP_TERMS = 8;
 const MAX_WRONG_LISTED = 8;
@@ -23,7 +24,7 @@ export function TextEvaluateSection({ evaluation, trained, data }: { readonly ev
           <Stat label={t('playground.common.testAccuracy')} value={evaluation.testAccuracy === null ? '—' : formatPercent(evaluation.testAccuracy)} />
         </dl>
         {evaluation.trainAccuracy !== null && evaluation.testAccuracy !== null && evaluation.trainAccuracy - evaluation.testAccuracy > OVERFIT_GAP && (
-          <p className="border-l-4 border-warning pl-2 text-sm" role="note">{t('tabular.evaluate.overfit')}</p>
+          <p className="border-l-4 border-warning pl-2 text-sm" role="note"><TermText text={t('tabular.evaluate.overfit')} /></p>
         )}
         <ConfusionTable matrix={evaluation.confusion} classNames={data.classNames} />
         <div>

@@ -51,7 +51,8 @@ test('Studio văn bản, Khám phá: bộ góp ý căng tin ở cột 1, gõ th�
   await expect(praise).toContainText('41 câu');
 
   await quick.getByRole('button', { name: 'Huấn luyện nhanh' }).click();
-  await expect(quick.getByRole('list', { name: 'Các chặng huấn luyện' }).getByText('Máy học: Naive Bayes')).toContainText('(đang làm)');
+  // Chặng chỉ "đang làm" 500 ms: hỏi mỗi 50 ms (mặc định Playwright giãn tới 1 s nên dễ bỏ lỡ).
+  await expect.poll(() => quick.getByRole('list', { name: 'Các chặng huấn luyện' }).getByText('Máy học: Naive Bayes').textContent(), { intervals: [50] }).toContain('(đang làm)');
   await expect(quick.getByText(/^Xong\. Máy đoán đúng \d+% mẫu Kiểm tra\.$/)).toBeVisible({ timeout: 10_000 });
 
   await quick.getByLabel('Gõ một câu để thử').fill('đồ ăn ngon, cô bán hàng vui vẻ');

@@ -24,7 +24,7 @@ describe('Khung "đã đổi gì" trước khi huấn luyện lại', () => {
     render(<ExperimentPlan previousNumber={1} previous={previous} current={{ ...previous, options: { ...previous.options, epochs: 10 } }} />);
     const plan = screen.getByTestId('experiment-plan');
     expect(plan).toHaveTextContent('So với lần #1, em đã đổi:');
-    expect(plan).toHaveTextContent('số epoch 50 → 10');
+    expect(plan).toHaveTextContent('số lượt học 50 → 10');
     expect(plan).not.toHaveTextContent('cùng lúc');
   });
 

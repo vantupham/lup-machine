@@ -155,7 +155,7 @@ describe('Góc giáo viên – chấm bài', () => {
     expect(await within(inquiry).findByTestId('inquiry-summary')).toHaveTextContent('1/6 bước có ghi chép · 2 lần chạy · 1 lần đoán trước · 1 lần có kết luận');
     expect(within(inquiry).getByTestId('inquiry-note-evaluate')).toHaveTextContent('Hay nhầm nhựa trong với giấy trắng');
     const rows = within(within(inquiry).getByRole('table', { name: 'Các lần huấn luyện' })).getAllByRole('row').slice(1);
-    expect(rows.map((r) => r.textContent)).toEqual(['#1Lần đầu90%70%', '#2số epoch 50 → 200–80%Học lâu hơn thì tăng 10 điểm']);
+    expect(rows.map((r) => r.textContent)).toEqual(['#1Lần đầu90%70%', '#2số lượt học 50 → 200–80%Học lâu hơn thì tăng 10 điểm']);
   });
 
   test('xóa một bài nộp và xóa cả bài tập', async () => {

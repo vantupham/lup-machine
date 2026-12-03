@@ -36,7 +36,7 @@ describe('Sổ tay và thí nghiệm của một dự án', () => {
     expect(screen.getByTestId('inquiry-note-represent')).toHaveTextContent('Hai lớp tách rõ');
 
     const rows = within(screen.getByRole('table', { name: 'Các lần huấn luyện' })).getAllByRole('row').slice(1);
-    expect(rows.map((r) => r.textContent)).toEqual(['#1Lần đầu90%75%', '#2số epoch 50 → 10–80%Ít epoch hơn mà điểm vẫn tăng']);
+    expect(rows.map((r) => r.textContent)).toEqual(['#1Lần đầu90%75%', '#2số lượt học 50 → 10–80%Ít epoch hơn mà điểm vẫn tăng']);
   });
 
   test('bản in: đủ 6 bước kèm câu hỏi (bước chưa ghi để dòng trống) và vài dòng trống trong bảng thí nghiệm', () => {

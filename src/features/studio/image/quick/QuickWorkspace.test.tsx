@@ -97,7 +97,7 @@ describe('khối làm nhanh kiểu Teachable Machine (chế độ Khám phá)', 
     open();
     await userEvent.click(await within(await screen.findByRole('region', { name: 'Dạy máy trong 3 bước' })).findByRole('button', { name: 'Huấn luyện nhanh' }));
     expect(await within(quick()).findByText(/Xong\. Máy đoán đúng 100% ảnh huấn luyện\./, {}, { timeout: TRAIN_WAIT_MS })).toBeInTheDocument();
-    expect(screen.getByText('Xong 50 epoch.')).toBeInTheDocument();
+    expect(screen.getByText('Xong 50 lượt học.')).toBeInTheDocument();
     expect(screen.getByText(/tất cả ảnh đã có vector/i)).toBeInTheDocument();
     expect(await repos.experiments.listRuns(projectId)).toHaveLength(1);
   });

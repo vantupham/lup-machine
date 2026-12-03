@@ -99,7 +99,7 @@ async function extractAll() {
 
 async function trainToEnd() {
   await userEvent.click(screen.getByRole('button', { name: 'Bắt đầu huấn luyện' }));
-  await screen.findByText('Xong 50 epoch.', {}, SLOW_WAIT);
+  await screen.findByText('Xong 50 lượt học.', {}, SLOW_WAIT);
 }
 
 beforeEach(async () => {
@@ -278,10 +278,10 @@ describe('Bước 4: Huấn luyện và bước 5: Đánh giá', () => {
     open();
     await extractAll();
     await trainToEnd();
-    expect(screen.getByText('Kết quả tại epoch 50')).toBeInTheDocument();
+    expect(screen.getByText('Kết quả sau lượt học 50')).toBeInTheDocument();
     fireEvent.change(screen.getByRole('slider', { name: /phát lại/i }), { target: { value: '0' } });
-    expect(await screen.findByText('Kết quả tại epoch 0')).toBeInTheDocument();
-    expect(screen.getByText('Phát lại: epoch 0')).toBeInTheDocument();
+    expect(await screen.findByText('Kết quả sau lượt học 0')).toBeInTheDocument();
+    expect(screen.getByText('Phát lại: lượt học 0')).toBeInTheDocument();
   });
 
   test('Mã Python: chưa huấn luyện thì nhắc; huấn luyện xong chạy mã với đúng dữ liệu của dự án', async () => {
@@ -307,11 +307,11 @@ describe('Bước 4: Huấn luyện và bước 5: Đánh giá', () => {
     await extractAll();
     await userEvent.click(screen.getByRole('radio', { name: 'Từng bước' }));
     await userEvent.click(screen.getByRole('button', { name: 'Bắt đầu huấn luyện' }));
-    await screen.findByText('Đang huấn luyện… epoch 0/50');
+    await screen.findByText('Đang huấn luyện… lượt học 0/50');
     await userEvent.click(screen.getByRole('button', { name: /epoch tiếp theo/i }));
-    expect(await screen.findByText('Đang huấn luyện… epoch 1/50')).toBeInTheDocument();
+    expect(await screen.findByText('Đang huấn luyện… lượt học 1/50')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Chạy hết' }));
-    expect(await screen.findByText('Xong 50 epoch.', {}, SLOW_WAIT)).toBeInTheDocument();
+    expect(await screen.findByText('Xong 50 lượt học.', {}, SLOW_WAIT)).toBeInTheDocument();
   });
 
   test('cảnh báo quá khớp và vòng đỏ trên bản đồ khi ảnh Kiểm tra bị đoán sai', async () => {
@@ -329,7 +329,7 @@ describe('Bước 4: Huấn luyện và bước 5: Đánh giá', () => {
     await seed();
     open();
     await extractAll();
-    const epochs = screen.getByLabelText('Số epoch');
+    const epochs = screen.getByLabelText('Số lượt học (epoch)');
     await userEvent.clear(epochs);
     await userEvent.type(epochs, '0');
     expect(screen.getByRole('alert')).toHaveTextContent('Tham số không hợp lệ.');
@@ -337,7 +337,7 @@ describe('Bước 4: Huấn luyện và bước 5: Đánh giá', () => {
     await userEvent.clear(epochs);
     await userEvent.type(epochs, '5');
     await userEvent.click(screen.getByRole('button', { name: 'Bắt đầu huấn luyện' }));
-    await screen.findByText('Xong 5 epoch.', {}, SLOW_WAIT);
+    await screen.findByText('Xong 5 lượt học.', {}, SLOW_WAIT);
     expect(screen.getByRole('table', { name: 'Theo từng lớp' })).toBeInTheDocument();
   });
 
@@ -362,17 +362,17 @@ describe('Bước 4: Huấn luyện và bước 5: Đánh giá', () => {
     const log = await screen.findByRole('table', { name: 'Nhật ký thí nghiệm' });
     expect(await within(log).findByText('#1')).toBeInTheDocument();
 
-    const epochs = screen.getByLabelText('Số epoch');
+    const epochs = screen.getByLabelText('Số lượt học (epoch)');
     await userEvent.clear(epochs);
     await userEvent.type(epochs, '3');
     await userEvent.click(screen.getByRole('button', { name: 'Huấn luyện lại' }));
-    await screen.findByText('Xong 3 epoch.');
+    await screen.findByText('Xong 3 lượt học.');
     expect(await within(log).findByText('#2')).toBeInTheDocument();
     expect(within(log).getByText(/3 ep · lr 0.001/)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('checkbox', { name: 'So sánh lần 1' }));
     await userEvent.click(screen.getByRole('checkbox', { name: 'So sánh lần 2' }));
-    expect(screen.getByRole('img', { name: /điểm kiểm tra theo epoch/i })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /điểm kiểm tra theo lượt học/i })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Xóa lần 1' }));
     await waitFor(() => expect(within(log).queryByText('#1')).toBeNull());
@@ -387,7 +387,7 @@ describe('Bước 4: Huấn luyện và bước 5: Đánh giá', () => {
     const firstScore = screen.getByTestId('score-test').textContent;
     await userEvent.click(await screen.findByRole('button', { name: 'Chạy lại lần 1' }));
     expect(await screen.findByText('Đang xem lại lần 1.')).toBeInTheDocument();
-    await screen.findByText('Xong 50 epoch.', {}, SLOW_WAIT);
+    await screen.findByText('Xong 50 lượt học.', {}, SLOW_WAIT);
     expect(screen.getByTestId('score-test').textContent).toBe(firstScore);
     expect(await repos.experiments.listRuns(projectId)).toHaveLength(1);
   });
@@ -402,7 +402,7 @@ describe('Bước 4: Huấn luyện và bước 5: Đánh giá', () => {
 
     open();
     expect(await screen.findByText('Đã khôi phục lần 1 bằng cách chạy lại với cùng seed 42.')).toBeInTheDocument();
-    await screen.findByText('Xong 50 epoch.', {}, SLOW_WAIT);
+    await screen.findByText('Xong 50 lượt học.', {}, SLOW_WAIT);
     expect(screen.getByTestId('score-test')).toHaveTextContent('100%');
   });
 
@@ -611,7 +611,7 @@ describe('Thí nghiệm có kiểm soát', () => {
     expect(screen.getByRole('radio', { name: 'Vừa (50)' })).toBeChecked();
     await userEvent.click(screen.getByRole('radio', { name: 'Ít (10)' }));
     await userEvent.click(screen.getByRole('button', { name: 'Bắt đầu huấn luyện' }));
-    expect(await screen.findByText('Xong 10 epoch.', {}, SLOW_WAIT)).toBeInTheDocument();
+    expect(await screen.findByText('Xong 10 lượt học.', {}, SLOW_WAIT)).toBeInTheDocument();
   });
 
   test('đổi một thứ, huấn luyện lại: thấy đã đổi gì, điểm đổi thế nào, ghi kết luận vào nhật ký', async () => {
@@ -624,9 +624,9 @@ describe('Thí nghiệm có kiểm soát', () => {
     expect(screen.getByTestId('experiment-plan')).toHaveTextContent('Chưa đổi gì so với lần #1.');
 
     await userEvent.click(screen.getByRole('radio', { name: 'Ít (10)' }));
-    expect(screen.getByTestId('experiment-plan')).toHaveTextContent('số epoch 50 → 10');
+    expect(screen.getByTestId('experiment-plan')).toHaveTextContent('số lượt học 50 → 10');
     await userEvent.click(screen.getByRole('button', { name: 'Huấn luyện lại' }));
-    await screen.findByText('Xong 10 epoch.', {}, SLOW_WAIT);
+    await screen.findByText('Xong 10 lượt học.', {}, SLOW_WAIT);
 
     const comparison = await screen.findByText('Kết quả so với lần #1', {}, SLOW_WAIT);
     expect(comparison).toBeInTheDocument();
@@ -636,7 +636,7 @@ describe('Thí nghiệm có kiểm soát', () => {
     await userEvent.tab();
     await waitFor(async () => expect((await repos.experiments.listRuns(projectId))[0]?.conclusion).toBe('Ít epoch vẫn đủ'));
 
-    expect(screen.getByTestId('run-changes-2')).toHaveTextContent('số epoch 50 → 10');
+    expect(screen.getByTestId('run-changes-2')).toHaveTextContent('số lượt học 50 → 10');
     expect(screen.getByTestId('run-changes-1')).toHaveTextContent('Lần đầu');
     const log = screen.getByRole('table', { name: 'Nhật ký thí nghiệm' });
     expect(await within(log).findByText('Ít epoch vẫn đủ')).toBeInTheDocument();
@@ -785,7 +785,7 @@ describe('Bước 6: Sử dụng', () => {
 
     expect(await within(use).findByTestId('probe-verdict')).toHaveTextContent('Giấy');
     expect(within(use).getByTestId('probe-marker')).toBeInTheDocument();
-    expect(within(use).getByText(/đang dùng mô hình ở epoch 50/i)).toBeInTheDocument();
+    expect(within(use).getByText(/đang dùng mô hình sau lượt học 50/i)).toBeInTheDocument();
     expect(await repos.dataset.listSamples(projectId)).toHaveLength(16);
   });
 });
