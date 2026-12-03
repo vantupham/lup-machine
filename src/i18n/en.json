@@ -3256,5 +3256,11 @@
         "example": "Only raising your hand when at least 80% sure."
       }
     }
+  },
+  "formula": {
+    "weightMap": "Show the maths: the weights the machine learned",
+    "stepExplorer": "Show the maths: one learning step from start to end",
+    "cosine": "Similarity: {{sim}}. Show the maths",
+    "score": "Show the maths: how the numbers add up to the score"
   }
 }

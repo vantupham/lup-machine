@@ -6,6 +6,7 @@ import { encodeCells, type FeatureEncoder, type PreparedData } from '@/core/tabu
 import { colorFor } from '@/features/studio/image/lab/class-style';
 import { ClassMarker } from '@/ui/ClassMarker';
 import { PredictCode } from './TabularCodePanels';
+import { FormulaDetails } from '@/ui/FormulaDetails';
 
 /** Mỗi lời giải thích chỉ liệt kê các đóng góp lớn nhất để học sinh dễ đọc. */
 const TOP_CONTRIBUTIONS = 4;
@@ -75,21 +76,25 @@ function Explanation({ trained, data, row }: { readonly trained: TrainedModel; r
     const scores = logisticRowScores(trained, row) ?? [];
     const rows = trained.model.numClasses === 2 ? [1] : data.classNames.map((_, k) => k);
     return (
-      <div className="space-y-2 text-sm">
-        {rows.map((cls, r) => (
-          <div key={cls}>
-            <p>{t('tabular.use.score', { cls: data.classNames[cls], b: (trained.model.intercepts[r] as number).toFixed(3), score: (scores[r] as number).toFixed(3) })}</p>
-            <TopContributions values={contrib[r] as number[]} featureNames={data.featureNames} />
-          </div>
-        ))}
-      </div>
+      <FormulaDetails summary={t('formula.score')}>
+        <div className="space-y-2 text-sm">
+          {rows.map((cls, r) => (
+            <div key={cls}>
+              <p>{t('tabular.use.score', { cls: data.classNames[cls], b: (trained.model.intercepts[r] as number).toFixed(3), score: (scores[r] as number).toFixed(3) })}</p>
+              <TopContributions values={contrib[r] as number[]} featureNames={data.featureNames} />
+            </div>
+          ))}
+        </div>
+      </FormulaDetails>
     );
   }
   return (
-    <div className="text-sm">
-      <p>{t('tabular.use.linearSum', { b: trained.kind === 'linear' ? trained.model.intercept.toFixed(2) : '' })}</p>
-      <TopContributions values={contrib[0] as number[]} featureNames={data.featureNames} />
-    </div>
+    <FormulaDetails summary={t('formula.score')}>
+      <div className="text-sm">
+        <p>{t('tabular.use.linearSum', { b: trained.kind === 'linear' ? trained.model.intercept.toFixed(2) : '' })}</p>
+        <TopContributions values={contrib[0] as number[]} featureNames={data.featureNames} />
+      </div>
+    </FormulaDetails>
   );
 }
 

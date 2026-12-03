@@ -6,6 +6,7 @@ import { SelectField } from '@/features/playground/controls';
 import { ExactBadge } from '@/ui/ExactBadge';
 import { ClassMarker } from '@/ui/ClassMarker';
 import { TextPredictCode } from './TextCodePanels';
+import { FormulaDetails } from '@/ui/FormulaDetails';
 
 const MAX_ROWS = 10;
 
@@ -78,31 +79,33 @@ export function TextUseSection({ trained, data }: { readonly trained: TrainedTex
             )}
           </p>
           <p className="text-xs text-muted">{t('text.use.colorLegend', { cls: data.classNames[c] })}</p>
-          <table className="w-full text-sm">
-            <caption className="mb-1 text-left text-sm font-medium">{t('text.use.tableCaption', { cls: data.classNames[c] })}</caption>
-            <tbody className="font-mono text-xs">
-              <tr className="border-b border-rule">
-                <th scope="row" className="py-1 text-left font-sans font-normal text-muted">{t(trained.kind === 'naive-bayes' ? 'text.use.baseNb' : 'text.use.baseLogistic')}</th>
-                <td className="py-1 text-right">{ex.base.toFixed(3)}</td>
-              </tr>
-              {ex.contributions.slice(0, MAX_ROWS).map((term) => (
-                <tr key={term.term}>
-                  <th scope="row" className="py-0.5 text-left font-medium">{term.term}</th>
-                  <td className={`py-0.5 text-right ${term.value >= 0 ? 'text-accent' : 'text-danger'}`}>{term.value >= 0 ? '+' : '−'}{Math.abs(term.value).toFixed(3)}</td>
+          <FormulaDetails summary={t('formula.score')}>
+            <table className="w-full text-sm">
+              <caption className="mb-1 text-left text-sm font-medium">{t('text.use.tableCaption', { cls: data.classNames[c] })}</caption>
+              <tbody className="font-mono text-xs">
+                <tr className="border-b border-rule">
+                  <th scope="row" className="py-1 text-left font-sans font-normal text-muted">{t(trained.kind === 'naive-bayes' ? 'text.use.baseNb' : 'text.use.baseLogistic')}</th>
+                  <td className="py-1 text-right">{ex.base.toFixed(3)}</td>
                 </tr>
-              ))}
-              {ex.contributions.length > MAX_ROWS && (
-                <tr>
-                  <th scope="row" className="py-0.5 text-left font-sans font-normal text-muted">{t('text.use.otherTerms', { n: ex.contributions.length - MAX_ROWS })}</th>
-                  <td className="py-0.5 text-right">{ex.contributions.slice(MAX_ROWS).reduce((s, x) => s + x.value, 0).toFixed(3)}</td>
+                {ex.contributions.slice(0, MAX_ROWS).map((term) => (
+                  <tr key={term.term}>
+                    <th scope="row" className="py-0.5 text-left font-medium">{term.term}</th>
+                    <td className={`py-0.5 text-right ${term.value >= 0 ? 'text-accent' : 'text-danger'}`}>{term.value >= 0 ? '+' : '−'}{Math.abs(term.value).toFixed(3)}</td>
+                  </tr>
+                ))}
+                {ex.contributions.length > MAX_ROWS && (
+                  <tr>
+                    <th scope="row" className="py-0.5 text-left font-sans font-normal text-muted">{t('text.use.otherTerms', { n: ex.contributions.length - MAX_ROWS })}</th>
+                    <td className="py-0.5 text-right">{ex.contributions.slice(MAX_ROWS).reduce((s, x) => s + x.value, 0).toFixed(3)}</td>
+                  </tr>
+                )}
+                <tr className="border-t border-ink font-semibold">
+                  <th scope="row" className="py-1 text-left font-sans">{t('text.use.total')}</th>
+                  <td className="py-1 text-right" data-testid="text-total">{ex.total.toFixed(3)}</td>
                 </tr>
-              )}
-              <tr className="border-t border-ink font-semibold">
-                <th scope="row" className="py-1 text-left font-sans">{t('text.use.total')}</th>
-                <td className="py-1 text-right" data-testid="text-total">{ex.total.toFixed(3)}</td>
-              </tr>
-            </tbody>
-          </table>
+              </tbody>
+            </table>
+          </FormulaDetails>
           <p className="text-xs text-muted">{t(trained.kind === 'logistic' && trained.model.numClasses === 2 ? 'text.use.totalHintBinary' : 'text.use.totalHint')}</p>
           {ex.unknownTerms.length > 0 && <p className="text-xs text-warning">{t('text.represent.unknown', { words: ex.unknownTerms.join(', ') })}</p>}
         </section>
