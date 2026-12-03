@@ -7,6 +7,7 @@ import { Check, CornerDownRight } from '@/ui/icons';
 import { ClassMarker } from '@/ui/ClassMarker';
 import { StepNumber } from '@/ui/StepNumber';
 import { StepNotebook } from '@/features/notebook/StepNotebook';
+import { StepIntro } from '@/features/studio/StepIntro';
 
 interface QualityPanelProps {
   readonly classes: readonly ClassRecord[];
@@ -83,6 +84,7 @@ export function QualityPanel({ classes, counts }: QualityPanelProps) {
         </h2>
         <p className="text-sm text-muted">{t('project.quality.lead')}</p>
       </div>
+      <StepIntro step="check" />
 
       <figure>
         <figcaption className="mb-2 text-xs font-medium text-muted">

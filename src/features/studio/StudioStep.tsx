@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StepNumber } from '@/ui/StepNumber';
 import { StepNotebook } from '@/features/notebook/StepNotebook';
 import type { StepKey } from './StepBar';
+import { StepIntro } from './StepIntro';
 
 interface StudioStepProps {
   readonly n: number;
@@ -22,6 +23,7 @@ export function StudioStep({ n, id, title, done = false, notebook, children }: S
         <StepNumber n={n} />
         {title}
       </h2>
+      {notebook && <StepIntro step={notebook} />}
       {children}
       {notebook && <StepNotebook step={notebook} />}
     </section>

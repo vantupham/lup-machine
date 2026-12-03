@@ -67,7 +67,7 @@ describe('DeepCheckPanel', () => {
     render(<DeepCheckPanel classes={classes} samples={samples} />);
     const panel = screen.getByTestId('code-trace');
     await userEvent.click(within(panel).getByText('Mã Python'));
-    expect(within(panel).getByText('Bấm Soi kỹ để chạy mã với ảnh của bạn.')).toBeInTheDocument();
+    expect(within(panel).getByText('Bấm Soi kỹ để chạy mã với ảnh của em.')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Soi kỹ 5 ảnh' }));
     await screen.findByText('Đã soi hết 5 ảnh.');

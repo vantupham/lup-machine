@@ -458,7 +458,7 @@
       "use": "Sử dụng"
     },
     "data": {
-      "title": "Dữ liệu",
+      "title": "Dữ liệu: thu ảnh cho từng lớp",
       "lead": "Mỗi lớp là một nhóm cần phân biệt. Ngăn Huấn luyện để học, ngăn Kiểm tra để chấm điểm.",
       "addClass": "Thêm lớp",
       "autoSplit": "Tự chia Huấn luyện / Kiểm tra (80/20)",
@@ -564,7 +564,7 @@
     },
     "defaultClass": "Lớp {{n}}",
     "represent": {
-      "title": "Biểu diễn",
+      "title": "Biểu diễn: biến ảnh thành con số",
       "leadExplore": "Máy tính không \"nhìn\" ảnh như người. Một mạng nơ-ron đã học sẵn (MobileNetV2) đọc 150.528 con số của mỗi ảnh và tóm lại thành 1.280 con số mô tả đặc điểm như cạnh, màu, họa tiết, hình dạng. Ảnh giống nhau sẽ có dãy số giống nhau.",
       "leadExpert": "Học chuyển giao: MobileNetV2 (α = 0,35, huấn luyện sẵn trên ImageNet, trọng số đóng băng) → tầng out_relu 7×7×1280 → trung bình theo không gian (global average pooling) → vector đặc trưng 1280 chiều.",
       "extract": "Biến ảnh thành vector ({{count}} ảnh chưa xử lý)",
@@ -630,7 +630,7 @@
       "pause": "Dừng"
     },
     "evaluate": {
-      "title": "Đánh giá",
+      "title": "Đánh giá: máy đúng, sai ở đâu",
       "empty": "Huấn luyện ở bước 4 để xem kết quả.",
       "atEpoch": "Kết quả tại epoch {{epoch}}",
       "trainScore": "Điểm trên bài đã học",
@@ -993,7 +993,7 @@
       "fingerprint": "Dấu vân tay 16 × 16 của ảnh {{n}}",
       "fingerprintNote": "Dấu vân tay: thu ảnh còn 16 × 16 ô, ô sáng hơn trung bình tô đậm.",
       "more": "và {{count}} cặp khác",
-      "codeEmpty": "Bấm Soi kỹ để chạy mã với ảnh của bạn.",
+      "codeEmpty": "Bấm Soi kỹ để chạy mã với ảnh của em.",
       "flat": "{{count}} ảnh gần như một màu nên không so dấu vân tay (dấu vân tay chỉ toàn nhiễu)."
     },
     "cosine": {
@@ -1023,7 +1023,7 @@
       "blockLabel": "{{name}}: đầu ra {{shape}}, đóng băng",
       "blockTitle": "{{name}}: đầu ra {{shape}}",
       "blockParams": "{{params}} số đã học sẵn (trong đó {{stats}} là thống kê chuẩn hóa).",
-      "frozenNote": "Đóng băng: các số này không đổi khi bạn huấn luyện.",
+      "frozenNote": "Đóng băng: các số này không đổi khi em huấn luyện.",
       "featureMapHint": "Xem bản đồ đặc trưng của tầng {{layer}} ở bước 3 (chế độ Chuyên sâu).",
       "denseTitle": "Tầng Dense: phần duy nhất đang học",
       "denseCount": "{{dim}} × {{k}} = {{weights}} trọng số + {{bias}} độ lệch = {{total}} số.",
@@ -1372,12 +1372,12 @@
     "loading": "Đang tải dự án…",
     "saveError": "Không lưu được: {{message}}",
     "steps": {
-      "data": "Dữ liệu",
-      "check": "Chọn cột và kiểm tra dữ liệu",
-      "represent": "Biểu diễn: máy nhìn bảng thế nào",
+      "data": "Dữ liệu: chọn một bảng",
+      "check": "Kiểm tra dữ liệu: chọn cột và soát lỗi",
+      "represent": "Biểu diễn: biến một dòng thành con số",
       "train": "Huấn luyện",
-      "evaluate": "Đánh giá và giải thích",
-      "use": "Sử dụng: dự đoán một dòng mới"
+      "evaluate": "Đánh giá: máy đúng, sai ở đâu",
+      "use": "Sử dụng: đoán một dòng mới"
     },
     "kinds": {
       "numeric": "số",
@@ -1592,11 +1592,11 @@
   "text": {
     "lead": "Dạy máy phân loại câu tiếng Việt, và xem từ nào khiến máy đoán như vậy.",
     "steps": {
-      "data": "Các câu và nhãn",
-      "check": "Chia dữ liệu và kiểm tra",
-      "represent": "Biểu diễn: câu thành con số",
+      "data": "Dữ liệu: các câu và nhãn",
+      "check": "Kiểm tra dữ liệu: chia và soát lỗi",
+      "represent": "Biểu diễn: biến câu thành con số",
       "train": "Huấn luyện",
-      "evaluate": "Đánh giá",
+      "evaluate": "Đánh giá: máy đúng, sai ở đâu",
       "use": "Sử dụng: thử một câu mới"
     },
     "samples": {
@@ -1723,11 +1723,11 @@
   "audio": {
     "lead": "Dạy máy nhận ra âm thanh: dạng sóng → phổ tần số → ảnh phổ mel → 160 con số.",
     "steps": {
-      "data": "Thu và gom âm thanh",
-      "check": "Chia dữ liệu và kiểm tra",
-      "represent": "Kính hiển vi: âm thanh thành con số",
+      "data": "Dữ liệu: thu âm thanh cho từng nhóm",
+      "check": "Kiểm tra dữ liệu: chia và soát lỗi",
+      "represent": "Biểu diễn: biến âm thanh thành con số",
       "train": "Huấn luyện",
-      "evaluate": "Đánh giá và vùng phổ quan trọng",
+      "evaluate": "Đánh giá: máy nghe vào đâu",
       "use": "Sử dụng: thử một âm thanh mới"
     },
     "samples": {
@@ -1843,11 +1843,11 @@
   "pose": {
     "lead": "Dạy máy nhận ra tư thế hoặc cử chỉ tay. Chỉ tọa độ các khớp được lưu, không lưu ảnh.",
     "steps": {
-      "data": "Ghi tư thế",
-      "check": "Chia dữ liệu và kiểm tra",
-      "represent": "Kính hiển vi: tư thế thành con số",
+      "data": "Dữ liệu: ghi tư thế cho từng nhóm",
+      "check": "Kiểm tra dữ liệu: chia và soát lỗi",
+      "represent": "Biểu diễn: biến tư thế thành con số",
       "train": "Huấn luyện",
-      "evaluate": "Đánh giá và khớp quan trọng",
+      "evaluate": "Đánh giá: máy dựa vào khớp nào",
       "use": "Sử dụng: nhận dạng trực tiếp"
     },
     "kinds": {
@@ -2194,9 +2194,9 @@
   },
   "codeTrace": {
     "title": "Mã Python",
-    "lead": "Chạy từng dòng mã với dữ liệu của bạn. Số trong khung là số thật.",
+    "lead": "Chạy từng dòng mã với dữ liệu của em. Số trong khung là số thật.",
     "exactHint": "Số do trình duyệt vừa tính, đã đối chiếu khớp với bản Python.",
-    "needRun": "Huấn luyện một lần để chạy mã với dữ liệu của bạn.",
+    "needRun": "Huấn luyện một lần để chạy mã với dữ liệu của em.",
     "helpers": "Hàm hỗ trợ ({{file}})",
     "helpersNote": "Các hàm chương trình dùng, cho cùng kết quả với trình duyệt.",
     "reset": "Về đầu",
@@ -2905,6 +2905,172 @@
       "odd-image": "Nếu ảnh chẳng giống loại nào thì máy làm sao ạ?",
       "limits": "Vậy máy có lúc nào sai không ạ?",
       "summary": "Vậy tóm lại máy giỏi đến đâu ạ?"
+    }
+  },
+  "stepIntro": {
+    "labels": {
+      "purpose": "Để làm gì",
+      "analogy": "Giống như",
+      "done": "Xong khi",
+      "locked": "Bước {{n}} chưa mở: {{needs}}"
+    },
+    "analogy": {
+      "data": "Vở bài tập và đề thi. Máy học từ vở bài tập, còn đề thi được cất riêng.",
+      "check": "Soát vở trước khi học. Thiếu bài hay chép trùng đều làm máy học lệch.",
+      "represent": "Ghi đặc điểm vào phiếu. Máy chỉ tính được với con số.",
+      "train": "Làm bài rồi chữa bài. Máy đoán, xem đáp án, sửa một chút, lặp nhiều lượt.",
+      "evaluate": "Chấm đề thi giữ kín. Điểm bài chưa học mới cho biết máy hiểu thật.",
+      "use": "Gặp bài lạ ngoài lớp. Thử mẫu mới để tìm chỗ máy còn sai."
+    },
+    "image": {
+      "data": {
+        "purpose": "Thu ảnh cho từng lớp để máy có ví dụ mà học.",
+        "done": "Có ít nhất 2 lớp có ảnh Huấn luyện."
+      },
+      "check": {
+        "purpose": "Tìm chỗ thiếu, lệch trong dữ liệu trước khi cho máy học.",
+        "done": "Em đã đọc và xử lý các nhắc nhở của trợ lý."
+      },
+      "represent": {
+        "purpose": "Biến mỗi ảnh thành 1.280 con số để máy tính toán được.",
+        "done": "Mọi ảnh đã có dãy số (vector)."
+      },
+      "train": {
+        "purpose": "Cho máy tự chỉnh các con số bên trong để đoán đúng hơn.",
+        "done": "Đã chạy xong ít nhất một lần huấn luyện."
+      },
+      "evaluate": {
+        "purpose": "Chấm điểm máy trên ảnh Kiểm tra và tìm chỗ hay nhầm.",
+        "done": "Em chỉ ra được máy hay nhầm lớp nào với lớp nào."
+      },
+      "use": {
+        "purpose": "Thử máy với ảnh hoàn toàn mới, như khi dùng thật.",
+        "done": "Em tìm được một ảnh làm máy đoán sai hoặc phân vân."
+      }
+    },
+    "tabular": {
+      "data": {
+        "purpose": "Chọn một bảng số liệu để máy học từ các dòng.",
+        "done": "Đã có một bảng: bộ mẫu, tệp CSV hoặc bảng dán vào."
+      },
+      "check": {
+        "purpose": "Chọn cột cần đoán, cột máy được nhìn, và soát lỗi.",
+        "done": "Đã chọn cột cần đoán và không còn báo lỗi đỏ.",
+        "needs": "cần chọn hoặc dán một bảng ở bước 1."
+      },
+      "represent": {
+        "purpose": "Xem mỗi dòng biến thành dãy số cùng thang đo.",
+        "done": "Em đã xem một dòng thành các con số thế nào.",
+        "needs": "cần chọn cột cần đoán và sửa hết lỗi đỏ ở bước 2."
+      },
+      "train": {
+        "purpose": "Chọn cách học rồi để máy tìm quy luật từ các dòng.",
+        "done": "Đã bấm Huấn luyện và có kết quả mới nhất.",
+        "needs": "cần chọn cột cần đoán và sửa hết lỗi đỏ ở bước 2."
+      },
+      "evaluate": {
+        "purpose": "Chấm điểm máy trên các dòng Kiểm tra và xem vì sao.",
+        "done": "Em chỉ ra được máy hay sai ở những dòng nào.",
+        "needs": "cần bấm Huấn luyện ở bước 4."
+      },
+      "use": {
+        "purpose": "Nhập một dòng mới để máy đoán, như khi dùng thật.",
+        "done": "Em thử được một dòng làm máy đoán sai.",
+        "needs": "cần bấm Huấn luyện ở bước 4."
+      }
+    },
+    "text": {
+      "data": {
+        "purpose": "Gom các câu và gắn nhãn nhóm cho từng câu.",
+        "done": "Đã có câu và nhãn: bộ mẫu, tự gõ hoặc tệp CSV."
+      },
+      "check": {
+        "purpose": "Chia câu thành phần học và phần thi, rồi soát lỗi.",
+        "done": "Có ít nhất 6 câu dùng được, từ 2 nhóm trở lên.",
+        "needs": "cần có câu và nhãn ở bước 1."
+      },
+      "represent": {
+        "purpose": "Xem mỗi câu biến thành dãy số đếm từ thế nào.",
+        "done": "Em đã xem một câu thành các con số thế nào.",
+        "needs": "cần ít nhất 6 câu dùng được, từ 2 nhóm trở lên."
+      },
+      "train": {
+        "purpose": "Chọn cách học rồi để máy tìm từ đặc trưng mỗi nhóm.",
+        "done": "Đã bấm Huấn luyện và có kết quả mới nhất.",
+        "needs": "cần ít nhất 6 câu dùng được, từ 2 nhóm trở lên."
+      },
+      "evaluate": {
+        "purpose": "Chấm điểm máy trên câu Kiểm tra và xem câu nào sai.",
+        "done": "Em chỉ ra được câu nào bị đoán sai và vì sao.",
+        "needs": "cần bấm Huấn luyện ở bước 4."
+      },
+      "use": {
+        "purpose": "Gõ một câu mới để máy đoán, như khi dùng thật.",
+        "done": "Em tìm được một câu làm máy đoán sai.",
+        "needs": "cần bấm Huấn luyện ở bước 4."
+      }
+    },
+    "audio": {
+      "data": {
+        "purpose": "Thu âm thanh cho từng nhóm để máy có ví dụ mà học.",
+        "done": "Có ít nhất 2 nhóm, cả thảy từ 6 đoạn trở lên."
+      },
+      "check": {
+        "purpose": "Chia đoạn thành phần học và phần thi, rồi soát lỗi.",
+        "done": "Trợ lý không còn báo lỗi đỏ.",
+        "needs": "cần thu hoặc tải ít nhất một đoạn âm thanh ở bước 1."
+      },
+      "represent": {
+        "purpose": "Xem một đoạn âm thanh biến thành 160 con số.",
+        "done": "Em đã xem một đoạn đi qua các bước biến đổi.",
+        "needs": "cần thu hoặc tải ít nhất một đoạn âm thanh ở bước 1."
+      },
+      "train": {
+        "purpose": "Chọn cách học rồi để máy tìm điểm khác giữa các nhóm.",
+        "done": "Đã bấm Huấn luyện và có kết quả mới nhất.",
+        "needs": "cần ít nhất 2 nhóm, cả thảy từ 6 đoạn trở lên."
+      },
+      "evaluate": {
+        "purpose": "Chấm điểm máy trên đoạn Kiểm tra và xem máy nghe vào đâu.",
+        "done": "Em chỉ ra được nhóm nào hay bị nhầm.",
+        "needs": "cần bấm Huấn luyện ở bước 4."
+      },
+      "use": {
+        "purpose": "Thu một âm thanh mới để máy đoán, như khi dùng thật.",
+        "done": "Em tìm được một âm thanh làm máy đoán sai.",
+        "needs": "cần bấm Huấn luyện ở bước 4."
+      }
+    },
+    "pose": {
+      "data": {
+        "purpose": "Ghi tư thế cho từng nhóm để máy có ví dụ mà học.",
+        "done": "Có ít nhất 2 nhóm, cả thảy từ 6 mẫu trở lên."
+      },
+      "check": {
+        "purpose": "Chia mẫu thành phần học và phần thi, rồi soát lỗi.",
+        "done": "Trợ lý không còn báo lỗi đỏ.",
+        "needs": "cần ghi hoặc tải ít nhất một tư thế ở bước 1."
+      },
+      "represent": {
+        "purpose": "Xem một tư thế biến thành tọa độ các khớp.",
+        "done": "Em đã xem tọa độ trước và sau khi chuẩn hóa.",
+        "needs": "cần ghi hoặc tải ít nhất một tư thế ở bước 1."
+      },
+      "train": {
+        "purpose": "Chọn cách học rồi để máy tìm điểm khác giữa các nhóm.",
+        "done": "Đã bấm Huấn luyện và có kết quả mới nhất.",
+        "needs": "cần ít nhất 2 nhóm, cả thảy từ 6 mẫu trở lên."
+      },
+      "evaluate": {
+        "purpose": "Chấm điểm máy trên mẫu Kiểm tra và xem khớp nào quan trọng.",
+        "done": "Em chỉ ra được nhóm nào hay bị nhầm.",
+        "needs": "cần bấm Huấn luyện ở bước 4."
+      },
+      "use": {
+        "purpose": "Đứng trước camera để máy đoán, như khi dùng thật.",
+        "done": "Em tìm được một tư thế làm máy phân vân.",
+        "needs": "cần bấm Huấn luyện ở bước 4."
+      }
     }
   }
 }

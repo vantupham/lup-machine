@@ -89,7 +89,7 @@ describe('Trang dự án ảnh', () => {
   test('thêm lớp một chạm: tên "Lớp n" tăng dần, không cần gõ tên trước; đổi tên sau bằng nút bút chì', async () => {
     await seed();
     openProject();
-    const data = await screen.findByRole('region', { name: 'Dữ liệu' });
+    const data = await screen.findByRole('region', { name: 'Dữ liệu: thu ảnh cho từng lớp' });
     expect(within(data).queryByRole('textbox')).toBeNull();
     await userEvent.click(within(data).getByRole('button', { name: 'Thêm lớp' }));
     expect(await screen.findByRole('article', { name: 'Lớp 3' })).toBeInTheDocument();

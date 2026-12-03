@@ -28,7 +28,7 @@ describe('CodeTracePanel', () => {
   test('chưa huấn luyện: hiện mã và lời nhắc, không có nút chạy', async () => {
     render(<CodeTracePanel program={SOFTMAX_PROGRAM} helpers={HELPERS_PROGRAM} create={null} />);
     await openPanel();
-    expect(screen.getByText('Huấn luyện một lần để chạy mã với dữ liệu của bạn.')).toBeVisible();
+    expect(screen.getByText('Huấn luyện một lần để chạy mã với dữ liệu của em.')).toBeVisible();
     expect(screen.getByRole('list', { name: 'softmax_train.py' })).toBeVisible();
     expect(screen.queryByRole('button', { name: /Chạy 1 dòng/ })).not.toBeInTheDocument();
   });

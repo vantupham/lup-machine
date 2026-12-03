@@ -13,7 +13,7 @@ test('trang chủ: một cú bấm, không gõ phím là vào không gian làm v
   await expect(quick.getByRole('group', { name: 'Lớp 1' })).toBeVisible();
   await expect(quick.getByRole('group', { name: 'Lớp 2' })).toBeVisible();
   // Khám phá: 6 bước chi tiết thu gọn sẵn, bấm một bước trên thanh thì mở và tới đúng bước đó.
-  await expect(page.getByRole('heading', { name: 'Dữ liệu', exact: true })).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Dữ liệu: thu ảnh cho từng lớp', exact: true })).toBeHidden();
   await page.getByRole('navigation', { name: 'Các bước của dự án' }).getByRole('button', { name: /^Bước 1:/ }).click();
   await expect(page.getByRole('article', { name: 'Lớp 1' })).toBeVisible();
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Check } from '@/ui/icons';
+import { useNotebook } from '@/features/notebook/NotebookContext';
 import { ensureStepVisible } from './step-details';
 
 export const STEP_KEYS = ['data', 'check', 'represent', 'train', 'evaluate', 'use'] as const;
@@ -66,9 +67,14 @@ const SCROLL_GAP_PX = 12;
  * và nút "Bước tiếp" dẫn tới bước kế tiếp đã mở.
  */
 export function StepBar({ targets }: { readonly targets: StepTargets }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const notebook = useNotebook();
+  /** Bước chưa mở vừa được bấm: hiện lời nhắc còn thiếu gì (chạm trên máy tính bảng không có chú thích nổi). */
+  const [locked, setLocked] = useState<{ readonly key: StepKey; readonly click: number; readonly steps: readonly StepState[] } | null>(null);
+  /** Trang đổi (bước mở ra hay xong) thì lời nhắc cũ không còn đúng nữa: chỉ giữ khi các bước y như lúc bấm. */
   const barRef = useRef<HTMLElement>(null);
   const steps = useStepStates(targets);
+  const lockedKey = locked !== null && locked.steps === steps ? locked.key : null;
   const firstAvailable = steps.find((s) => s.available)?.key ?? 'data';
   const [chosen, setChosen] = useState<StepKey | null>(null);
   /** Bước vừa bấm: giữ nguyên đến khi phần của nó ra khỏi màn hình (trang ngắn cuộn chạm đáy không được cướp mất). */
@@ -128,9 +134,18 @@ export function StepBar({ targets }: { readonly targets: StepTargets }) {
       pinned.current = key;
       pinnedReached.current = false;
       setChosen(key);
+      setLocked(null);
     },
     [targets],
   );
+
+  /** Lời nhắc riêng cho từng loại dự án nếu có, không thì câu chung. */
+  const lockedHint = (key: StepKey) => {
+    const needsKey = notebook ? `stepIntro.${notebook.projectType}.${key}.needs` : null;
+    if (needsKey === null || !i18n.exists(needsKey)) return t('project.stepBar.lockedHint');
+    return t('stepIntro.labels.locked', { n: STEP_KEYS.indexOf(key) + 1, needs: t(needsKey) });
+  };
+  const lockedNote = lockedKey !== null && steps.some((s) => s.key === lockedKey && !s.available) ? lockedHint(lockedKey) : null;
 
   const activeIndex = STEP_KEYS.indexOf(active);
   const next = steps.find((s, i) => i > activeIndex && s.available);
@@ -151,10 +166,10 @@ export function StepBar({ targets }: { readonly targets: StepTargets }) {
               <li key={step.key} className="shrink-0">
                 <button
                   type="button"
-                  onClick={() => step.available && goTo(step.key)}
+                  onClick={() => (step.available ? goTo(step.key) : setLocked((prev) => ({ key: step.key, click: (prev?.click ?? 0) + 1, steps })))}
                   aria-disabled={!step.available}
                   aria-current={isActive ? 'step' : undefined}
-                  title={step.available ? undefined : t('project.stepBar.lockedHint')}
+                  title={step.available ? undefined : lockedHint(step.key)}
                   className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium transition-colors ${
                     isActive
                       ? 'border-ink bg-ink text-paper'
@@ -188,6 +203,10 @@ export function StepBar({ targets }: { readonly targets: StepTargets }) {
           </button>
         )}
       </div>
+      <p role="status" className="text-sm text-warning empty:hidden">
+        {/* key đổi mỗi lần bấm để trình đọc màn hình đọc lại cùng một câu */}
+        {lockedNote && <span key={locked?.click}>{lockedNote}</span>}
+      </p>
     </nav>
   );
 }
