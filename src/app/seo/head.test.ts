@@ -65,6 +65,13 @@ describe('HTML tĩnh của một trang', () => {
     expect(noscript).toContain('Cần JavaScript.');
   });
 
+  test('trang thuật toán: <noscript> có phần giải thích "là gì?" (cho máy tìm kiếm không chạy JavaScript)', () => {
+    const html = renderPageHtml(INDEX, page('/thu-nghiem/gradient-descent'), OPTIONS);
+    const noscript = /<noscript>([\s\S]*?)<\/noscript>/.exec(html)![1]!;
+    expect(noscript).toContain('<h2>Gradient descent là gì?</h2>');
+    expect(noscript).toContain('xuống núi trong sương mù');
+  });
+
   test('thoát ký tự HTML trong nội dung', () => {
     expect(escapeHtml(`a"b<c>&'`)).toBe('a&quot;b&lt;c&gt;&amp;&#39;');
     const tricky: PageMeta = { ...page('/gioi-thieu'), title: 'X "<script>"', description: 'a </script> b'.padEnd(80, '.') };

@@ -11,6 +11,7 @@ import { GradientPlayground } from './gradient/GradientPlayground';
 import { KmeansPlayground } from './kmeans/KmeansPlayground';
 import { NeuralPlayground } from './neural/NeuralPlayground';
 import { BackLink } from '@/ui/BackLink';
+import { AlgoExplainer } from './AlgoExplainer';
 import { PATHS } from '@/app/paths';
 
 const PLAYGROUNDS: Readonly<Record<PlaygroundAlgo, ComponentType>> = {
@@ -37,6 +38,7 @@ export function PlaygroundAlgoPage() {
         <ExactBadge label={t('playground.exact')} hint={t(`playground.algos.${algo}.exactHint`)} />
       </header>
       <Playground />
+      <AlgoExplainer algo={algo} />
     </div>
   );
 }

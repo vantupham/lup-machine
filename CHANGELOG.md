@@ -4,6 +4,12 @@
 
 ## [Chưa phát hành]
 
+### Thêm (giải thích dưới 6 trang Thuật toán)
+
+- Mỗi trang thuật toán (k-NN, cây quyết định, hồi quy tuyến tính, gradient descent, k-means, mạng nơ-ron) có phần giải thích mở sẵn: "… là gì?", máy làm thế nào, ví dụ đời thường, thí nghiệm thử ngay trên trang (tên nút in đậm), mạnh và yếu, liên kết xem tiếp. Có bản tiếng Anh.
+- Kiểm thử tự đối chiếu mọi tên nút in đậm với chữ trên giao diện (vi và en) và mọi liên kết xem tiếp.
+- HTML tạo sẵn của trang thuật toán có thêm phần "… là gì?" trong `<noscript>`.
+
 ### Thêm (ảnh xem trước khi chia sẻ link)
 
 - Mỗi trang công khai có ảnh xem trước riêng 1200×630 (`public/og/`, 21 ảnh, ≤ 61 KB): logo, loại trang (bài học kèm thời lượng, phiếu bài tập, thuật toán), tên trang, "Miễn phí · Không cần tài khoản · Dữ liệu ở lại trên máy" và `@lupmachine`. Dán link vào Zalo, Facebook, Messenger, X sẽ hiện ảnh lớn (`twitter:card` = `summary_large_image`).

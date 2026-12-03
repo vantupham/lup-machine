@@ -1219,42 +1219,194 @@
         "summary": "A new point takes the majority label of its k closest points.",
         "concept": "neighbours · distance · small vs large k",
         "intro": "k-NN memorises all the data. For a new point it finds the k nearest points and lets them vote.",
-        "exactHint": "Coloured regions are the real k-NN result at the centre of each cell of a 30×30 grid; votes are real counts."
+        "exactHint": "Coloured regions are the real k-NN result at the centre of each cell of a 30×30 grid; votes are real counts.",
+        "explainer": {
+          "title": "What is k-NN?",
+          "whatIs": "k-NN (k-nearest neighbors) is one of the simplest machine learning algorithms. It does not extract any rule from the data: it simply remembers every point in the training set. For a new point, it finds the k closest points and lets them vote. The class with the most votes is the answer.",
+          "how": [
+            "Store every data point together with its label.",
+            "For the point to predict, measure the distance to each stored point (straight-line distance on the plane, called Euclidean distance).",
+            "Pick the k points with the smallest distance.",
+            "Count the votes per class. On a tie, pick the class with the smaller number."
+          ],
+          "analogy": "You move to a new street and want to know which football team to support. You ask the k houses nearest to you and follow the majority. Ask only one house and you may hit the odd one out. Ask the whole street and the bigger group drowns out the smaller one.",
+          "tryIt": [
+            "Choose **Place the point to classify** and click the plot: dashed lines link to the k neighbours, and **Votes of the k neighbours** shows every vote.",
+            "Drag **Number of neighbours k** from small to large and watch the coloured boundary: small k gives a jagged boundary, large k a smoother one.",
+            "Add a stray point of another class in the middle of a coloured area, then compare k = 1 with a larger k."
+          ],
+          "strengths": [
+            "Easy to understand, needs no training, and draws curved boundaries that follow the data."
+          ],
+          "weaknesses": [
+            "Every prediction measures the distance to every point, so it gets slow on large data.",
+            "Results depend on how distance is measured: if the two axes use very different units (metres and grams), the axis with big numbers decides everything."
+          ],
+          "next": "In Models, when you teach the machine sounds, poses or table data, you can choose k-NN: each sample becomes a list of numbers (a vector) and the machine finds the nearest samples exactly as above."
+        }
       },
       "decision-tree": {
         "name": "Decision tree",
         "summary": "A chain of yes/no questions cuts the plane into rectangles.",
         "concept": "if–then rules · Gini / entropy · overfitting",
         "intro": "At each node the computer picks the question that splits the data into the purest groups (lowest Gini or entropy).",
-        "exactHint": "Coloured regions are the tree's real predictions at the centre of each cell of a 40×40 grid; thresholds, sample counts and impurity are real numbers."
+        "exactHint": "Coloured regions are the tree's real predictions at the centre of each cell of a 40×40 grid; thresholds, sample counts and impurity are real numbers.",
+        "explainer": {
+          "title": "What is a decision tree?",
+          "whatIs": "A decision tree is a chain of yes / no questions, each about one feature, for example \"is x less than 0.4?\". Following the answers from the root down to a leaf gives the final answer: the class most points in that leaf belong to. On the plane, each question is a vertical or horizontal cut, so the tree splits the plane into rectangles.",
+          "how": [
+            "At the current node, try every possible question (every axis, every threshold).",
+            "For each question, measure how \"mixed\" the two resulting groups are, with Gini or entropy. A group with a single class is \"pure\" and has zero impurity.",
+            "Pick the question that reduces impurity the most.",
+            "Repeat for each child group until it is pure, too small, or the maximum depth is reached."
+          ],
+          "analogy": "The game \"20 questions\": good players always ask the question that rules out the most possibilities first (\"Is it an animal?\") instead of guessing one thing at a time.",
+          "tryIt": [
+            "Click **Grow one node** several times: each click opens one more question, the tree diagram and coloured areas update, and each node shows its real sample count and impurity.",
+            "Switch **Impurity measure** between Gini and Entropy and compare the trees.",
+            "Look at **Accuracy by maximum depth**: deeper trees fit the training set better; if the test line goes down, that is overfitting."
+          ],
+          "strengths": [
+            "Readable: every prediction is explained by a chain of questions.",
+            "No need to put the axes on the same scale."
+          ],
+          "weaknesses": [
+            "A very deep tree memorises the noise too.",
+            "Boundaries are always axis-aligned steps, so diagonal or curved boundaries need many questions."
+          ],
+          "next": "In Models with table data (for example the Iris flowers), you can watch the tree grow node by node on real data. The k-NN page shows a completely different way to draw a boundary."
+        }
       },
       "linear-regression": {
         "name": "Linear regression",
         "summary": "Drag a line yourself, then compare it with the computer's line by squared error.",
         "concept": "loss function · least squares",
         "intro": "The model is a line ŷ = w·x + b. The smaller the total area of the error squares, the better the line.",
-        "exactHint": "MSE, the computer's line (least-squares solution) and the gradient-descent step are all real calculations."
+        "exactHint": "MSE, the computer's line (least-squares solution) and the gradient-descent step are all real calculations.",
+        "explainer": {
+          "title": "What is linear regression?",
+          "whatIs": "Linear regression predicts a number (not a class) with a straight line: ŷ = w·x + b. Here w is the slope (how much ŷ grows when x grows by 1) and b is the intercept (the value of ŷ when x = 0). \"Learning\" means finding the w and b that bring the line closest to the data points.",
+          "how": [
+            "For each point, measure the error: the vertical gap between the real point (y) and the line (ŷ).",
+            "Square each error and average them: that is the MSE (mean squared error). Squaring makes one large error cost much more than several small ones.",
+            "Find the w and b with the smallest MSE. For a line, a formula gives the answer directly (least squares). Another way is to adjust w and b in small steps in the direction that lowers the MSE (gradient descent)."
+          ],
+          "analogy": "You record hours of revision and test scores for the whole class, then draw a straight line \"through the middle\" of the points to estimate the score of someone who revised for 3 hours. No line passes through every point, but one line makes the smallest error.",
+          "tryIt": [
+            "Drag **Slope w** and **Intercept b** to set your own line (orange) and watch **MSE of your line**.",
+            "Turn on **Show error squares**: each square is the squared error of one point. The MSE is the average area of those squares.",
+            "Turn on **Show the computer's line** to compare: no straight line has a smaller MSE on this data.",
+            "Click **Let the computer fix one step** a few times to see gradient descent move your line towards the computer's line.",
+            "Click the plot to add a point far away: the computer's line gets pulled a lot."
+          ],
+          "strengths": [
+            "Fast and easy to explain: w tells how strongly x affects ŷ."
+          ],
+          "weaknesses": [
+            "Only draws straight lines, so curved data is always partly wrong.",
+            "Because errors are squared, a few unusual points can pull the whole line."
+          ],
+          "next": "The Gradient descent page shows how \"walking downhill\" finds the smallest MSE. In Models with table data, you can predict a number column (for example penguin body mass) from the other columns."
+        }
       },
       "gradient-descent": {
         "name": "Gradient descent",
         "summary": "A ball rolls downhill on the loss surface; steps that are too long fly off.",
         "concept": "optimisation · learning rate · local minima",
         "intro": "Each step moves against the gradient by an amount set by the learning rate η. Neural networks learn the same way.",
-        "exactHint": "The surface has an exact formula and derivative; every dot on the path is a real computed step."
+        "exactHint": "The surface has an exact formula and derivative; every dot on the path is a real computed step.",
+        "explainer": {
+          "title": "What is gradient descent?",
+          "whatIs": "Gradient descent is how a machine finds the smallest error. Picture the error as bumpy ground: each position is a choice of parameters and the height is the size of the error. The gradient points in the steepest uphill direction, so walking against it goes downhill. Almost every neural network, including large AI models, learns with a variant of this.",
+          "how": [
+            "Start from some point.",
+            "Compute the gradient ∇f at the current point: the slope in each direction.",
+            "Take a step against the gradient: new position = old position − η × ∇f. The number η (learning rate) sets how long the step is.",
+            "Repeat until there is almost no slope left (the bottom) or the steps run out."
+          ],
+          "analogy": "You walk down a mountain in thick fog and cannot see the foot of it. You can only feel which way the ground under your feet slopes, and take one step that way. Steps that are too short take forever. Steps that are too long can jump right over the valley to the other side.",
+          "tryIt": [
+            "Click the plot to choose a starting point, then click **One step** or **Run**. Each dot is a real computed step; the chart below shows f going down.",
+            "Make **Learning rate η** very large on the **Bowl** surface: the ball jumps over the bottom and climbs higher, and the page tells you when that happens.",
+            "Choose **Narrow valley**: the path zigzags between the walls because one direction is much steeper than the other.",
+            "Choose **Two pits** and start on each side: the ball can stop in the shallow pit (a local minimum) instead of the deepest one (the X)."
+          ],
+          "strengths": [
+            "Only needs the slope, so it works for models with millions of parameters where no formula gives the answer directly."
+          ],
+          "weaknesses": [
+            "η must be chosen carefully: too small is slow, too large never settles.",
+            "It can get stuck in a local minimum, and a different starting point can give a different result."
+          ],
+          "next": "The Linear regression page uses exactly this step to fix a straight line. The Mini neural network page uses it to learn dozens of weights at once."
+        }
       },
       "k-means": {
         "name": "k-means clustering",
         "summary": "No labels: cluster centres move until they stop.",
         "concept": "unsupervised learning · centroids",
         "intro": "k-means repeats: assign points to the nearest centre, then move each centre to its group's middle. Colours are clusters it found.",
-        "exactHint": "Each frame is a real step of Lloyd's algorithm; starting centres come from seeded k-means++."
+        "exactHint": "Each frame is a real step of Lloyd's algorithm; starting centres come from seeded k-means++.",
+        "explainer": {
+          "title": "What is k-means?",
+          "whatIs": "k-means splits data into k groups (clusters) when the data has no labels: nobody says in advance which point belongs where. It is an example of unsupervised learning. Each cluster has a centre, and each point belongs to its nearest centre.",
+          "how": [
+            "Start: place k centres. This page uses k-means++ (initial centres chosen far apart) for a better start.",
+            "Assign: each point belongs to its nearest centre.",
+            "Move centres: each centre moves to the average (the middle) of the points in its cluster.",
+            "Repeat assign and move until the centres stop moving. Each round, the total squared distance from points to their centres never increases, so the algorithm is sure to stop."
+          ],
+          "analogy": "A school wants to place k water stations in the yard so students walk as little as possible. Place k stations, let each student go to the nearest one, then move each station to the middle of the group using it. After a few rounds the stations settle down.",
+          "tryIt": [
+            "Click **One step** to see the assign and move phases in turn; the dashed arrow shows where each centre goes.",
+            "Click **Try other starting centres**: with the same data, a different start can give different clusters.",
+            "Change **Number of clusters k**: the machine always makes exactly k clusters, even when the data really has a different number of groups.",
+            "Choose **Two nested circles**: k-means cuts both rings in half instead of separating the inner ring from the outer one, because it can only find round \"blob\" clusters."
+          ],
+          "strengths": [
+            "Simple, fast and needs no labels. Often used to group customers, reduce image colours or organise documents."
+          ],
+          "weaknesses": [
+            "k must be chosen in advance.",
+            "Results depend on the starting centres.",
+            "Only suits round clusters of similar size."
+          ],
+          "next": "Compared with k-NN: both measure distance, but k-NN needs labelled data to predict a class, while k-means finds groups when there are no labels yet."
+        }
       },
       "neural-network": {
         "name": "Mini neural network",
         "summary": "Add hidden layers to separate data that no straight line can.",
         "concept": "hidden layers · activation functions · backpropagation",
         "intro": "Each neuron takes a weighted sum and passes it through an activation. Many neurons can draw curved boundaries.",
-        "exactHint": "Coloured regions and per-neuron maps are the network's real outputs at each grid-cell centre; loss is the real mean cross-entropy."
+        "exactHint": "Coloured regions and per-neuron maps are the network's real outputs at each grid-cell centre; loss is the real mean cross-entropy.",
+        "explainer": {
+          "title": "What is a neural network?",
+          "whatIs": "A neural network is made of many neurons arranged in layers. Each neuron does a small job: multiply each input by a weight, add them up with a bias, then pass the result through an activation function (for example tanh or ReLU) to bend it. One neuron can only draw a straight boundary. Combining many neurons in hidden layers, the network can draw curved, complex boundaries.",
+          "how": [
+            "Initialise: set the weights to small random numbers.",
+            "Forward pass: send each point through every layer to get a probability for each class.",
+            "Measure the error: compare with the true labels using a loss (on this page, average cross-entropy).",
+            "Backpropagation: work out how much each weight contributed to the error (the gradient), then nudge every weight a small step with gradient descent. Repeat many times."
+          ],
+          "analogy": "A group of friends marks areas on a map. Each friend may only draw one straight line. One friend alone can only split the map in two. But when many friends draw lines and someone combines them, the group can mark curved areas, even round ones.",
+          "tryIt": [
+            "Choose **Two nested circles**, set 1 hidden layer and 1 neuron, then click **Train**: the network can only draw a straight line. Increase **Neurons per layer** and train again.",
+            "Look at **What does each hidden neuron \"draw\"?**: each small map is one neuron's output over the whole plane; the final boundary is built from them.",
+            "Watch **Loss during training**: a falling loss means the network fits the data better.",
+            "Change **Activation function** or click **Re-initialise weights** to see that the same structure can learn a different result.",
+            "Try **Two spirals**: the hardest set, which usually needs more neurons and more steps."
+          ],
+          "strengths": [
+            "Can learn almost any boundary shape with enough neurons and data. It is the foundation of AI for images, speech and language models."
+          ],
+          "weaknesses": [
+            "Hard to explain why the network made a decision.",
+            "Many choices to make (layers, neurons, learning rate).",
+            "A network too big for its data easily memorises it."
+          ],
+          "next": "In image Models, LUP Machine uses a very large pre-trained neural network (MobileNet) to turn images into vectors, then trains one more final layer on your data. The Gradient descent page shows the weight-fixing step on its own."
+        }
       }
     },
     "datasets": {
@@ -1373,6 +1525,16 @@
       "lossChart": "Loss during training",
       "lossAxis": "step {{n}}",
       "fullBatchNote": "Each step uses all the data to compute the gradient. Try 1 neuron on \"Two circles\": it can only draw a straight line."
+    },
+    "explainer": {
+      "how": "How does the machine do it?",
+      "analogy": "It is like…",
+      "tryIt": "Try it on this page",
+      "prosCons": "Strengths and weaknesses",
+      "strengths": "Strengths",
+      "weaknesses": "Weaknesses",
+      "next": "Read next",
+      "label": "About {{name}}"
     }
   },
   "tabular": {
