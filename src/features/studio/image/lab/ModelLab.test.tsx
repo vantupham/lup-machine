@@ -290,7 +290,7 @@ describe('Bước 4: Huấn luyện và bước 5: Đánh giá', () => {
     await extractAll();
     const panel = () => codePanel('softmax_train.py');
     await userEvent.click(within(panel()).getByText('Mã Python'));
-    expect(within(panel()).getByText('Huấn luyện một lần để chạy mã với dữ liệu của bạn.')).toBeVisible();
+    expect(within(panel()).getByText('Huấn luyện một lần để chạy mã với dữ liệu của em.')).toBeVisible();
 
     await trainToEnd();
     await userEvent.click(within(panel()).getByRole('button', { name: /Chạy 1 dòng/ }));
@@ -346,7 +346,7 @@ describe('Bước 4: Huấn luyện và bước 5: Đánh giá', () => {
     open();
     await extractAll();
     await trainToEnd();
-    await userEvent.click(within(screen.getByRole('region', { name: 'Dữ liệu' })).getByRole('button', { name: 'Thêm lớp' }));
+    await userEvent.click(within(screen.getByRole('region', { name: 'Dữ liệu: thu ảnh cho từng lớp' })).getByRole('button', { name: 'Thêm lớp' }));
     expect(await screen.findByText(/các lớp đã đổi/i)).toBeInTheDocument();
     expect(screen.getByText('Huấn luyện ở bước 4 để xem kết quả.')).toBeInTheDocument();
     // mô hình cũ không còn khớp dữ liệu: không cho xuất notebook

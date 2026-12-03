@@ -68,7 +68,7 @@ describe('Studio văn bản tiếng Việt', () => {
     expect(await runToPrint('text_vectorize.py', 1)).toBe(`trời: đếm ${count}, idf ${idf}, TF-IDF ${tfidf}`);
 
     await userEvent.click(within(panel('naive_bayes.py')).getByText('Mã Python'));
-    expect(within(panel('naive_bayes.py')).getByText('Huấn luyện một lần để chạy mã với dữ liệu của bạn.')).toBeInTheDocument();
+    expect(within(panel('naive_bayes.py')).getByText('Huấn luyện một lần để chạy mã với dữ liệu của em.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Huấn luyện' }));
     await screen.findByTestId('tabular-confusion');
     for (let i = 0; i < 3; i++) await userEvent.click(within(panel('naive_bayes.py')).getByRole('button', { name: /Đến dòng in tiếp theo/ }));

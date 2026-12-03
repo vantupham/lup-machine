@@ -35,6 +35,7 @@ import { nextClassName } from '@/features/studio/next-class-name';
 import { NotebookProvider } from '@/features/notebook/NotebookContext';
 import type { ImproveActions } from './lab/improve-actions';
 import { StepNotebook } from '@/features/notebook/StepNotebook';
+import { StepIntro } from '@/features/studio/StepIntro';
 
 /** Lớp phân biệt bằng cả ký hiệu, không chỉ màu (thân thiện người mù màu). */
 export const SPLIT_SEED = 42;
@@ -263,6 +264,7 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
             <h2 id="data-title" className="flex items-center gap-3 text-2xl font-semibold"><StepNumber n={1} />{t('project.data.title')}</h2>
             <p className="max-w-2xl text-sm text-muted">{t('project.data.lead')}</p>
           </div>
+          <StepIntro step="data" />
           <DataJourney classCount={classes.length} samples={samples} />
           <div className="rounded border border-rule bg-surface p-3">
             <label className="flex items-center gap-2 font-medium">

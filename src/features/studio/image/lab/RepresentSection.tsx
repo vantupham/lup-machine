@@ -23,6 +23,7 @@ import { CodeTracePanel } from '@/features/code-trace/CodeTracePanel';
 import { HELPERS_PROGRAM } from '@/core/trace/helpers-program';
 import { nearest, REPRESENT_PROGRAM, similarities, traceRepresent, type RepresentInput } from '@/core/trace/represent-trace';
 import { CosineExplainer } from './CosineExplainer';
+import { StepIntro } from '@/features/studio/StepIntro';
 
 /** Cạnh ảnh đưa vào MobileNetV2. */
 const IMAGE_SIDE = 224;
@@ -67,6 +68,7 @@ export function RepresentSection(props: RepresentSectionProps) {
         <h2 id="represent-title" className="flex items-center gap-3 text-2xl font-semibold"><StepNumber n={3} />{t('project.represent.title')}</h2>
         <p className="max-w-3xl text-sm text-muted">{t(mode === 'expert' ? 'project.represent.leadExpert' : 'project.represent.leadExplore')}</p>
       </div>
+      <StepIntro step="represent" />
       <div className="flex flex-wrap items-center gap-3">
         {missingCount > 0 ? (
           <button type="button" className="btn btn-primary" onClick={props.onExtract} disabled={isBusy}>

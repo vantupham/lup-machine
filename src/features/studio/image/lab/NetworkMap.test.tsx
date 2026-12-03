@@ -33,7 +33,7 @@ describe('NetworkMap (bước 4, Studio ảnh)', () => {
     expect(detail).toHaveTextContent('DepthwiseConv2D × 1');
     expect(detail).toHaveTextContent('2.032 số đã học sẵn');
     expect(detail).toHaveTextContent('block_3_expand_relu');
-    expect(detail).toHaveTextContent('không đổi khi bạn huấn luyện');
+    expect(detail).toHaveTextContent('không đổi khi em huấn luyện');
   });
 
   test('đang huấn luyện thì tầng Dense ghi "đang chỉnh"; Chuyên sâu hiện tên từng tầng', async () => {

@@ -169,13 +169,13 @@ test('quy trình đầy đủ với MobileNetV2 thật: dữ liệu → biểu d
 
   if (shots) {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.getByRole('region', { name: 'Biểu diễn', exact: true }).screenshot({ path: `${shots}/represent.png` });
+    await page.getByRole('region', { name: 'Biểu diễn: biến ảnh thành con số', exact: true }).screenshot({ path: `${shots}/represent.png` });
     await page.getByTestId('selected-detail').screenshot({ path: `${shots}/explainer.png` });
     await page.getByTestId('feature-maps').screenshot({ path: `${shots}/feature-maps.png` });
     await page.getByTestId('explainer').screenshot({ path: `${shots}/occlusion.png` });
     await page.getByRole('region', { name: 'Ngưỡng tin cậy' }).screenshot({ path: `${shots}/threshold.png` });
     await page.getByRole('region', { name: 'Huấn luyện', exact: true }).screenshot({ path: `${shots}/train.png` });
-    await page.getByRole('region', { name: 'Đánh giá', exact: true }).screenshot({ path: `${shots}/evaluate.png` });
+    await page.getByRole('region', { name: 'Đánh giá: máy đúng, sai ở đâu', exact: true }).screenshot({ path: `${shots}/evaluate.png` });
   }
 
   expect(errors).toEqual([]);
