@@ -41,3 +41,28 @@ test('bấm điều hướng đổi URL thật, nút Quay lại hoạt động',
   await page.goBack();
   await expect(page).toHaveURL(/\/lupmachine\/thu-nghiem$/);
 });
+
+test('trang tạo sẵn (prerender): tiêu đề, canonical, JSON-LD đúng; có / cuối vẫn chạy; không lỗi CSP', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') problems.push(m.text());
+  });
+  page.on('pageerror', (e) => problems.push(String(e)));
+
+  // Kiểm tra HTML gốc từ máy chủ (trước khi JavaScript chạy) — đây là thứ máy tìm kiếm và Zalo/Facebook đọc.
+  const response = await page.request.get('./bai-hoc/ai-hoc-nham/');
+  expect(response.status()).toBe(200);
+  const html = await response.text();
+  expect(html).toContain('<title>AI học nhầm điều gì? – LUP Machine</title>');
+  expect(html).toContain('<link rel="canonical" href="https://vantupham.github.io/lupmachine/bai-hoc/ai-hoc-nham/" />');
+  expect(html).toContain('"@type":"LearningResource"');
+  expect(html).not.toContain('noindex');
+
+  await page.goto('./bai-hoc/ai-hoc-nham/');
+  await expect(page.getByRole('button', { name: 'Tạo dự án mẫu cho bài này' })).toBeVisible();
+  await expect(page).toHaveTitle('AI học nhầm điều gì? – LUP Machine');
+
+  await page.getByRole('link', { name: /Phiếu bài tập/ }).first().click();
+  await expect(page).toHaveTitle('Phiếu bài tập: AI học nhầm điều gì? – LUP Machine');
+  expect(problems).toEqual([]);
+});

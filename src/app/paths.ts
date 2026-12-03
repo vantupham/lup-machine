@@ -1,4 +1,4 @@
-import { ALGO_SLUGS, type PlaygroundAlgo } from '@/features/playground/catalog';
+import { ALGO_SLUGS, type PlaygroundAlgo } from '../features/playground/catalog';
 
 /**
  * Đường dẫn các trang (URL thật, tiếng Việt không dấu). Một nơi duy nhất cho liên kết, bảng định tuyến

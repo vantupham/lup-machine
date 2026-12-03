@@ -8,6 +8,7 @@ import { useOfflineStore } from '@/ui/offline';
 import { rememberLanguage, type Language } from '@/i18n';
 import { Check } from '@/ui/icons';
 import { PATHS } from './paths';
+import { usePageMeta } from './seo/usePageMeta';
 
 /** Logo dẫn về trang chủ; Giới thiệu và đổi ngôn ngữ nằm ở chân trang. */
 const NAV_ITEMS = [
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
 
 export function Layout() {
   const { t, i18n } = useTranslation();
+  usePageMeta();
   const offline = useOfflineStore((s) => s.status);
   /** Chỉ trang có nội dung đổi theo chế độ học (Studio ảnh, Đạo đức AI) mới hiện công tắc. */
   const showModeSwitch = useModeSwitchStore((s) => s.users > 0);

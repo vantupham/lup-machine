@@ -7,7 +7,6 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Plugin } from 'vite';
 
 export const FALLBACK_FILE = '404.html';
 const NOINDEX = '<meta name="robots" content="noindex" />';
@@ -20,18 +19,4 @@ export function toFallbackHtml(indexHtml: string): string {
 export function writeSpaFallback(outDir: string): void {
   const index = readFileSync(join(outDir, 'index.html'), 'utf8');
   writeFileSync(join(outDir, FALLBACK_FILE), toFallbackHtml(index));
-}
-
-export function spaFallbackPlugin(): Plugin {
-  let outDir = 'dist';
-  return {
-    name: 'lup-spa-fallback',
-    apply: 'build',
-    configResolved(config) {
-      outDir = config.build.outDir;
-    },
-    closeBundle() {
-      writeSpaFallback(outDir);
-    },
-  };
 }

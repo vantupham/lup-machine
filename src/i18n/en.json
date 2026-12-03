@@ -3270,5 +3270,50 @@
     "stepExplorer": "Show the maths: one learning step from start to end",
     "cosine": "Similarity: {{sim}}. Show the maths",
     "score": "Show the maths: how the numbers add up to the score"
+  },
+  "seo": {
+    "siteName": "LUP Machine",
+    "titleTemplate": "{{title}} – LUP Machine",
+    "breadcrumbHome": "Home",
+    "noscript": "LUP Machine needs JavaScript to run.",
+    "home": {
+      "title": "LUP Machine – Teach a machine to learn, right in your browser",
+      "summary": "A free AI lab for students: teach a machine to recognise images, sounds, poses and text, and see every step of how it learns. No account, your data stays on your device."
+    },
+    "studio": {
+      "title": "Models: teach a machine to recognise images, sounds, poses, text",
+      "summary": "Build machine learning projects without code: collect data with your camera, microphone or files, then train and test the model in your browser."
+    },
+    "lessons": {
+      "title": "AI lessons for students: lesson plans and worksheets",
+      "summary": "Artificial intelligence lessons with goals, steps, prediction questions, quick quizzes and printable worksheets. Content licensed CC BY 4.0."
+    },
+    "lesson": {
+      "summary": "{{summary}} A {{minutes}}-minute lesson with a printable worksheet."
+    },
+    "worksheet": {
+      "title": "Worksheet: {{title}}",
+      "summary": "Printable A4 worksheet for \"{{title}}\": a student copy to fill in and a teacher copy with sample results."
+    },
+    "playground": {
+      "title": "Visual machine learning algorithms: k-NN, decision trees, k-means",
+      "summary": "Six basic machine learning algorithms running step by step on 2D data: k-NN, decision tree, linear regression, gradient descent, k-means and a neural network."
+    },
+    "algo": {
+      "title": "{{name}}: a step-by-step visual explanation",
+      "summary": "{{intro}} Run it step by step in your browser."
+    },
+    "ethics": {
+      "title": "AI ethics for students: a data bias experiment",
+      "summary": "Run an experiment to see how missing data can make AI fail one group, find out where data goes, and discuss real cases."
+    },
+    "teacher": {
+      "title": "Teacher corner: assign and grade AI projects without accounts",
+      "summary": "Create assignment packs, share them via Zalo, Drive or USB, collect submissions, grade with a rubric and export an Excel gradebook. No accounts, no server."
+    },
+    "about": {
+      "title": "About and privacy",
+      "summary": "LUP Machine runs entirely in your browser: no server receives your data, no tracking cookies, no analytics. Open source, lesson content CC BY 4.0."
+    }
   }
 }
