@@ -42,7 +42,7 @@ describe('Khung ứng dụng', () => {
     expect(useModeStore.getState().mode).toBe('expert');
   });
 
-  test.each(['/', '/studio', '/playground', '/lessons', '/giao-vien', '/about'])(
+  test.each(['/', '/studio', '/thu-nghiem', '/bai-hoc', '/giao-vien', '/gioi-thieu'])(
     'trang %s không đổi theo chế độ học nên không hiện công tắc Khám phá / Chuyên sâu',
     (route) => {
       renderApp(route, createTestRepository().repository);

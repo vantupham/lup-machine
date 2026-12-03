@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PLAYGROUND_ALGOS } from './catalog';
 import { AlgoIcon } from './AlgoIcon';
+import { algoPath } from '@/app/paths';
 
 export function PlaygroundPage() {
   const { t } = useTranslation();
@@ -15,7 +16,7 @@ export function PlaygroundPage() {
         {PLAYGROUND_ALGOS.map((algo, i) => (
           <li key={algo}>
             <Link
-              to={`/playground/${algo}`}
+              to={algoPath(algo)}
               className="lab-card lab-card-interactive flex h-full flex-col gap-2 p-5"
             >
               <span className="flex items-baseline justify-between">

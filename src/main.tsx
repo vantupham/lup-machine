@@ -1,7 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { HashRouter } from 'react-router-dom';
+import { BrowserRouter } from 'react-router-dom';
 import { AppRoutes } from './app/AppRoutes';
+import { legacyHashToPath } from './app/legacy-hash';
 import { RepositoriesProvider, type Repositories } from './storage/repository-context';
 import { createDexieProjectRepository } from './storage/repositories/project-repository';
 import { createDexieDatasetRepository } from './storage/repositories/dataset-repository';
@@ -50,13 +51,19 @@ if (import.meta.env.PROD) {
   void registerServiceWorker(navigator.serviceWorker, `${import.meta.env.BASE_URL}sw.js`, useOfflineStore.getState().setStatus);
 }
 
-// HashRouter: GitHub Pages không hỗ trợ viết lại URL cho ứng dụng một trang.
+// URL thật (/bai-hoc/…) để máy tìm kiếm thấy từng trang. GitHub Pages không có rewrite: đường dẫn không có tệp
+// sẵn được phục vụ bằng 404.html (bản sao index.html, xem build/spa-fallback.ts) rồi app tự mở đúng trang.
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Link cũ dạng #/… (đã chia sẻ, in trong video, mã QR) → đổi sang đường dẫn mới trước khi vẽ trang.
+const legacyPath = legacyHashToPath(window.location.hash, window.location.search);
+if (legacyPath !== null) window.history.replaceState(null, '', basename + legacyPath);
+
 createRoot(rootElement).render(
   <StrictMode>
     <RepositoriesProvider repositories={repositories}>
-      <HashRouter>
+      <BrowserRouter basename={basename}>
         <AppRoutes />
-      </HashRouter>
+      </BrowserRouter>
     </RepositoriesProvider>
   </StrictMode>,
 );

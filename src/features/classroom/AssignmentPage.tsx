@@ -11,7 +11,7 @@ import { BackLink } from '@/ui/BackLink';
 
 type Loaded = { readonly projectId: string; readonly linked: ProjectAssignment | null; readonly failed: boolean } | null;
 
-/** Trang làm bài (#/studio/:projectId/bai-tap): đề bài, rubric, phiếu thí nghiệm, nộp bài. */
+/** Trang làm bài (/studio/:projectId/bai-tap): đề bài, rubric, phiếu thí nghiệm, nộp bài. */
 export function AssignmentPage() {
   const { t } = useTranslation();
   const { projectId = '' } = useParams();

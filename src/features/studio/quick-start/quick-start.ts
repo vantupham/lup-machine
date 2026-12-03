@@ -3,7 +3,7 @@ import type { ProjectType } from '@/storage/schemas/project';
 /** Thứ tự thẻ "Tạo mô hình mới": các loại dùng webcam/micro (dễ chơi nhất) đứng trước. */
 export const QUICK_START_TYPES: readonly ProjectType[] = ['image', 'audio', 'pose', 'text', 'tabular'];
 
-/** Đường dẫn tiếng Việt không dấu để giáo viên dán vào bài giảng: #/studio/moi/anh … */
+/** Đường dẫn tiếng Việt không dấu để giáo viên dán vào bài giảng: /studio/moi/anh … */
 const SLUGS: Readonly<Record<ProjectType, string>> = {
   image: 'anh',
   audio: 'am-thanh',

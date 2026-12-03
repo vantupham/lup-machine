@@ -4,6 +4,13 @@
 
 ## [Chưa phát hành]
 
+### Đổi (URL thật cho từng trang, đường dẫn tiếng Việt)
+
+- Bỏ dạng `…/lupmachine/#/…`: mỗi trang có địa chỉ riêng để máy tìm kiếm lập chỉ mục và chia sẻ đúng trang. Đường dẫn mới: `/bai-hoc`, `/bai-hoc/:id/phieu-bai-tap`, `/thu-nghiem/:thuat-toan` (`knn`, `cay-quyet-dinh`, `hoi-quy-tuyen-tinh`, `gradient-descent`, `phan-cum-k-means`, `mang-no-ron`), `/gioi-thieu`; `/studio`, `/giao-vien`, `/dao-duc` giữ nguyên.
+- **Link cũ vẫn dùng được**: `#/lessons/…`, `#/playground/…`, `#/about`, `#/studio/moi/…` (trong video, tin nhắn, mã QR đã in) tự chuyển sang đường dẫn mới, giữ nguyên tham số. Dự án đã lưu không bị ảnh hưởng (địa chỉ trang không đổi).
+- Build sinh thêm `404.html` (bản sao `index.html`, có `noindex`) vì GitHub Pages không viết lại URL: mở thẳng hoặc tải lại trang sâu vẫn chạy.
+- Lõi: `src/app/paths.ts` (một nơi cho mọi đường dẫn), `legacyHashToPath`, `ALGO_SLUGS`/`algoFromSlug`, plugin `build/spa-fallback.ts`.
+
 ### Đổi (sửa tên lớp và tên dự án tự lưu)
 
 - Bấm bút chì cạnh tên lớp (bước 1 Studio ảnh, khối "Dạy máy trong 3 bước" của cả 5 Studio) hoặc "Đổi tên" dự án: gõ xong nhấn **Enter hoặc bấm ra ngoài là tự lưu**, Esc để hủy; bỏ nút Lưu / Hủy. Để trống hoặc không đổi thì giữ tên cũ; lưu lỗi (vd. trùng tên) thì ô vẫn mở để sửa tiếp. Enter dùng để chốt chữ của bộ gõ tiếng Việt không bị tính là lưu.

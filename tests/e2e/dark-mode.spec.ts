@@ -16,7 +16,7 @@ async function openPlayground(page: Page, theme?: 'dark') {
     window.localStorage.setItem('lup.stepDetails', 'open');
     if (t) window.localStorage.setItem('lup.theme', t);
   }, theme);
-  await page.goto('./#/playground/k-means');
+  await page.goto('./thu-nghiem/phan-cum-k-means');
   await expect(page.locator('input[type="range"]').first()).toBeVisible();
 }
 

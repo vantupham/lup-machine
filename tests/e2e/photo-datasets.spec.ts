@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /** Kiểm chứng bằng MobileNetV2 thật những gì thẻ bộ ảnh thật nói với học sinh. */
 
 async function createAndTrain(page: Page, cardTitle: string): Promise<{ train: number; test: number }> {
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   const photos = page.getByRole('list', { name: 'Ảnh thật (giấy phép mở)' });
   await photos.getByRole('listitem').filter({ hasText: cardTitle }).getByRole('button', { name: 'Tạo dự án mẫu' }).click();
   await expect(page.getByRole('heading', { level: 1, name: cardTitle })).toBeVisible({ timeout: 30_000 });
@@ -39,7 +39,7 @@ test('bộ hoa: ảnh thật, mô hình học tốt; ảnh mang ghi công tác g
   const shots = process.env.SCREENSHOT_DIR;
   if (shots) {
     await page.getByRole('region', { name: 'Biểu diễn: biến ảnh thành con số', exact: true }).screenshot({ path: `${shots}/flowers-map.png` });
-    await page.goto('./#/studio');
+    await page.goto('./studio');
     await page.getByRole('list', { name: 'Ảnh thật (giấy phép mở)' }).screenshot({ path: `${shots}/photo-cards.png` });
   }
   expect(errors).toEqual([]);

@@ -53,7 +53,7 @@ test('quy trình đầy đủ với MobileNetV2 thật: dữ liệu → biểu d
     window.localStorage.setItem('lup.stepDetails', 'open');
   });
 
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByLabel('Tên dự án').fill('Ấm và lạnh');
   await page.getByRole('button', { name: 'Tạo dự án Ảnh mới', exact: true }).click();
 

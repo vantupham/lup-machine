@@ -21,7 +21,7 @@ beforeEach(async () => {
 
 describe('Bài học', () => {
   test('danh sách các bài học có thời lượng, không ghi khối lớp (bài dùng được cho nhiều khối)', async () => {
-    open('/lessons');
+    open('/bai-hoc');
     expect(screen.getByRole('heading', { level: 1, name: 'Bài học' })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /vào bài/i })).toHaveLength(LESSONS.length);
     expect(screen.getAllByText(/^\d+ phút$/)).toHaveLength(LESSONS.length);
@@ -30,12 +30,12 @@ describe('Bài học', () => {
 
   test('bản tiếng Anh báo nội dung chỉ có tiếng Việt', async () => {
     await i18n.changeLanguage('en');
-    open('/lessons');
+    open('/bai-hoc');
     expect(screen.getByText(/available in Vietnamese only/i)).toBeInTheDocument();
   });
 
   test('mở bài: mục tiêu, các bước, câu hỏi dự đoán có đáp án ẩn', async () => {
-    open('/lessons/ai-hoc-nham');
+    open('/bai-hoc/ai-hoc-nham');
     expect(screen.getByRole('heading', { level: 1, name: 'AI học nhầm điều gì?' })).toBeInTheDocument();
     const steps = screen.getByRole('region', { name: 'Các bước' });
     const predict = within(steps).getAllByText(/dự đoán trước/i)[1]!;
@@ -47,7 +47,7 @@ describe('Bài học', () => {
   });
 
   test('câu hỏi kiểm tra: phản hồi đúng / sai, tổng điểm và làm lại', async () => {
-    open('/lessons/may-tinh-nhin-anh');
+    open('/bai-hoc/may-tinh-nhin-anh');
     const quiz = screen.getByRole('region', { name: 'Kiểm tra nhanh' });
     const groups = within(quiz).getAllByRole('group');
     await userEvent.click(within(groups[0]!).getByLabelText(/một ô màu nhỏ nhất/i));
@@ -62,7 +62,7 @@ describe('Bài học', () => {
   });
 
   test('tạo dự án mẫu cho bài và chuyển sang trang Mô hình', async () => {
-    open('/lessons/day-may-phan-biet-hinh');
+    open('/bai-hoc/day-may-phan-biet-hinh');
     await userEvent.click(screen.getByRole('button', { name: 'Tạo dự án mẫu cho bài này' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Tròn, vuông, tam giác' })).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Dạy máy trong 3 bước' })).getByRole('group', { name: 'Tam giác' })).toBeInTheDocument();
@@ -77,13 +77,13 @@ describe('Bài học', () => {
 
   test('báo lỗi nếu không vẽ được ảnh mẫu', async () => {
     vi.mocked(renderer.renderShape).mockRejectedValueOnce(new Error('canvas lỗi'));
-    open('/lessons/ai-hoc-nham');
+    open('/bai-hoc/ai-hoc-nham');
     await userEvent.click(screen.getByRole('button', { name: 'Tạo dự án mẫu cho bài này' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/canvas lỗi/);
   });
 
   test('bài học không tồn tại', () => {
-    open('/lessons/khong-co');
+    open('/bai-hoc/khong-co');
     expect(screen.getByRole('alert')).toHaveTextContent('Không tìm thấy bài học này.');
   });
 });

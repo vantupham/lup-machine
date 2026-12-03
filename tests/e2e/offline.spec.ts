@@ -21,7 +21,7 @@ test('mất mạng sau lần mở đầu: vẫn mở trang, tạo dự án mẫu
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-  await page.goto('./#/lessons/ai-hoc-nham');
+  await page.goto('./bai-hoc/ai-hoc-nham');
   await page.getByRole('button', { name: 'Tạo dự án mẫu cho bài này' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Thử thách: AI học nhầm điều gì?' })).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: /Biến ảnh thành vector \(48 ảnh/ }).click();
@@ -39,7 +39,7 @@ test('bộ ảnh thật: không lưu sẵn, nhưng đã dùng một lần khi c�
     window.localStorage.setItem('lup.stepDetails', 'open');
   });
   const createFlowers = async () => {
-    await page.goto('./#/studio');
+    await page.goto('./studio');
     await page
       .getByRole('list', { name: 'Ảnh thật (giấy phép mở)' })
       .getByRole('listitem')

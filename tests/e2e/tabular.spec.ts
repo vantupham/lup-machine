@@ -6,7 +6,7 @@ test('Studio dữ liệu bảng: tạo dự án, nạp chim cánh cụt, huấn 
     // Các spec này thao tác trong 6 bước chi tiết: dùng Chuyên sâu (không có khối làm nhanh, các bước luôn mở).
     window.localStorage.setItem('lup.mode', 'expert');
   });
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByLabel('Tên dự án').fill('Chim cánh cụt E2E');
   await page.getByRole('button', { name: 'Tạo dự án Bảng số mới', exact: true }).click();
 
@@ -48,7 +48,7 @@ test('Studio dữ liệu bảng: tạo dự án, nạp chim cánh cụt, huấn 
 
 test('Studio bảng số, Khám phá: bảng Iris ở cột 1, huấn luyện nhanh, thử từng dòng Kiểm tra', async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem('lup.language', 'vi'));
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByLabel('Tên dự án').fill('Iris nhanh');
   await page.getByRole('button', { name: 'Tạo dự án Bảng số mới', exact: true }).click();
 

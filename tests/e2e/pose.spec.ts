@@ -9,7 +9,7 @@ async function createPoseProject(page: Page, name: string) {
     // Các spec này thao tác trong 6 bước chi tiết: dùng Chuyên sâu (không có khối làm nhanh, các bước luôn mở).
     window.localStorage.setItem('lup.mode', 'expert');
   });
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByLabel('Tên dự án').fill(name);
   await page.getByRole('button', { name: 'Tạo dự án Tư thế mới', exact: true }).click();
 }
@@ -54,7 +54,7 @@ test('Studio tư thế (bàn tay): mô hình bàn tay thật nhận ảnh bàn t
 
 test('Studio tư thế, Khám phá: tải ảnh ở cột 1 (MoveNet thật), camera chung, huấn luyện nhanh, thử ảnh ở cột 3', async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem('lup.language', 'vi'));
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByLabel('Tên dự án').fill('Tư thế nhanh');
   await page.getByRole('button', { name: 'Tạo dự án Tư thế mới', exact: true }).click();
 

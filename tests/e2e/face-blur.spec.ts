@@ -32,7 +32,7 @@ test('làm mờ khuôn mặt: bật thì ảnh lưu đã bị pixel hóa, tắt 
     // Các spec này thao tác trong 6 bước chi tiết: mở sẵn (Khám phá mặc định thu gọn).
     window.localStorage.setItem('lup.stepDetails', 'open');
   });
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByLabel('Tên dự án').fill('Quyền riêng tư');
   await page.getByRole('button', { name: 'Tạo dự án Ảnh mới', exact: true }).click();
 

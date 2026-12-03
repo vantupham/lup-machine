@@ -6,6 +6,7 @@ import { datasetClassKeys } from '@/core/datasets/catalog';
 import { RecordBlock, WriteLines } from './WorksheetRecords';
 import { CornerDownRight, Info, Lightbulb, Printer, Square, SquareCheck } from '@/ui/icons';
 import { BackLink } from '@/ui/BackLink';
+import { lessonPath, PATHS } from '@/app/paths';
 
 const PREDICT_LINES = 2;
 const OBSERVE_LINES = 2;
@@ -21,7 +22,7 @@ export function WorksheetPage() {
   if (!lesson) {
     return (
       <div className="space-y-4">
-        <BackLink to="/lessons">{t('lessons.back')}</BackLink>
+        <BackLink to={PATHS.lessons}>{t('lessons.back')}</BackLink>
         <p role="alert">{t('lessons.notFound')}</p>
       </div>
     );
@@ -30,7 +31,7 @@ export function WorksheetPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex flex-wrap items-center gap-3 print:hidden">
-        <BackLink to={`/lessons/${lesson.id}`}>{lesson.title}</BackLink>
+        <BackLink to={lessonPath(lesson.id)}>{lesson.title}</BackLink>
         <span className="flex-1" />
         <span className="inline-flex overflow-hidden rounded border border-rule text-sm" role="group" aria-label={t('worksheet.version')}>
           <button type="button" aria-pressed={!isTeacher} onClick={() => setIsTeacher(false)} className={`px-3 py-1 ${!isTeacher ? 'bg-ink text-paper' : ''}`}>

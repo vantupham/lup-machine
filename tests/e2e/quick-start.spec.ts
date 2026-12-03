@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('trang chủ: một cú bấm, không gõ phím là vào không gian làm việc dự án ảnh', async ({ page }) => {
-  await page.goto('./#/');
+  await page.goto('./');
   await page.getByRole('button', { name: 'Tạo dự án Ảnh mới' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Dự án ảnh 1' })).toBeVisible();
@@ -22,21 +22,21 @@ test('trang chủ: một cú bấm, không gõ phím là vào không gian làm v
   await expect(recent.getByRole('link', { name: 'Mở Dự án ảnh 1' })).toBeVisible();
 });
 
-test('đường dẫn #/studio/moi/am-thanh tạo đúng một dự án, Quay lại không tạo thêm', async ({ page }) => {
-  await page.goto('./#/');
-  await page.goto('./#/studio/moi/am-thanh');
+test('đường dẫn /studio/moi/am-thanh tạo đúng một dự án, Quay lại không tạo thêm', async ({ page }) => {
+  await page.goto('./');
+  await page.goto('./studio/moi/am-thanh');
   await expect(page.getByRole('heading', { level: 1, name: 'Dự án âm thanh 1' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Dùng âm thanh mẫu/ })).toBeVisible();
 
   await page.goBack();
   await expect(page.getByRole('region', { name: 'Em muốn dạy máy nhận ra gì?' })).toBeVisible();
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await expect(page.getByRole('list', { name: 'Dự án của em' }).getByRole('listitem')).toHaveCount(1);
 });
 
 test('điện thoại: thẻ loại dự án hiện đủ, không cuộn ngang trang', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto('./#/');
+  await page.goto('./');
   for (const type of ['Ảnh', 'Âm thanh', 'Tư thế', 'Văn bản', 'Bảng số']) {
     await expect(page.getByRole('button', { name: `Tạo dự án ${type} mới` })).toBeAttached();
   }
@@ -45,7 +45,7 @@ test('điện thoại: thẻ loại dự án hiện đủ, không cuộn ngang t
 });
 
 test('trang dự án: đổi tên tại chỗ, thanh 6 bước dính khi cuộn và đánh dấu bước đã xong', async ({ page }) => {
-  await page.goto('./#/studio/moi/van-ban');
+  await page.goto('./studio/moi/van-ban');
   await expect(page.getByRole('heading', { level: 1, name: 'Dự án văn bản 1' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Đổi tên dự án' }).click();
@@ -67,7 +67,7 @@ test('trang dự án: đổi tên tại chỗ, thanh 6 bước dính khi cuộn 
   await page.getByRole('button', { name: 'Huấn luyện', exact: true }).click();
   await expect(bar.getByRole('button', { name: 'Bước 4: Huấn luyện (đã xong)' })).toBeVisible();
 
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   const card = page.getByRole('listitem', { name: 'Góp ý căng tin lớp 7A' });
   await expect(card).toContainText('Đã có bảng dữ liệu');
 });
@@ -104,7 +104,7 @@ async function toneImages(page: Page, kind: 'warm' | 'cool', count: number, offs
 
 test('khối "Dạy máy trong 3 bước": tải ảnh, Huấn luyện nhanh với MobileNet thật, thử ảnh mới', async ({ page }) => {
   test.setTimeout(180_000);
-  await page.goto('./#/studio/moi/anh');
+  await page.goto('./studio/moi/anh');
   const quick = page.getByRole('region', { name: 'Dạy máy trong 3 bước' });
   await expect(quick).toBeVisible();
   // Ảnh tô màu, không có mặt người: tắt làm mờ cho nhanh. Ô này ở bước Dữ liệu, đang thu gọn trong chế độ Khám phá.
