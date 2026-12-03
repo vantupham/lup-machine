@@ -77,3 +77,12 @@ test('sitemap.xml và tệp xác minh Google Search Console được phục vụ
   expect(verification.status()).toBe(200);
   expect(await verification.text()).toBe('google-site-verification: google2af940904a377061.html');
 });
+
+test('ảnh xem trước chia sẻ của trang được phục vụ đúng (PNG)', async ({ page }) => {
+  const html = await (await page.request.get('./thu-nghiem/knn/')).text();
+  const image = /<meta property="og:image" content="https:\/\/vantupham\.github\.io\/lupmachine\/(og\/[^"]+\.png)"/.exec(html)?.[1];
+  expect(image).toBe('og/thu-nghiem--knn.png');
+  const response = await page.request.get(`./${image}`);
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('image/png');
+});
