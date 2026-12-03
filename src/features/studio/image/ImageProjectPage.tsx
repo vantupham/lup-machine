@@ -37,6 +37,7 @@ import type { ImproveActions } from './lab/improve-actions';
 import { StepNotebook } from '@/features/notebook/StepNotebook';
 import { StepIntro } from '@/features/studio/StepIntro';
 import { TermText } from '@/ui/term/TermText';
+import { useStableCallback } from '@/ui/use-stable-callback';
 
 /** Lớp phân biệt bằng cả ký hiệu, không chỉ màu (thân thiện người mù màu). */
 export const SPLIT_SEED = 42;
@@ -186,14 +187,14 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
     return isConfirmed;
   };
 
-  const moveSample = (sample: SampleRecord) =>
+  const moveSample = useStableCallback((sample: SampleRecord) =>
     void (async () => {
       if (!(await confirmTestChange(sample, 'leakMove'))) return;
       await run(async () => {
         await dataset.setSplits([{ id: sample.id, split: sample.split === 'train' ? 'test' : 'train' }]);
         return null;
       });
-    })().catch(logActionError);
+    })().catch(logActionError));
 
   const deleteSample = (sample: SampleRecord, ask = false) =>
     void (async () => {
@@ -204,6 +205,8 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
         return null;
       });
     })().catch(logActionError);
+  /** Xóa từ lưới ảnh bước 1 (không hỏi lại, trừ ảnh Kiểm tra). Danh tính cố định cho các ô ảnh đã memo. */
+  const deleteSampleFromGrid = useStableCallback((sample: SampleRecord) => deleteSample(sample));
 
   const improve: ImproveActions = {
     capture: (cls) => {
@@ -301,7 +304,7 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
               }}
               onInspect={setInspecting}
               onMove={moveSample}
-              onDeleteSample={(s) => deleteSample(s)}
+              onDeleteSample={deleteSampleFromGrid}
             />
           ))}
           <StepNotebook step="data" />
