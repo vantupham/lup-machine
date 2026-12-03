@@ -110,11 +110,19 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
   const [lastAddedTo, setLastAddedTo] = useState('');
   if (pending && pending.className !== lastAddedTo) setLastAddedTo(pending.className);
   const { upload: uploadFiles } = useImageUpload({ projectId, notify: (text, kind) => setMessage({ kind, text }), reload, blurFaces, onPending: setPending });
-  /** Bỏ qua nếu đang có việc thêm ảnh khác (nút đã khóa; phòng bấm qua đường khác như ô chọn tệp còn mở). */
-  const upload = async (cls: ClassRecord, files: File[], split: Split, existing: number) => {
-    if (isAdding) return;
-    setMessage(null);
-    await uploadFiles(cls, files, split, existing);
+  /**
+   * Các lần thêm ảnh chạy LẦN LƯỢT: nút đã khóa trong lúc chạy, nhưng lần chọn tệp lọt vào đúng lúc việc trước
+   * sắp xong (ảnh đã hiện, trạng thái chờ chưa tắt) thì xếp hàng chạy sau, không bị bỏ qua âm thầm.
+   */
+  const uploadQueue = useRef<Promise<void>>(Promise.resolve());
+  const upload = (cls: ClassRecord, files: File[], split: Split) => {
+    const job = uploadQueue.current.then(async () => {
+      setMessage(null);
+      // Đếm số ảnh hiện có lúc BẮT ĐẦU chạy (lần trước có thể vừa thêm ảnh vào cùng lớp).
+      await uploadFiles(cls, files, split, (await dataset.listSamples(projectId)).filter((s) => s.classId === cls.id).length);
+    });
+    uploadQueue.current = job.catch(() => undefined);
+    return job;
   };
 
   const byClass = useMemo(() => {
@@ -228,7 +236,7 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
       webcamFaces.current = 0;
       setWebcam({ cls, split: 'train' });
     },
-    upload: (cls, files) => void upload(cls, files, 'train', byClass.get(cls.id)?.length ?? 0).catch(logActionError),
+    upload: (cls, files) => void upload(cls, files, 'train').catch(logActionError),
     deleteSample: (sample) => deleteSample(sample, true),
   };
 
@@ -275,7 +283,7 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
               webcamFaces.current = 0;
               setWebcam({ cls: c, split: 'train' });
             }}
-            onUpload={(c, files) => upload(c, [...files], 'train', byClass.get(c.id)?.length ?? 0).catch(logActionError)}
+            onUpload={(c, files) => upload(c, [...files], 'train').catch(logActionError)}
             onAddClass={() => addNextClass().catch(logActionError)}
             onRename={renameClass}
             isCapturing={webcam !== null}
@@ -314,7 +322,7 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
               samples={byClass.get(cls.id) ?? []}
               pending={pending?.classId === cls.id ? pending : null}
               isAdding={isAdding}
-              onUpload={(c, files, split) => void upload(c, files, split, byClass.get(c.id)?.length ?? 0)}
+              onUpload={(c, files, split) => void upload(c, files, split).catch(logActionError)}
               onWebcam={(c, split) => {
                 webcamFaces.current = 0;
                 setWebcam({ cls: c, split });

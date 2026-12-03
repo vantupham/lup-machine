@@ -159,6 +159,20 @@ describe('Trang dự án ảnh', () => {
     expect(screen.getAllByText(/đã thêm 1 ảnh vào lớp "nhựa"/i)).toHaveLength(1);
   });
 
+  test('tải ảnh cho lớp khác ngay khi lần trước chưa xong hẳn: xếp hàng chạy sau, không bị bỏ qua', async () => {
+    await seed();
+    openProject();
+    await screen.findByRole('article', { name: 'Nhựa' });
+
+    fireEvent.change(screen.getByTestId(`upload-${classIds[0]}`), { target: { files: [new File(['a'], 'a.png', { type: 'image/png' })] } });
+    await within(panel('Nhựa')).findByTestId(`pending-${classIds[0]}`);
+    fireEvent.change(screen.getByTestId(`upload-${classIds[1]}`), { target: { files: [new File(['b'], 'b.png', { type: 'image/png' }), new File(['c'], 'c.png', { type: 'image/png' })] } });
+
+    await waitFor(() => expect(within(panel('Nhựa')).getAllByRole('listitem')).toHaveLength(1));
+    await waitFor(() => expect(within(panel('Giấy')).getAllByRole('listitem')).toHaveLength(2));
+    expect(await repos.dataset.listSamples(projectId)).toHaveLength(3);
+  });
+
   test('ảnh không giải mã được thì báo lỗi', async () => {
     vi.mocked(codec.fileToStoredImage).mockRejectedValueOnce(new Error('hỏng'));
     await seed();
