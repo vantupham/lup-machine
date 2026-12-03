@@ -93,7 +93,7 @@ Mô tả 120–155 ký tự, có từ khóa chính + lợi ích ("miễn phí, k
   - `sitemap.xml` đặt tại `/lupmachine/sitemap.xml`, **gửi trực tiếp trong Google Search Console** (không cần robots.txt).
   - *Tùy chọn:* tạo kho `vantupham/vantupham.github.io` chỉ chứa `robots.txt` trỏ tới sitemap.
 - **Phương án B:** `robots.txt` ở gốc: cho phép tất cả, `Disallow: /studio/`, trỏ tới sitemap.
-- `sitemap.xml` sinh lúc build từ đúng danh sách trang đã prerender (một nguồn duy nhất, không lệch nhau).
+- `sitemap.xml` sinh lúc build từ đúng danh sách trang đã prerender (một nguồn duy nhất, không lệch nhau). *Đã làm ở PR S4a, cùng tệp xác minh Search Console `public/google2af940904a377061.html`.*
 - JSON-LD:
   - Trang chủ: `Organization` (tên, logo, `sameAs` = các trang @lupmachine) + `WebApplication` (`applicationCategory: EducationalApplication`, `isAccessibleForFree: true`, `offers.price: 0`, `inLanguage: vi`).
   - Bài học: `LearningResource` (`educationalLevel`: THCS/THPT, `license`: CC BY 4.0, `timeRequired`, `teaches`) + `BreadcrumbList`.

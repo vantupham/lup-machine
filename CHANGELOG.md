@@ -4,6 +4,11 @@
 
 ## [Chưa phát hành]
 
+### Thêm (sitemap và xác minh Google Search Console)
+
+- Build sinh `sitemap.xml` từ đúng danh sách 21 trang công khai (địa chỉ canonical có `/` cuối, không có trang dự án của học sinh). Gửi trong Search Console vì địa chỉ github.io không đặt được `robots.txt` ở gốc.
+- Tệp xác minh quyền sở hữu Google Search Console `google2af940904a377061.html` (thuộc tính tiền tố URL `https://vantupham.github.io/lupmachine/`). Không thêm mã theo dõi nào.
+
 ### Thêm (HTML tạo sẵn cho từng trang: máy tìm kiếm và mạng xã hội đọc được)
 
 - Lúc build sinh `index.html` riêng cho 21 trang công khai (trang chủ, 6 mục, 4 bài học + 4 phiếu bài tập, 6 thuật toán): tiêu đề và mô tả riêng, `canonical`, Open Graph, Twitter Card (`@lupmachine`), JSON-LD (tổ chức + các kênh @lupmachine, ứng dụng giáo dục miễn phí, breadcrumb, tài nguyên học tập CC BY 4.0) và `<noscript>` có nội dung + liên kết. GitHub Pages trả các trang này với mã 200 nên Google lập chỉ mục được.
