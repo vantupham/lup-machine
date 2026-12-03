@@ -14,6 +14,7 @@ export {
   Bot,
   BrainCircuit,
   Camera,
+  Calculator,
   Captions,
   ChartLine,
   ChartScatter,

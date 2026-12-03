@@ -3256,5 +3256,11 @@
         "example": "Chỉ giơ tay khi chắc từ 80% trở lên."
       }
     }
+  },
+  "formula": {
+    "weightMap": "Xem phép tính: các trọng số máy đã học",
+    "stepExplorer": "Xem phép tính: một bước học từ đầu đến cuối",
+    "cosine": "Độ giống: {{sim}}. Xem phép tính",
+    "score": "Xem phép tính: các con số cộng thành điểm"
   }
 }

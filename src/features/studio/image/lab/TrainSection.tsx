@@ -13,6 +13,7 @@ import { StepNumber } from '@/ui/StepNumber';
 import { StepNotebook } from '@/features/notebook/StepNotebook';
 import { StepIntro } from '@/features/studio/StepIntro';
 import { TermText } from '@/ui/term/TermText';
+import { FormulaDetails } from '@/ui/FormulaDetails';
 
 export const DEFAULT_TRAIN_OPTIONS: TrainOptions = { epochs: 50, learningRate: 0.001, batchSize: 16, seed: 42 };
 /** Cả lượt phát lại kéo dài chừng này (ms), mỗi epoch không nhanh hơn / chậm hơn giới hạn dưới đây. */
@@ -155,8 +156,8 @@ export function TrainSection(props: TrainSectionProps) {
       {props.guessResult && <GuessResult {...props.guessResult} />}
       {!isActive && props.afterResult}
       {snapshots.length > 0 && <Charts {...props} />}
-      {snapshots.length > 0 && props.weightMap}
-      {!isActive && props.stepExplorer}
+      {snapshots.length > 0 && props.weightMap && <FormulaDetails summary={t('formula.weightMap')}>{props.weightMap}</FormulaDetails>}
+      {!isActive && props.stepExplorer && <FormulaDetails summary={t('formula.stepExplorer')}>{props.stepExplorer}</FormulaDetails>}
       {props.codeTrace}
       <StepNotebook step="train" />
     </section>
