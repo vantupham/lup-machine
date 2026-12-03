@@ -512,7 +512,8 @@
       "full": "Lớp này đã đủ {{max}} ảnh.",
       "blurError": "Không làm mờ được khuôn mặt nên chưa lưu ảnh này. Kiểm tra kết nối rồi thử lại, hoặc tắt làm mờ.",
       "snapError": "Không chụp được khung hình. Thử chụp lại.",
-      "shotsLabel": "Ảnh vừa chụp"
+      "shotsLabel": "Ảnh vừa chụp",
+      "preparing": "Đang chuẩn bị chụp (lần đầu có thể mất vài giây)…"
     },
     "quality": {
       "title": "Kiểm tra dữ liệu",
@@ -1102,6 +1103,13 @@
       "featureLabel": "Đặc trưng {{j}}: trung bình cộng {{value}} điểm cho lớp {{cls}}",
       "prototypes": "Ảnh được chấm điểm \"{{cls}}\" cao nhất",
       "profileCaption": "1280 trọng số, xếp từ lớn đến nhỏ theo epoch cuối"
+    },
+    "pending": {
+      "loadingModel": "Đang tải bộ làm mờ khuôn mặt (chỉ lần đầu, vài giây)…",
+      "saving": "Đang lưu {{count}} ảnh, chờ chút nhé…",
+      "toast": "Lớp \"{{name}}\": {{status}}",
+      "done": "Xong: đã thêm ảnh vào lớp \"{{name}}\".",
+      "failed": "Chưa thêm được ảnh, xem thông báo ở đầu trang."
     }
   },
   "samples": {

@@ -10,6 +10,12 @@ const FACE_MODEL_ID = 'face-detection-short-1';
 
 type DetectFaces = (image: RgbaImage) => Promise<FaceBox[]>;
 let loading: Promise<DetectFaces> | null = null;
+let isReady = false;
+
+/** Bộ phát hiện khuôn mặt đã nạp xong chưa: chưa thì lần làm mờ đầu tiên phải chờ tải mô hình (báo cho người dùng). */
+export function isFaceDetectorReady(): boolean {
+  return isReady;
+}
 
 async function createDetector(): Promise<DetectFaces> {
   await initBackend();
@@ -21,9 +27,14 @@ async function createDetector(): Promise<DetectFaces> {
 function loadFaceDetector(): Promise<DetectFaces> {
   if (!loading) {
     loading = createDetector();
-    loading.catch(() => {
-      loading = null;
-    });
+    loading.then(
+      () => {
+        isReady = true;
+      },
+      () => {
+        loading = null;
+      },
+    );
   }
   return loading;
 }
