@@ -129,6 +129,33 @@ describe('Trang dự án ảnh', () => {
     expect(createUrl.mock.calls.length).toBeLessThanOrEqual(2);
   });
 
+  test('trong lúc thêm ảnh: báo đang chạy nền ở thẻ lớp và góc màn hình, khóa nút thêm ảnh; xong thì mở lại', async () => {
+    let release: (image: StoredImage) => void = () => undefined;
+    vi.mocked(codec.fileToStoredImage).mockImplementationOnce(() => new Promise<StoredImage>((resolve) => (release = resolve)));
+    await seed();
+    openProject();
+    const card = await screen.findByRole('article', { name: 'Nhựa' });
+
+    fireEvent.change(screen.getByTestId(`upload-${classIds[0]}`), { target: { files: [new File(['a'], 'a.png', { type: 'image/png' })] } });
+
+    // Làm mờ khuôn mặt mặc định bật, bộ phát hiện chưa nạp: báo đang tải bộ làm mờ (lần đầu).
+    expect(await within(card).findByTestId(`pending-${classIds[0]}`)).toHaveTextContent(/tải bộ làm mờ khuôn mặt/);
+    expect(within(card).getAllByTestId('pending-tile')).toHaveLength(1);
+    // Khối làm nhanh ở đầu trang cũng báo ở đúng lớp đó.
+    expect(within(screen.getByRole('group', { name: 'Nhựa' })).getByTestId(`pending-${classIds[0]}`)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /chụp ảnh cho lớp giấy/i })).toBeDisabled();
+    expect(within(card).getByRole('button', { name: 'Tải ảnh lên' })).toBeDisabled();
+    expect(within(panel('Giấy')).getByRole('button', { name: 'Webcam' })).toBeDisabled();
+    expect(screen.getAllByRole('status').some((el) => /Lớp "Nhựa": Đang tải bộ làm mờ/.test(el.textContent ?? ''))).toBe(true);
+
+    await waitFor(() => expect(codec.fileToStoredImage).toHaveBeenCalled());
+    release(FAKE_IMAGE);
+
+    await waitFor(() => expect(within(card).getAllByRole('listitem')).toHaveLength(1));
+    await waitFor(() => expect(within(card).getByRole('button', { name: 'Tải ảnh lên' })).toBeEnabled());
+    expect(within(card).queryByTestId('pending-tile')).not.toBeInTheDocument();
+  });
+
   test('ảnh không giải mã được thì báo lỗi', async () => {
     vi.mocked(codec.fileToStoredImage).mockRejectedValueOnce(new Error('hỏng'));
     await seed();

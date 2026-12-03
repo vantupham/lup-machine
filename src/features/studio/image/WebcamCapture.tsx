@@ -5,10 +5,13 @@ import { Dialog } from '@/ui/Dialog';
 import { FaceBlurError } from './face-blur-error';
 import { useCamera } from './useCamera';
 import { useObjectUrl } from './useObjectUrl';
-import { Lock } from '@/ui/icons';
+import { LoaderCircle, Lock } from '@/ui/icons';
+import { useDelayedFlag } from '@/ui/use-delayed-flag';
 
 /** Chụp liên tục khoảng 6–7 ảnh mỗi giây khi giữ nút. */
 const BURST_INTERVAL_MS = 150;
+/** Khung hình xử lý lâu hơn chừng này (thường là lần đầu: tải bộ làm mờ khuôn mặt) thì báo "đang chuẩn bị". */
+const SLOW_FRAME_MS = 300;
 
 interface WebcamCaptureProps {
   readonly title: string;
@@ -67,6 +70,7 @@ export function WebcamCapture({ title, remaining, captureFrame, onDone }: Webcam
   }, [onDone, stopBurst]);
 
   const isFull = count >= remaining;
+  const isSlow = useDelayedFlag(isBusy, SLOW_FRAME_MS);
 
   return (
     <Dialog title={title} closeLabel={t('project.webcam.done')} onClose={finish}>
@@ -84,6 +88,11 @@ export function WebcamCapture({ title, remaining, captureFrame, onDone }: Webcam
           <p className="font-mono text-2xl" role="status" aria-live="polite">
             {t('project.webcam.captured', { count })}
           </p>
+          {isSlow && (
+            <p className="flex items-center gap-2 text-sm text-primary" data-testid="webcam-preparing">
+              <LoaderCircle className="animate-spin" /> {t('project.webcam.preparing')}
+            </p>
+          )}
           {isFull && <p className="text-sm text-warning">{t('project.webcam.full', { max: count })}</p>}
           {error && <p role="alert" className="text-sm text-danger">{error}</p>}
           <div className="flex flex-wrap gap-2">
