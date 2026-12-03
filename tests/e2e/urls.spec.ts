@@ -66,3 +66,14 @@ test('trang tạo sẵn (prerender): tiêu đề, canonical, JSON-LD đúng; có
   await expect(page).toHaveTitle('Phiếu bài tập: AI học nhầm điều gì? – LUP Machine');
   expect(problems).toEqual([]);
 });
+
+test('sitemap.xml và tệp xác minh Google Search Console được phục vụ', async ({ page }) => {
+  const sitemap = await page.request.get('./sitemap.xml');
+  expect(sitemap.status()).toBe(200);
+  const xml = await sitemap.text();
+  expect(xml).toContain('<loc>https://vantupham.github.io/lupmachine/bai-hoc/ai-hoc-nham/</loc>');
+  expect(xml).not.toMatch(/\/studio\/[^/<]+\//);
+  const verification = await page.request.get('./google2af940904a377061.html');
+  expect(verification.status()).toBe(200);
+  expect(await verification.text()).toBe('google-site-verification: google2af940904a377061.html');
+});

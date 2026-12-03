@@ -4,7 +4,7 @@
  * GitHub Pages trả các tệp này với mã 200 → máy tìm kiếm lập chỉ mục được; Zalo/Facebook đọc được thẻ meta.
  * Phần thân vẫn là ứng dụng React như cũ (không render React lúc build: cây component kéo theo TensorFlow.js, canvas).
  *
- * Cũng ghi 404.html (bản sao index.html GỐC + noindex) TRƯỚC khi index.html bị thay bằng bản của trang chủ.
+ * Cũng ghi sitemap.xml (cùng danh sách trang) và 404.html (bản sao index.html GỐC + noindex) TRƯỚC khi index.html bị thay bằng bản của trang chủ.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -50,6 +50,7 @@ export function prerenderPlugin(): Plugin {
       const { module } = await runnerImport<PrerenderEntry>(entry, { configFile: false, logLevel: 'warn' });
       const { pages, options } = module.prerenderData();
       writePrerenderedPages(outDir, pages, options, module.renderPageHtml);
+      writeFileSync(join(outDir, module.SITEMAP_FILE), module.renderSitemap(pages));
     },
   };
 }
