@@ -71,13 +71,13 @@ describe('cây quyết định', () => {
 describe('hồi quy tuyến tính', () => {
   test('một bước gradient descent làm MSE của em giảm; hiện đường của máy', async () => {
     renderRoute('/thu-nghiem/hoi-quy-tuyen-tinh');
-    const mse = () => Number(screen.getByText('MSE đường của em').nextElementSibling?.textContent);
+    const mse = () => Number(screen.getByText('MSE đường của em', { ignore: 'strong, script, style' }).nextElementSibling?.textContent);
     const before = mse();
     await userEvent.click(screen.getByRole('button', { name: /Cho máy sửa một bước/ }));
     expect(mse()).toBeLessThan(before);
     await userEvent.click(screen.getByLabelText('Hiện đường của máy'));
     expect(screen.getByTestId('machine-line')).toHaveTextContent('Đường của máy');
-    expect(Number(screen.getByText('MSE đường của máy').nextElementSibling?.textContent)).toBeLessThanOrEqual(mse());
+    expect(Number(screen.getByText('MSE đường của máy', { ignore: 'strong, script, style' }).nextElementSibling?.textContent)).toBeLessThanOrEqual(mse());
   });
 });
 

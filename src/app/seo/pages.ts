@@ -25,6 +25,12 @@ export interface LearningInfo {
   readonly ccBy?: boolean;
 }
 
+/** Đoạn văn chính của trang (đưa vào <noscript> cho máy tìm kiếm không chạy JavaScript). */
+export interface PageArticle {
+  readonly heading: string;
+  readonly paragraphs: readonly string[];
+}
+
 export interface PageMeta {
   readonly path: string;
   /** Tiêu đề đầy đủ cho thẻ <title> (đã có "– LUP Machine"). */
@@ -38,6 +44,7 @@ export interface PageMeta {
   /** Liên kết tới trang con (bản không JavaScript). */
   readonly links: readonly PageLink[];
   readonly learning?: LearningInfo;
+  readonly article?: PageArticle;
 }
 
 interface PageInput {
@@ -48,6 +55,7 @@ interface PageInput {
   readonly parents: readonly PageLink[];
   readonly links?: readonly PageLink[];
   readonly learning?: LearningInfo;
+  readonly article?: PageArticle;
 }
 
 function makePage(t: Translate, input: PageInput): PageMeta {
@@ -61,6 +69,7 @@ function makePage(t: Translate, input: PageInput): PageMeta {
     breadcrumbs: [...input.parents, self],
     links: input.links ?? [],
     ...(input.learning ? { learning: input.learning } : {}),
+    ...(input.article ? { article: input.article } : {}),
   };
 }
 
@@ -93,6 +102,7 @@ function lessonPages(t: Translate, home: PageLink, hub: PageLink): PageMeta[] {
 function algoPages(t: Translate, home: PageLink, hub: PageLink): PageMeta[] {
   return PLAYGROUND_ALGOS.map((algo) => {
     const name = t(`playground.algos.${algo}.name`);
+    const explainer = `playground.algos.${algo}.explainer`;
     return makePage(t, {
       name,
       path: algoPath(algo),
@@ -100,6 +110,7 @@ function algoPages(t: Translate, home: PageLink, hub: PageLink): PageMeta[] {
       description: t('seo.algo.summary', { intro: t(`playground.algos.${algo}.intro`) }),
       parents: [home, hub],
       learning: { resourceType: 'interactive simulation' },
+      article: { heading: t(`${explainer}.title`), paragraphs: [t(`${explainer}.whatIs`), t(`${explainer}.analogy`)] },
     });
   });
 }

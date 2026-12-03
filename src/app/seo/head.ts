@@ -58,6 +58,7 @@ function noscriptBody(page: PageMeta, options: HeadOptions): string {
   return [
     `<h1>${escapeHtml(page.isHome ? page.title : page.name)}</h1>`,
     `<p>${escapeHtml(page.description)}</p>`,
+    page.article ? `<h2>${escapeHtml(page.article.heading)}</h2>${page.article.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}` : '',
     links ? `<ul>${links}</ul>` : '',
     `<p>${escapeHtml(options.noscriptNote)}</p>`,
   ].join('');
