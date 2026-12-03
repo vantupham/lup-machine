@@ -98,7 +98,7 @@ export function AudioProjectPage({ projectId }: { readonly projectId: string }) 
         }
       >
 
-      <Step n={1} id="audio-step-data" notebook="data" title={t('audio.steps.data')} done={new Set(state.clips.map((c) => c.classId)).size >= 2}>
+      <Step n={1} id="audio-step-data" notebook="data" title={t('audio.steps.data')} done={data !== null}>
         <AudioDataSection classes={state.classes} clips={state.clips} actions={actions} />
       </Step>
 

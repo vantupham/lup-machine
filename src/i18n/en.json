@@ -458,7 +458,7 @@
       "use": "Use"
     },
     "data": {
-      "title": "Data",
+      "title": "Data: collect images per class",
       "lead": "Each class is a group to tell apart. Train images teach; Test images are kept aside for scoring.",
       "addClass": "Add class",
       "autoSplit": "Auto-split Train / Test (80/20)",
@@ -515,7 +515,7 @@
       "shotsLabel": "Images just captured"
     },
     "quality": {
-      "title": "Check data",
+      "title": "Check the data",
       "lead": "The assistant reviews the Train data before training.",
       "ok": "Data looks good. Ready for training.",
       "chartLabel": "Images per class",
@@ -564,7 +564,7 @@
     },
     "defaultClass": "Class {{n}}",
     "represent": {
-      "title": "Represent",
+      "title": "Represent: turn images into numbers",
       "leadExplore": "Computers do not \"see\" photos like people. A pre-trained neural network (MobileNetV2) reads the 150,528 numbers of each image and summarises them into 1,280 numbers describing features such as edges, colours, textures and shapes. Similar images get similar numbers.",
       "leadExpert": "Transfer learning: MobileNetV2 (α = 0.35, pre-trained on ImageNet, frozen weights) → out_relu layer 7×7×1280 → global average pooling → 1280-dimensional feature vector.",
       "extract": "Turn images into vectors ({{count}} not processed)",
@@ -630,7 +630,7 @@
       "pause": "Pause"
     },
     "evaluate": {
-      "title": "Evaluate",
+      "title": "Evaluate: where it is right or wrong",
       "empty": "Train in step 4 to see results.",
       "atEpoch": "Results at epoch {{epoch}}",
       "trainScore": "Score on studied material",
@@ -786,7 +786,7 @@
       "none": "No faces found to blur. If the images show people (especially far away or turned sideways), check them and delete if needed."
     },
     "use": {
-      "title": "Use: try new images",
+      "title": "Use: try a new image",
       "lead": "Try the model on images it has never seen, from the webcam or a file, to find where it still fails.",
       "needModel": "Train a model in step 4 to try new images.",
       "atEpoch": "Using the model at epoch {{epoch}} (same as step 5).",
@@ -1372,11 +1372,11 @@
     "loading": "Loading project…",
     "saveError": "Could not save: {{message}}",
     "steps": {
-      "data": "Data",
-      "check": "Choose columns and check the data",
-      "represent": "Representation: how the computer sees the table",
+      "data": "Data: pick a table",
+      "check": "Check the data: choose columns, find errors",
+      "represent": "Represent: turn a row into numbers",
       "train": "Train",
-      "evaluate": "Evaluate and explain",
+      "evaluate": "Evaluate: where it is right or wrong",
       "use": "Use: predict a new row"
     },
     "kinds": {
@@ -1592,11 +1592,11 @@
   "text": {
     "lead": "Teach the computer to sort Vietnamese sentences, and see which words drive its guess.",
     "steps": {
-      "data": "Sentences and labels",
-      "check": "Split and check the data",
-      "represent": "Representation: sentences as numbers",
+      "data": "Data: sentences and labels",
+      "check": "Check the data: split and find errors",
+      "represent": "Represent: turn sentences into numbers",
       "train": "Train",
-      "evaluate": "Evaluate",
+      "evaluate": "Evaluate: where it is right or wrong",
       "use": "Use: try a new sentence"
     },
     "samples": {
@@ -1723,11 +1723,11 @@
   "audio": {
     "lead": "Teach the computer to recognise sounds: waveform → spectrum → mel spectrogram → 160 numbers.",
     "steps": {
-      "data": "Record and collect sounds",
-      "check": "Split and check the data",
-      "represent": "Microscope: sound as numbers",
+      "data": "Data: record sounds per group",
+      "check": "Check the data: split and find errors",
+      "represent": "Represent: turn sound into numbers",
       "train": "Train",
-      "evaluate": "Evaluate and important spectrum regions",
+      "evaluate": "Evaluate: where it listens",
       "use": "Use: try a new sound"
     },
     "samples": {
@@ -1843,11 +1843,11 @@
   "pose": {
     "lead": "Teach the computer body poses or hand gestures. Only joint coordinates are stored, never images.",
     "steps": {
-      "data": "Record poses",
-      "check": "Split and check the data",
-      "represent": "Microscope: poses as numbers",
+      "data": "Data: record poses per group",
+      "check": "Check the data: split and find errors",
+      "represent": "Represent: turn poses into numbers",
       "train": "Train",
-      "evaluate": "Evaluate and important joints",
+      "evaluate": "Evaluate: which joints matter",
       "use": "Use: live recognition"
     },
     "kinds": {
@@ -2905,6 +2905,172 @@
       "odd-image": "What if a picture is not like any kind?",
       "limits": "So can it be wrong sometimes?",
       "summary": "So how good is it in the end?"
+    }
+  },
+  "stepIntro": {
+    "labels": {
+      "purpose": "What for",
+      "analogy": "Like",
+      "done": "Done when",
+      "locked": "Step {{n}} is locked: {{needs}}"
+    },
+    "analogy": {
+      "data": "A workbook and an exam. The machine learns from the workbook; the exam is kept aside.",
+      "check": "Checking your notes before studying. Gaps or copies make the machine learn wrong.",
+      "represent": "Filling in a profile card. The machine can only compute with numbers.",
+      "train": "Doing exercises and checking answers. Guess, compare, adjust a little, repeat.",
+      "evaluate": "Grading a sealed exam. Only unseen questions show real understanding.",
+      "use": "Meeting new problems outside class. Try new samples to find mistakes."
+    },
+    "image": {
+      "data": {
+        "purpose": "Collect images for each class so the machine has examples.",
+        "done": "At least 2 classes have Training images."
+      },
+      "check": {
+        "purpose": "Find gaps and imbalance in the data before training.",
+        "done": "You have read and handled the assistant’s notes."
+      },
+      "represent": {
+        "purpose": "Turn each image into 1,280 numbers the machine can compute with.",
+        "done": "Every image has its vector."
+      },
+      "train": {
+        "purpose": "Let the machine adjust its internal numbers to guess better.",
+        "done": "At least one training run has finished."
+      },
+      "evaluate": {
+        "purpose": "Score the machine on Test images and find its confusions.",
+        "done": "You can say which classes it confuses."
+      },
+      "use": {
+        "purpose": "Try the machine on brand-new images, like real use.",
+        "done": "You found an image it gets wrong or is unsure about."
+      }
+    },
+    "tabular": {
+      "data": {
+        "purpose": "Pick a table so the machine can learn from its rows.",
+        "done": "A table is loaded: sample, CSV file or pasted."
+      },
+      "check": {
+        "purpose": "Choose the column to predict and the input columns, then check errors.",
+        "done": "Target chosen and no red errors left.",
+        "needs": "pick or paste a table in step 1."
+      },
+      "represent": {
+        "purpose": "See each row become numbers on a common scale.",
+        "done": "You have seen how one row becomes numbers.",
+        "needs": "choose the target column and fix red errors in step 2."
+      },
+      "train": {
+        "purpose": "Choose a method and let the machine find the pattern.",
+        "done": "You pressed Train and have the latest result.",
+        "needs": "choose the target column and fix red errors in step 2."
+      },
+      "evaluate": {
+        "purpose": "Score the machine on Test rows and see why.",
+        "done": "You can point to rows it gets wrong.",
+        "needs": "press Train in step 4."
+      },
+      "use": {
+        "purpose": "Enter a new row for the machine to predict.",
+        "done": "You tried a row it gets wrong.",
+        "needs": "press Train in step 4."
+      }
+    },
+    "text": {
+      "data": {
+        "purpose": "Gather sentences and label each with a group.",
+        "done": "Sentences and labels ready: sample, typed or CSV."
+      },
+      "check": {
+        "purpose": "Split sentences into study and exam parts, then check errors.",
+        "done": "At least 6 usable sentences from 2 or more groups.",
+        "needs": "add sentences and labels in step 1."
+      },
+      "represent": {
+        "purpose": "See each sentence become word counts.",
+        "done": "You have seen how one sentence becomes numbers.",
+        "needs": "have at least 6 usable sentences from 2 or more groups."
+      },
+      "train": {
+        "purpose": "Choose a method and let the machine find each group’s words.",
+        "done": "You pressed Train and have the latest result.",
+        "needs": "have at least 6 usable sentences from 2 or more groups."
+      },
+      "evaluate": {
+        "purpose": "Score the machine on Test sentences and see which fail.",
+        "done": "You can say which sentences fail and why.",
+        "needs": "press Train in step 4."
+      },
+      "use": {
+        "purpose": "Type a new sentence for the machine to classify.",
+        "done": "You found a sentence it gets wrong.",
+        "needs": "press Train in step 4."
+      }
+    },
+    "audio": {
+      "data": {
+        "purpose": "Record sounds for each group so the machine has examples.",
+        "done": "At least 2 groups and 6 clips in total."
+      },
+      "check": {
+        "purpose": "Split clips into study and exam parts, then check errors.",
+        "done": "No red errors from the assistant.",
+        "needs": "record or upload at least one clip in step 1."
+      },
+      "represent": {
+        "purpose": "See one sound clip become 160 numbers.",
+        "done": "You have followed one clip through each transform.",
+        "needs": "record or upload at least one clip in step 1."
+      },
+      "train": {
+        "purpose": "Choose a method and let the machine find what differs.",
+        "done": "You pressed Train and have the latest result.",
+        "needs": "have at least 2 groups and 6 clips in total."
+      },
+      "evaluate": {
+        "purpose": "Score the machine on Test clips and see where it listens.",
+        "done": "You can say which groups get confused.",
+        "needs": "press Train in step 4."
+      },
+      "use": {
+        "purpose": "Record a new sound for the machine to classify.",
+        "done": "You found a sound it gets wrong.",
+        "needs": "press Train in step 4."
+      }
+    },
+    "pose": {
+      "data": {
+        "purpose": "Record poses for each group so the machine has examples.",
+        "done": "At least 2 groups and 6 samples in total."
+      },
+      "check": {
+        "purpose": "Split samples into study and exam parts, then check errors.",
+        "done": "No red errors from the assistant.",
+        "needs": "record or upload at least one pose in step 1."
+      },
+      "represent": {
+        "purpose": "See a pose become joint coordinates.",
+        "done": "You have seen coordinates before and after normalizing.",
+        "needs": "record or upload at least one pose in step 1."
+      },
+      "train": {
+        "purpose": "Choose a method and let the machine find what differs.",
+        "done": "You pressed Train and have the latest result.",
+        "needs": "have at least 2 groups and 6 samples in total."
+      },
+      "evaluate": {
+        "purpose": "Score the machine on Test samples and see which joints matter.",
+        "done": "You can say which groups get confused.",
+        "needs": "press Train in step 4."
+      },
+      "use": {
+        "purpose": "Stand in front of the camera for the machine to guess.",
+        "done": "You found a pose that makes it unsure.",
+        "needs": "press Train in step 4."
+      }
     }
   }
 }

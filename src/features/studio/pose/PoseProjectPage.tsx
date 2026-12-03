@@ -114,7 +114,7 @@ export function PoseProjectPage({ projectId }: { readonly projectId: string }) {
         }
       >
 
-      <Step n={1} id="pose-step-data" notebook="data" title={t('pose.steps.data')} done={new Set(samples.map((p) => p.classId)).size >= 2}>
+      <Step n={1} id="pose-step-data" notebook="data" title={t('pose.steps.data')} done={data !== null}>
         <PoseDataSection kind={kind} kindLocked={kindLocked} onKindChange={setKind} classes={state.classes} poses={samples} actions={actions} />
       </Step>
 

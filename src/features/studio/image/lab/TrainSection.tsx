@@ -11,6 +11,7 @@ import { ArrowRight, Info, Pause, Play } from '@/ui/icons';
 import { usePlayback } from '@/ui/usePlayback';
 import { StepNumber } from '@/ui/StepNumber';
 import { StepNotebook } from '@/features/notebook/StepNotebook';
+import { StepIntro } from '@/features/studio/StepIntro';
 
 export const DEFAULT_TRAIN_OPTIONS: TrainOptions = { epochs: 50, learningRate: 0.001, batchSize: 16, seed: 42 };
 /** Cả lượt phát lại kéo dài chừng này (ms), mỗi epoch không nhanh hơn / chậm hơn giới hạn dưới đây. */
@@ -83,6 +84,7 @@ export function TrainSection(props: TrainSectionProps) {
           {mode === 'expert' ? t('project.train.leadExpert', { classes: props.classNames.length }) : t('project.train.leadExplore')}
         </p>
       </div>
+      <StepIntro step="train" />
 
       <NetworkMap classNames={props.classNames} isTraining={isActive} inputImage={props.inputImage} />
 

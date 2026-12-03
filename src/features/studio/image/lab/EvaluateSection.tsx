@@ -19,6 +19,7 @@ import { CodeTracePanel } from '@/features/code-trace/CodeTracePanel';
 import { HELPERS_PROGRAM } from '@/core/trace/helpers-program';
 import { EVALUATE_PROGRAM, traceEvaluate } from '@/core/trace/evaluate-trace';
 import { colorFor } from './class-style';
+import { StepIntro } from '@/features/studio/StepIntro';
 
 /** Chênh lệch điểm Huấn luyện − Kiểm tra vượt ngưỡng này thì cảnh báo quá khớp. */
 export const OVERFIT_GAP = 0.15;
@@ -66,6 +67,7 @@ export function EvaluateSection({ classes, snapshot, samplesBySplit, predictions
   return (
     <section aria-labelledby="evaluate-title" className="space-y-4">
       <h2 id="evaluate-title" className="flex items-center gap-3 text-2xl font-semibold"><StepNumber n={5} />{t('project.evaluate.title')}</h2>
+      <StepIntro step="evaluate" />
       {!snapshot ? (
         <p className="text-sm text-muted">{t('project.evaluate.empty')}</p>
       ) : (

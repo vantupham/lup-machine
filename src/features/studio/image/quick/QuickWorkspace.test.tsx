@@ -220,14 +220,14 @@ describe('khối làm nhanh kiểu Teachable Machine (chế độ Khám phá)', 
     const view = open();
     const toggle = await screen.findByRole('button', { name: 'Xem từng bước bên trong' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByRole('heading', { name: 'Dữ liệu' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Dữ liệu: thu ảnh cho từng lớp' })).toBeNull();
     expect(screen.queryByRole('button', { name: /biến ảnh thành vector/i })).toBeNull();
     await userEvent.click(toggle);
     expect(screen.getByRole('button', { name: 'Thu gọn các bước' })).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('heading', { name: 'Dữ liệu' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Dữ liệu: thu ảnh cho từng lớp' })).toBeVisible();
     view.unmount();
     open();
-    expect(await screen.findByRole('heading', { name: 'Dữ liệu' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Dữ liệu: thu ảnh cho từng lớp' })).toBeVisible();
   });
 
   test('Khám phá: bấm một bước trên thanh các bước thì mở phần chi tiết và tới đúng bước đó', async () => {
@@ -235,7 +235,7 @@ describe('khối làm nhanh kiểu Teachable Machine (chế độ Khám phá)', 
     open();
     const bar = await screen.findByRole('navigation', { name: 'Các bước của dự án' });
     await userEvent.click(within(bar).getByRole('button', { name: /^Bước 3:/ }));
-    const heading = screen.getByRole('heading', { name: 'Biểu diễn' });
+    const heading = screen.getByRole('heading', { name: 'Biểu diễn: biến ảnh thành con số' });
     expect(heading).toBeVisible();
     expect(heading).toHaveFocus();
     expect(window.scrollTo).toHaveBeenCalled();
@@ -245,7 +245,7 @@ describe('khối làm nhanh kiểu Teachable Machine (chế độ Khám phá)', 
     useModeStore.setState({ mode: 'expert' });
     await seed();
     open();
-    expect(await screen.findByRole('heading', { name: 'Dữ liệu' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Dữ liệu: thu ảnh cho từng lớp' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Xem từng bước bên trong' })).toBeNull();
   });
 
