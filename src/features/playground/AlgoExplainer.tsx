@@ -1,10 +1,8 @@
 import { Fragment } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { algoPath, lessonPath, PATHS } from '@/app/paths';
-import { findLesson } from '@/content/lessons';
+import { InternalLink, internalLinkKey } from '@/app/InternalLink';
 import type { PlaygroundAlgo } from './catalog';
-import { EXPLAINER_LINKS, type ExplainerLink } from './explainer-links';
+import { EXPLAINER_LINKS } from './explainer-links';
 
 interface AlgoExplainerProps {
   readonly algo: PlaygroundAlgo;
@@ -24,14 +22,6 @@ function useStringList(key: string): readonly string[] {
   const { t } = useTranslation();
   const value: unknown = t(key, { returnObjects: true });
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
-}
-
-function ExplainerLinkItem({ link }: { readonly link: ExplainerLink }) {
-  const { t } = useTranslation();
-  if (link.kind === 'algo') return <Link to={algoPath(link.algo)}>{t(`playground.algos.${link.algo}.name`)}</Link>;
-  if (link.kind === 'studio') return <Link to={PATHS.studio}>{t('nav.studio')}</Link>;
-  const lesson = findLesson(link.lessonId);
-  return lesson ? <Link to={lessonPath(lesson.id)}>{lesson.title}</Link> : null;
 }
 
 /**
@@ -96,8 +86,8 @@ export function AlgoExplainer({ algo }: AlgoExplainerProps) {
       <p>{t(`${base}.next`)}</p>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-primary [&_a]:underline">
         {EXPLAINER_LINKS[algo].map((link) => (
-          <li key={link.kind === 'algo' ? link.algo : link.kind === 'lesson' ? link.lessonId : 'studio'}>
-            <ExplainerLinkItem link={link} />
+          <li key={internalLinkKey(link)}>
+            <InternalLink target={link} />
           </li>
         ))}
       </ul>

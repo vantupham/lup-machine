@@ -68,10 +68,29 @@ function learningResource(page: PageMeta, siteName: string, lang: string): JsonL
   };
 }
 
+function entriesLd(page: PageMeta): JsonLd | null {
+  const entries = page.entries;
+  if (!entries) return null;
+  const url = absoluteUrl(page.path);
+  if (entries.kind === 'faq') {
+    return {
+      '@type': 'FAQPage',
+      url,
+      mainEntity: entries.items.map((item) => ({ '@type': 'Question', name: item.name, acceptedAnswer: { '@type': 'Answer', text: item.text } })),
+    };
+  }
+  return {
+    '@type': 'DefinedTermSet',
+    name: page.name,
+    url,
+    hasDefinedTerm: entries.items.map((item) => ({ '@type': 'DefinedTerm', name: item.name, description: item.text, url: `${url}#${item.anchor}` })),
+  };
+}
+
 /** Một khối @graph cho trang: trang chủ có tổ chức + ứng dụng; trang khác có breadcrumb (+ tài nguyên học tập). */
 export function jsonLdFor(page: PageMeta, siteName: string, lang: string): JsonLd {
   const graph = page.isHome
     ? [organization(siteName), webApplication(page, lang)]
-    : [breadcrumbList(page), learningResource(page, siteName, lang)].filter((item): item is JsonLd => item !== null);
+    : [breadcrumbList(page), learningResource(page, siteName, lang), entriesLd(page)].filter((item): item is JsonLd => item !== null);
   return { '@context': 'https://schema.org', '@graph': graph };
 }
