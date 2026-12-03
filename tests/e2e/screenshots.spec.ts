@@ -14,10 +14,10 @@ test('chụp màn hình trang dự án và Kính hiển vi', async ({ page }) =>
     window.localStorage.setItem('lup.mode', 'expert');
   });
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('./#/');
+  await page.goto('./');
   await page.screenshot({ path: `${OUT}/home.png`, fullPage: true });
 
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByLabel('Tên dự án').fill('Phân loại rác');
   await page.getByRole('button', { name: 'Tạo dự án Ảnh mới', exact: true }).click();
   const panel = page.getByRole('article', { name: 'Lớp 1' });

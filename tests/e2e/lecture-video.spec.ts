@@ -4,7 +4,7 @@ import { ALL_FORMATS, FilePathSource, Input } from 'mediabunny';
 /** Video bài giảng: dựng từ dữ liệu thật của dự án lá đậu sau khi huấn luyện bằng MobileNetV2 thật. */
 
 async function createAndTrain(page: Page): Promise<void> {
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   const photos = page.getByRole('list', { name: 'Ảnh thật (giấy phép mở)' });
   await photos.getByRole('listitem').filter({ hasText: 'Bác sĩ lá đậu' }).getByRole('button', { name: 'Tạo dự án mẫu' }).click();
   await expect(page.getByRole('heading', { level: 1, name: /Bác sĩ lá đậu/ })).toBeVisible({ timeout: 30_000 });
@@ -37,7 +37,7 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByRole('list', { name: 'Ảnh thật (giấy phép mở)' }).getByRole('listitem').filter({ hasText: 'Bác sĩ lá đậu' }).getByRole('button', { name: 'Tạo dự án mẫu' }).click();
   await expect(page.getByRole('button', { name: 'Video bài giảng' })).toBeDisabled({ timeout: 30_000 });
   await createAndTrain(page);

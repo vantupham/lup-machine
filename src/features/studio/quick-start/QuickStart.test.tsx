@@ -89,7 +89,7 @@ describe('Tạo mô hình nhanh từ trang chủ', () => {
     expect(within(nav).getByRole('link', { name: 'Mô hình' })).toHaveAttribute('data-featured', 'true');
     expect(within(nav).getByRole('link', { name: 'Bài học' })).not.toHaveAttribute('data-featured');
     const footer = screen.getByRole('contentinfo');
-    expect(within(footer).getByRole('link', { name: 'Giới thiệu & Quyền riêng tư' })).toHaveAttribute('href', '/about');
+    expect(within(footer).getByRole('link', { name: 'Giới thiệu & Quyền riêng tư' })).toHaveAttribute('href', '/gioi-thieu');
     expect(within(footer).getByRole('button', { name: 'English' })).toBeInTheDocument();
   });
 
@@ -100,7 +100,7 @@ describe('Tạo mô hình nhanh từ trang chủ', () => {
   });
 });
 
-describe('Đường dẫn tạo nhanh #/studio/moi/:loai', () => {
+describe('Đường dẫn tạo nhanh /studio/moi/:loai', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('vi');
   });

@@ -8,7 +8,7 @@ import { useCreateProject } from './useCreateProject';
 import { ArrowLeft } from '@/ui/icons';
 
 /**
- * #/studio/moi/:loai — giáo viên dán đường dẫn này (hoặc in mã QR), học sinh mở ra là có dự án mới.
+ * /studio/moi/:loai — giáo viên dán đường dẫn này (hoặc in mã QR), học sinh mở ra là có dự án mới.
  * Dùng `replace` để nút Quay lại không tạo thêm dự án thứ hai.
  */
 export function NewProjectRoute() {

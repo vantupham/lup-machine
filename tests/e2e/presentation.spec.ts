@@ -6,7 +6,7 @@ test('chế độ trình chiếu: chữ to, ẩn thanh điều hướng và gợ
     // Các spec này thao tác trong 6 bước chi tiết: mở sẵn (Khám phá mặc định thu gọn).
     window.localStorage.setItem('lup.stepDetails', 'open');
   });
-  await page.goto('./#/lessons');
+  await page.goto('./bai-hoc');
   const heading = page.getByRole('heading', { level: 1 });
   const baseSize = await heading.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
 

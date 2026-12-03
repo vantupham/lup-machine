@@ -8,7 +8,7 @@ test('Phòng đạo đức AI: dữ liệu lệch làm AI kém với Miền núi
     // Các spec này thao tác trong 6 bước chi tiết: mở sẵn (Khám phá mặc định thu gọn).
     window.localStorage.setItem('lup.stepDetails', 'open');
   });
-  await page.goto('./#/');
+  await page.goto('./');
   await page.getByRole('link', { name: 'Đạo đức AI' }).click();
 
   await page.getByRole('button', { name: 'Huấn luyện', exact: true }).click();

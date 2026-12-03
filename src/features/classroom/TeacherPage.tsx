@@ -6,7 +6,7 @@ import { CreateAssignmentForm } from './CreateAssignmentForm';
 const TABS = ['tao-bai', 'cham-bai'] as const;
 type Tab = (typeof TABS)[number];
 
-/** Góc giáo viên (#/giao-vien): tạo gói bài tập và chấm bài nộp. Tab đang mở nằm trên URL (?tab=cham-bai). */
+/** Góc giáo viên (/giao-vien): tạo gói bài tập và chấm bài nộp. Tab đang mở nằm trên URL (?tab=cham-bai). */
 export function TeacherPage() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();

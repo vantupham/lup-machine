@@ -55,7 +55,7 @@ test('bài 3 "AI học nhầm": mô hình học theo nền — điểm Huấn lu
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
-  await page.goto('./#/lessons/ai-hoc-nham');
+  await page.goto('./bai-hoc/ai-hoc-nham');
   await page.getByRole('button', { name: 'Tạo dự án mẫu cho bài này' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Thử thách: AI học nhầm điều gì?' })).toBeVisible({ timeout: 30_000 });
   // Bước 2 "Soi kỹ từng ảnh" bắt được bẫy ngay trên điểm ảnh, trước khi huấn luyện.
@@ -115,7 +115,7 @@ test('bài 3 "AI học nhầm": mô hình học theo nền — điểm Huấn lu
 
 test('bộ "Tròn, vuông, tam giác": ảnh vẽ đúng và mô hình học được hình dạng', async ({ page }) => {
   test.setTimeout(240_000);
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByRole('region', { name: /bộ dữ liệu mẫu/i }).getByRole('button', { name: 'Tạo dự án mẫu' }).nth(1).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Tròn, vuông, tam giác' })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('article', { name: 'Tam giác' }).getByRole('tab', { name: 'Huấn luyện (18)' })).toBeVisible();
@@ -138,7 +138,7 @@ test('bài 4 "AI làm bác sĩ cây trồng": mọi khẳng định của bài �
   page.on('pageerror', (e) => errors.push(e.message));
   const pct = async (id: string) => Number((await page.getByTestId(id).textContent())?.replace(',', '.').replace(/[^\d.]/g, ''));
 
-  await page.goto('./#/lessons/bac-si-cay-trong');
+  await page.goto('./bai-hoc/bac-si-cay-trong');
   await expect(page.getByRole('heading', { level: 1, name: 'AI làm bác sĩ cây trồng' })).toBeVisible();
   await page.getByRole('button', { name: 'Tạo dự án mẫu cho bài này' }).click();
   await expect(page.getByRole('heading', { level: 1, name: /Bác sĩ lá đậu/ })).toBeVisible({ timeout: 30_000 });
@@ -201,7 +201,7 @@ test('bài 4 "AI làm bác sĩ cây trồng": mọi khẳng định của bài �
 });
 
 test('bài 1: số liệu mẫu (màu điểm ảnh của ảnh đầu tiên) khớp Kính hiển vi', async ({ page }) => {
-  await page.goto('./#/lessons/may-tinh-nhin-anh');
+  await page.goto('./bai-hoc/may-tinh-nhin-anh');
   await page.getByRole('button', { name: 'Tạo dự án mẫu cho bài này' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Tròn hay vuông?' })).toBeVisible({ timeout: 30_000 });
   await page.getByRole('article', { name: 'Hình tròn' }).getByRole('button', { name: /soi ảnh/i }).first().click();
@@ -220,7 +220,7 @@ test('bài 1: số liệu mẫu (màu điểm ảnh của ảnh đầu tiên) kh
 
 test('bài 2: số liệu mẫu (bản đồ, điểm theo epoch, ma trận epoch 5, thí nghiệm 3 epoch) khớp MobileNet thật', async ({ page }) => {
   test.setTimeout(240_000);
-  await page.goto('./#/lessons/day-may-phan-biet-hinh');
+  await page.goto('./bai-hoc/day-may-phan-biet-hinh');
   await page.getByRole('button', { name: 'Tạo dự án mẫu cho bài này' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Tròn, vuông, tam giác' })).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: /Biến ảnh thành vector [(]72 ảnh/ }).click();
