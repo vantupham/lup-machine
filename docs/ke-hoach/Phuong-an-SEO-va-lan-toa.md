@@ -114,7 +114,7 @@ Người tìm chính là **giáo viên** (tìm giáo án, công cụ dạy) và 
 |----------------------|-----------|---------|
 | dạy AI cho học sinh, công cụ dạy trí tuệ nhân tạo THCS/THPT, AI không cần code | Trang chủ, `/giao-vien` | Nhấn: miễn phí, tiếng Việt, không tài khoản, chạy offline |
 | giáo án AI lớp 6…12, phiếu bài tập trí tuệ nhân tạo, bài giảng học máy | `/bai-hoc/:slug`, `…/phieu-bai-tap` | Thêm: lớp phù hợp, thời lượng, mục tiêu, liên hệ chương trình GDPT (cần đối chiếu văn bản của Bộ GD&ĐT về giáo dục AI phổ thông) |
-| KNN là gì, cây quyết định là gì, k-means trực quan, gradient descent minh họa, mạng nơ-ron đơn giản | `/thu-nghiem/:algo` | **Giá trị SEO cao nhất**: câu hỏi phổ biến, ít trang tiếng Việt có minh họa tương tác. Thêm 300–600 chữ giải thích dưới phần tương tác |
+| KNN là gì, cây quyết định là gì, k-means trực quan, gradient descent minh họa, mạng nơ-ron đơn giản | `/thu-nghiem/:algo` | **Giá trị SEO cao nhất**: câu hỏi phổ biến, ít trang tiếng Việt có minh họa tương tác. Thêm 300–600 chữ giải thích dưới phần tương tác. *Đã làm ở PR S5 (docs/ke-hoach/S5-giai-thich-thuat-toan.md).* |
 | nhận diện hình ảnh, âm thanh, tư thế không cần code; Teachable Machine tiếng Việt | `/studio` (trang giới thiệu, không phải dự án) | Có thể làm trang so sánh trung thực "LUP Machine và Teachable Machine" |
 | thiên lệch dữ liệu, đạo đức AI cho học sinh | `/dao-duc` | |
 | thuật ngữ: dữ liệu huấn luyện, độ chính xác, quá khớp… | `/thuat-ngu/:term` (mới) | Tận dụng bảng thuật ngữ `TermText` (#105) → mỗi thuật ngữ một trang ngắn: từ khóa đuôi dài |
