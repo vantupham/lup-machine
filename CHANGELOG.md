@@ -4,6 +4,11 @@
 
 ## [Chưa phát hành]
 
+### Thêm (ảnh xem trước khi chia sẻ link)
+
+- Mỗi trang công khai có ảnh xem trước riêng 1200×630 (`public/og/`, 21 ảnh, ≤ 61 KB): logo, loại trang (bài học kèm thời lượng, phiếu bài tập, thuật toán), tên trang, "Miễn phí · Không cần tài khoản · Dữ liệu ở lại trên máy" và `@lupmachine`. Dán link vào Zalo, Facebook, Messenger, X sẽ hiện ảnh lớn (`twitter:card` = `summary_large_image`).
+- Ảnh dựng sẵn bằng `node scripts/build-og-images.mjs` (Chromium của Playwright, cùng phong cách sổ tay phòng thí nghiệm); kiểm thử báo lỗi nếu thiếu ảnh hoặc còn ảnh cũ. Service worker không lưu sẵn các ảnh này (chỉ dành cho mạng xã hội).
+
 ### Thêm (sitemap và xác minh Google Search Console)
 
 - Build sinh `sitemap.xml` từ đúng danh sách 21 trang công khai (địa chỉ canonical có `/` cuối, không có trang dự án của học sinh). Gửi trong Search Console vì địa chỉ github.io không đặt được `robots.txt` ở gốc.

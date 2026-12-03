@@ -215,3 +215,9 @@ describe('service worker', () => {
     expect(await w.dispatch('fetch', { method: 'GET', url: 'https://cdn.example.com/x.js', mode: 'cors' })).toBeNull();
   });
 });
+
+describe('ảnh xem trước chia sẻ (og/)', () => {
+  test('không lưu sẵn cho người dùng: chỉ dành cho mạng xã hội', () => {
+    expect(precacheList(['index.html'], ['og/trang-chu.png', 'og/bai-hoc--x.png', 'favicon.svg'])).toEqual(['./', 'favicon.svg', 'index.html']);
+  });
+});

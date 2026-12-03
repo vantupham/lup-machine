@@ -16,6 +16,8 @@ const CACHE_PREFIX = 'lup-machine-';
 const VERSION_LENGTH = 12;
 /** Không cần khi chạy: bản đồ nguồn (gỡ lỗi, rất nặng) và tài liệu. */
 const SKIPPED_EXTENSIONS = ['.map', '.md'];
+/** Ảnh xem trước chia sẻ (Open Graph) chỉ dành cho mạng xã hội: không lưu sẵn, không lưu khi dùng. */
+const SOCIAL_ONLY_PREFIX = 'og/';
 /** Bộ ảnh mẫu (vài MB) không lưu sẵn cho mọi người: chỉ lưu khi có người dùng tới lần đầu. */
 const ON_DEMAND_PREFIX = 'datasets/';
 /**
@@ -44,7 +46,7 @@ export function listPublicFiles(dir: string): PublicFile[] {
 /** Danh sách tệp cần lưu sẵn: trang gốc + tệp build + tệp public, bỏ bản đồ nguồn (.map), tài liệu (.md), bộ ảnh mẫu và chính sw.js. */
 export function precacheList(builtFiles: readonly string[], publicFiles: readonly string[]): string[] {
   const files = [...builtFiles, ...publicFiles].filter(
-    (f) => !isSkipped(f) && !f.startsWith(ON_DEMAND_PREFIX) && !LARGE_FILE.test(f) && f !== SW_FILE,
+    (f) => !isSkipped(f) && !f.startsWith(ON_DEMAND_PREFIX) && !f.startsWith(SOCIAL_ONLY_PREFIX) && !LARGE_FILE.test(f) && f !== SW_FILE,
   );
   return ['./', ...[...new Set(files)].sort()];
 }

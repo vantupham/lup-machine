@@ -3314,6 +3314,14 @@
     "about": {
       "title": "About and privacy",
       "summary": "LUP Machine runs entirely in your browser: no server receives your data, no tracking cookies, no analytics. Open source, lesson content CC BY 4.0."
+    },
+    "og": {
+      "homeHeadline": "Teach a machine to learn, right in your browser",
+      "section": "An AI lab for students",
+      "lesson": "Lesson · {{minutes}} minutes",
+      "worksheet": "Printable worksheet",
+      "algo": "Algorithm · step by step",
+      "footer": "Free · No account · Your data stays on your device"
     }
   }
 }
