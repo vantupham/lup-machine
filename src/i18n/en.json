@@ -2060,7 +2060,7 @@
     "observe": "Observe",
     "explain": "Explain",
     "label": "Your notes",
-    "placeholder": "What do you see, and why do you think so?",
+    "placeholder": "I noticed… I think it is because…",
     "image": {
       "data": {
         "observe": "How many images does each class have? How do images in one class differ?",
@@ -2076,11 +2076,14 @@
       },
       "train": {
         "observe": "How do accuracy and loss change over the epochs?",
-        "explain": "Why does the model almost guess at random at epoch 0?"
+        "explain": "Why does the model almost guess at random at epoch 0?",
+        "observeExplore": "Over the epochs, how do the accuracy and error lines change?",
+        "explainExplore": "Why does the machine guess almost randomly at the start?"
       },
       "evaluate": {
         "observe": "Which off-diagonal cell has the largest number? Click it to see the images.",
-        "explain": "Why does the model confuse those two classes?"
+        "explain": "Why does the model confuse those two classes?",
+        "observeExplore": "In the confusion table, which off-diagonal cell is largest? Click it to see the images."
       },
       "use": {
         "observe": "Which new images make the model wrong or unsure?",
@@ -2094,15 +2097,20 @@
       },
       "check": {
         "observe": "What does the assistant point out? Are any clips too quiet or nearly silent?",
-        "explain": "Changing the seed changes which samples are in Test. Why might the score change?"
+        "explain": "Changing the seed changes which samples are in Test. Why might the score change?",
+        "explainExplore": "If different clips became the exam (Test), the score could change. Why?"
       },
       "represent": {
         "observe": "In which frequency bands and time segments do the mel spectrograms of two groups differ?",
-        "explain": "Why does the model use 160 numbers instead of the whole waveform?"
+        "explain": "Why does the model use 160 numbers instead of the whole waveform?",
+        "observeExplore": "Where do the two groups’ pictures differ: low or high sounds, start or end?",
+        "explainExplore": "Why does the machine keep only 160 numbers instead of the whole clip?"
       },
       "train": {
         "observe": "When you change the model type or its setting, how do the Training and Test scores change?",
-        "explain": "Why can k-NN make predictions without learning any weights?"
+        "explain": "Why can k-NN make predictions without learning any weights?",
+        "observeExplore": "When you change the method or settings, how do the Training and Test scores change?",
+        "explainExplore": "One method just finds the most similar clip it has heard. Why does that still work?"
       },
       "evaluate": {
         "observe": "Which groups get confused with each other? Which part of the spectrum does the model listen to?",
@@ -2120,15 +2128,20 @@
       },
       "check": {
         "observe": "What does the assistant point out about your data?",
-        "explain": "Changing the seed changes which samples are in Test. Why might the score change?"
+        "explain": "Changing the seed changes which samples are in Test. Why might the score change?",
+        "explainExplore": "If different samples became the exam (Test), the score could change. Why?"
       },
       "represent": {
         "observe": "How do the joint coordinates change after normalisation?",
-        "explain": "Why normalise by torso length or hand size?"
+        "explain": "Why normalise by torso length or hand size?",
+        "observeExplore": "After scaling to the same body size, how do the joint coordinates change?",
+        "explainExplore": "Why scale to the same body size, whether tall or short, near or far?"
       },
       "train": {
         "observe": "When you change the model type or its setting, how do the Training and Test scores change?",
-        "explain": "Why can k-NN make predictions without learning any weights?"
+        "explain": "Why can k-NN make predictions without learning any weights?",
+        "observeExplore": "When you change the method or settings, how do the Training and Test scores change?",
+        "explainExplore": "One method just finds the most similar pose it has seen. Why does that still work?"
       },
       "evaluate": {
         "observe": "Which groups get confused? Which joints does the model rely on most?",
@@ -2146,15 +2159,18 @@
       },
       "check": {
         "observe": "What does the assistant point out? Do the groups have similar numbers of sentences?",
-        "explain": "Changing the seed changes which samples are in Test. Why might the score change?"
+        "explain": "Changing the seed changes which samples are in Test. Why might the score change?",
+        "explainExplore": "If different sentences became the exam (Test), the score could change. Why?"
       },
       "represent": {
         "observe": "Which syllables are frequent in each group? Which syllables have a high TF-IDF in the sentence shown?",
-        "explain": "Why does a word that appears in every group help little?"
+        "explain": "Why does a word that appears in every group help little?",
+        "observeExplore": "Which syllables are common in each group? Which has the biggest number in this sentence?"
       },
       "train": {
         "observe": "When you change the model type or its setting, how do the Training and Test scores change?",
-        "explain": "The model only counts syllables. Why can it still tell which group a sentence belongs to?"
+        "explain": "The model only counts syllables. Why can it still tell which group a sentence belongs to?",
+        "observeExplore": "When you change the method or settings, how do the Training and Test scores change?"
       },
       "evaluate": {
         "observe": "Which Test sentences were predicted wrongly? What are the typical words of each group?",
@@ -2172,24 +2188,36 @@
       },
       "check": {
         "observe": "Which column will you predict, and which columns are features? What does the assistant point out?",
-        "explain": "Why should a column that already contains the answer not be used as a feature?"
+        "explain": "Why should a column that already contains the answer not be used as a feature?",
+        "observeExplore": "Which column do you predict, and which can the machine see? What does the assistant say?"
       },
       "represent": {
         "observe": "On the two-column map, do the groups stand apart?",
-        "explain": "Why are the columns standardised before they go into the model?"
+        "explain": "Why are the columns standardised before they go into the model?",
+        "explainExplore": "Why put columns on the same scale, for example cm and kg?"
       },
       "train": {
         "observe": "When you change the model type or its setting, how do the Training and Test scores change?",
-        "explain": "Why is a more complex model not always better on the Test split?"
+        "explain": "Why is a more complex model not always better on the Test split?",
+        "observeExplore": "When you change the method or settings, how do the Training and Test scores change?"
       },
       "evaluate": {
         "observe": "Where does the model make the biggest mistakes? Which column matters most?",
-        "explain": "Does a large coefficient mean that column causes the result? Why?"
+        "explain": "Does a large coefficient mean that column causes the result? Why?",
+        "explainExplore": "If a column strongly affects the prediction, does it cause the result? Why?"
       },
       "use": {
         "observe": "How does the prediction change when you change one column of the new row?",
         "explain": "Why is a prediction less reliable for a row that is very different from the Training data?"
       }
+    },
+    "starters": {
+      "label": "Sentence starters",
+      "items": [
+        "I noticed…",
+        "I think it is because…",
+        "Next I will try…"
+      ]
     }
   },
   "codeTrace": {
@@ -3070,6 +3098,162 @@
         "purpose": "Stand in front of the camera for the machine to guess.",
         "done": "You found a pose that makes it unsure.",
         "needs": "press Train in step 4."
+      }
+    }
+  },
+  "glossary": {
+    "open": "Explain \"{{term}}\"",
+    "example": "Example",
+    "terms": {
+      "epoch": {
+        "match": "epochs|epoch",
+        "name": "Epoch",
+        "def": "One pass in which the machine sees every Training example and adjusts.",
+        "example": "Like finishing a workbook and checking the answers."
+      },
+      "loss": {
+        "match": "loss",
+        "name": "Loss",
+        "def": "A number for how wrong the guesses are. Smaller is better.",
+        "example": "Like the number of mistakes on a test."
+      },
+      "learningRate": {
+        "match": "learning rate",
+        "name": "Learning rate",
+        "def": "How much the machine changes its numbers each time it adjusts.",
+        "example": "Steps too long overshoot; steps too short take forever."
+      },
+      "batch": {
+        "match": "batch size|batch",
+        "name": "Batch size",
+        "def": "How many examples the machine sees before each adjustment.",
+        "example": "Grading 8 papers before drawing one lesson."
+      },
+      "vector": {
+        "match": "vectors|vector",
+        "name": "Vector",
+        "def": "A list of numbers describing one sample.",
+        "example": "Like a card with someone’s height, weight and shoe size."
+      },
+      "feature": {
+        "match": "features|feature",
+        "name": "Feature",
+        "def": "One number describing a property of a sample that the machine can see.",
+        "example": "For fruit: colour, size, roundness."
+      },
+      "seed": {
+        "match": "seed",
+        "name": "Seed",
+        "def": "A starting number for random splitting, so splitting again gives the same result.",
+        "example": "Like drawing lots in a fixed, written-down order."
+      },
+      "overfit": {
+        "match": "overfitting|overfit",
+        "name": "Overfitting",
+        "def": "The model remembers what it studied but does poorly on new cases.",
+        "example": "Like memorising answers without understanding."
+      },
+      "confusion": {
+        "match": "confusion matrix",
+        "name": "Confusion matrix",
+        "def": "A table counting which class each real class was guessed as.",
+        "example": "Rows are real classes, columns are guesses. Row \"cat\", column \"dog\": cats called dogs."
+      },
+      "precision": {
+        "match": "precision",
+        "name": "Precision",
+        "def": "Of the times the machine names a class, how often it is right.",
+        "example": "Calls 10 images cat, 8 really are: 80%."
+      },
+      "recall": {
+        "match": "recall",
+        "name": "Recall",
+        "def": "Of the real samples of a class, how many the machine finds.",
+        "example": "10 cat images, finds 7: 70%."
+      },
+      "pca": {
+        "match": "PCA",
+        "name": "PCA",
+        "def": "A way to project many dimensions onto 2 while keeping the most difference.",
+        "example": "Like casting a 3D object’s shadow from its clearest angle."
+      },
+      "umap": {
+        "match": "UMAP",
+        "name": "UMAP",
+        "def": "A map that places similar samples close together. Distances on it have no exact meaning.",
+        "example": "Like seating friends together."
+      },
+      "cosine": {
+        "match": "cosine",
+        "name": "Cosine similarity",
+        "def": "Whether two lists of numbers point the same way: 1 is identical, 0 unrelated.",
+        "example": "Two friends who like and dislike the same foods."
+      },
+      "softmax": {
+        "match": "softmax",
+        "name": "Softmax",
+        "def": "Turns class scores into probabilities that add up to 100%.",
+        "example": "Scores 5, 3, 2 become about 84%, 11%, 4%."
+      },
+      "logit": {
+        "match": "logits|logit",
+        "name": "Logit",
+        "def": "The raw score for each class, before it becomes a probability.",
+        "example": "Like an exam score before conversion."
+      },
+      "knn": {
+        "match": "k-NN",
+        "name": "k-NN (k nearest neighbours)",
+        "def": "Find the k most similar studied samples and follow the majority.",
+        "example": "Ask the 3 nearest classmates and take the most common answer."
+      },
+      "tfidf": {
+        "match": "TF-IDF",
+        "name": "TF-IDF",
+        "def": "A word scores high if common in this sentence but rare in others.",
+        "example": "\"Tasty\" says more about praise than \"is\"."
+      },
+      "r2": {
+        "match": "R²",
+        "name": "R²",
+        "def": "How close predictions are: 1 is perfect, 0 is no better than the average.",
+        "example": "R² = 0.8: fairly close. Negative means worse than guessing the average."
+      },
+      "rmse": {
+        "match": "RMSE",
+        "name": "RMSE",
+        "def": "The typical prediction error, in the same unit as the target.",
+        "example": "RMSE 2 kg: usually off by about 2 kg."
+      },
+      "normalize": {
+        "match": "normalization|normalized|normalize",
+        "name": "Normalization",
+        "def": "Putting numbers on a common scale so they can be compared.",
+        "example": "Bringing cm and kg onto one scale."
+      },
+      "neuralNet": {
+        "match": "neural network",
+        "name": "Neural network",
+        "def": "Layers of calculations, each turning numbers into new numbers.",
+        "example": "Like an assembly line of small stations."
+      },
+      "mobilenet": {
+        "match": "MobileNetV2",
+        "name": "MobileNetV2",
+        "def": "A neural network pre-trained on over a million images, used to turn images into numbers.",
+        "example": "Like someone who has seen countless photos noting features."
+      },
+      "mel": {
+        "match": "mel spectrogram",
+        "name": "Mel spectrogram",
+        "def": "A picture of how loud low and high sounds are over time.",
+        "example": "Like sheet music: low notes below, high notes above."
+      },
+      "threshold": {
+        "match": "confidence threshold",
+        "name": "Confidence threshold",
+        "def": "The minimum certainty before the machine answers.",
+        "example": "Only raising your hand when at least 80% sure."
       }
     }
   }

@@ -36,6 +36,7 @@ import { StepDetails } from '../StepDetails';
 import { findTextSample, type TextSampleId } from './text-samples';
 import { useTextModel } from './useTextModel';
 import { TextQuickWorkspace } from './quick/TextQuickWorkspace';
+import { TermText } from '@/ui/term/TermText';
 
 /** Id tiêu đề 6 bước trên trang, cho thanh các bước. */
 const STEP_TARGETS = studioStepTargets('text');
@@ -103,7 +104,7 @@ export function TextProjectPage({ projectId }: { readonly projectId: string }) {
           <ModelCardLink projectId={projectId} />
           <NotebookPrintLink projectId={projectId} />
         </div>
-        <p className="max-w-3xl text-muted">{t('text.lead')}</p>
+        <p className="max-w-3xl text-muted"><TermText text={t('text.lead')} /></p>
         {saveError && <p role="alert" className="text-sm text-danger">{saveError}</p>}
       </header>
 

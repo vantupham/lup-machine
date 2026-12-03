@@ -81,7 +81,8 @@ test('Studio âm thanh, Khám phá: thu bằng micro (giả) ở cột 1, huấn
 
   await quick.getByRole('button', { name: 'Huấn luyện nhanh' }).click();
   const stages = quick.getByRole('list', { name: 'Các chặng huấn luyện' });
-  await expect(stages.getByText('Máy học: Hồi quy logistic')).toContainText('(đang làm)');
+  // Chặng chỉ "đang làm" 500 ms: hỏi mỗi 50 ms (mặc định Playwright giãn tới 1 s nên dễ bỏ lỡ).
+  await expect.poll(() => stages.getByText('Máy học: Hồi quy logistic').textContent(), { intervals: [50] }).toContain('(đang làm)');
   await expect(quick.getByText(/^Xong\. Máy đoán đúng \d+% mẫu Kiểm tra\.$/)).toBeVisible({ timeout: 10_000 });
 
   await quick.getByLabel('Thử với một tệp âm thanh').setInputFiles({ name: 'thu.wav', mimeType: 'audio/wav', buffer: wav(1800, 0.6) });

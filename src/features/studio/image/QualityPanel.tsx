@@ -8,6 +8,7 @@ import { ClassMarker } from '@/ui/ClassMarker';
 import { StepNumber } from '@/ui/StepNumber';
 import { StepNotebook } from '@/features/notebook/StepNotebook';
 import { StepIntro } from '@/features/studio/StepIntro';
+import { TermText } from '@/ui/term/TermText';
 
 interface QualityPanelProps {
   readonly classes: readonly ClassRecord[];
@@ -82,7 +83,7 @@ export function QualityPanel({ classes, counts }: QualityPanelProps) {
           <StepNumber n={2} size="sm" />
           {t('project.quality.title')}
         </h2>
-        <p className="text-sm text-muted">{t('project.quality.lead')}</p>
+        <p className="text-sm text-muted"><TermText text={t('project.quality.lead')} /></p>
       </div>
       <StepIntro step="check" />
 

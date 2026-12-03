@@ -38,6 +38,7 @@ import { useModeSwitch } from '@/ui/mode-store';
 import { StepDetails } from '../StepDetails';
 import { useTabularModel } from './useTabularModel';
 import { TabularQuickWorkspace } from './quick/TabularQuickWorkspace';
+import { TermText } from '@/ui/term/TermText';
 
 /** Id tiêu đề 6 bước trên trang, cho thanh các bước. */
 const STEP_TARGETS = studioStepTargets('tab');
@@ -107,7 +108,7 @@ export function TabularProjectPage({ projectId }: { readonly projectId: string }
           <ModelCardLink projectId={projectId} />
           <NotebookPrintLink projectId={projectId} />
         </div>
-        <p className="max-w-3xl text-muted">{t('tabular.lead')}</p>
+        <p className="max-w-3xl text-muted"><TermText text={t('tabular.lead')} /></p>
         {saveError && <p role="alert" className="text-sm text-danger">{saveError}</p>}
       </header>
 

@@ -72,7 +72,8 @@ test('Studio tư thế, Khám phá: tải ảnh ở cột 1 (MoveNet thật), ca
   await quick.getByRole('button', { name: 'Tắt camera' }).click();
 
   await quick.getByRole('button', { name: 'Huấn luyện nhanh' }).click();
-  await expect(quick.getByRole('list', { name: 'Các chặng huấn luyện' }).getByText('Máy học: Hồi quy logistic')).toContainText('(đang làm)');
+  // Chặng chỉ "đang làm" 500 ms: hỏi mỗi 50 ms (mặc định Playwright giãn tới 1 s nên dễ bỏ lỡ).
+  await expect.poll(() => quick.getByRole('list', { name: 'Các chặng huấn luyện' }).getByText('Máy học: Hồi quy logistic').textContent(), { intervals: [50] }).toContain('(đang làm)');
   await expect(quick.getByText(/^Xong\. Máy đoán đúng \d+% mẫu Kiểm tra\.$/)).toBeVisible({ timeout: 10_000 });
 
   await quick.getByLabel('Thử với một ảnh').setInputFiles(join(PHOTOS, 'person-standing.jpg'));

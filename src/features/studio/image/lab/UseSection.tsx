@@ -24,6 +24,7 @@ import { CodeTracePanel } from '@/features/code-trace/CodeTracePanel';
 import { HELPERS_PROGRAM } from '@/core/trace/helpers-program';
 import { PREDICT_PROGRAM, tracePredict } from '@/core/trace/evaluate-trace';
 import { StepIntro } from '@/features/studio/StepIntro';
+import { TermText } from '@/ui/term/TermText';
 
 type Source = 'none' | 'webcam' | 'upload';
 
@@ -47,7 +48,7 @@ export function UseSection({ classes, samples, features, params, epoch }: UseSec
   return (
     <section aria-labelledby="use-title" className="space-y-4">
       <h2 id="use-title" className="flex items-center gap-3 text-2xl font-semibold"><StepNumber n={6} />{t('project.use.title')}</h2>
-      <p className="max-w-3xl text-sm text-muted">{t('project.use.lead')}</p>
+      <p className="max-w-3xl text-sm text-muted"><TermText text={t('project.use.lead')} /></p>
       <StepIntro step="use" />
       {params === null ? (
         <p className="text-sm text-muted">{t('project.use.needModel')}</p>
