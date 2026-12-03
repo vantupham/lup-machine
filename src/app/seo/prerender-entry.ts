@@ -5,6 +5,7 @@
 import vi from '../../i18n/vi.json';
 import { renderPageHtml, type HeadOptions } from './head';
 import { publicPages, type PageMeta } from './pages';
+import { renderSitemap, SITEMAP_FILE } from './sitemap';
 import { createTranslator } from './translate';
 
 export interface PrerenderData {
@@ -20,4 +21,4 @@ export function prerenderData(): PrerenderData {
   };
 }
 
-export { renderPageHtml };
+export { renderPageHtml, renderSitemap, SITEMAP_FILE };
