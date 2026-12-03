@@ -106,6 +106,9 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
   /** Việc thêm ảnh đang chạy nền (xử lý, lưu, hiện ảnh). Trong lúc đó khóa các nút thêm ảnh. */
   const [pending, setPending] = useState<PendingSamples | null>(null);
   const isAdding = pending !== null;
+  /** Lớp của việc thêm ảnh gần nhất: để thông báo nổi nói "xong" cho đúng lớp sau khi `pending` đã về null. */
+  const [lastAddedTo, setLastAddedTo] = useState('');
+  if (pending && pending.className !== lastAddedTo) setLastAddedTo(pending.className);
   const { upload: uploadFiles } = useImageUpload({ projectId, notify: (text, kind) => setMessage({ kind, text }), reload, blurFaces, onPending: setPending });
   /** Bỏ qua nếu đang có việc thêm ảnh khác (nút đã khóa; phòng bấm qua đường khác như ô chọn tệp còn mở). */
   const upload = async (cls: ClassRecord, files: File[], split: Split, existing: number) => {
@@ -258,7 +261,7 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
       )}
       <BusyToast
         busyText={pending ? t('project.pending.toast', { name: pending.className, status: pendingText(t, pending) }) : null}
-        doneText={message?.text ?? null}
+        doneText={message ? t(message.kind === 'error' ? 'project.pending.failed' : 'project.pending.done', { name: lastAddedTo }) : null}
         isError={message?.kind === 'error'}
       />
 

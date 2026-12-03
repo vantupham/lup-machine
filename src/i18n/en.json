@@ -1107,7 +1107,9 @@
     "pending": {
       "loadingModel": "Loading the face blur model (first time only, a few seconds)…",
       "saving": "Saving {{count}} images, one moment…",
-      "toast": "Class \"{{name}}\": {{status}}"
+      "toast": "Class \"{{name}}\": {{status}}",
+      "done": "Done: images added to class \"{{name}}\".",
+      "failed": "No images were added; see the notice at the top of the page."
     }
   },
   "samples": {

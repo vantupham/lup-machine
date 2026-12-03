@@ -48,7 +48,7 @@ export function BusyToast({ busyText, doneText, isError = false }: BusyToastProp
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center sm:inset-x-auto sm:right-6 sm:bottom-6">
       {text && (
-        // Kết quả đã có thông báo riêng trên trang đọc rồi: phần "xong" chỉ để nhìn, không đọc lại lần nữa.
+        // Kết quả chi tiết đã có thông báo riêng trên trang (được đọc): câu "xong" ngắn ở đây chỉ để nhìn.
         <p
           aria-hidden={busyText ? undefined : true}
           className={`pointer-events-auto flex max-w-sm items-center gap-2 rounded-lg border bg-paper px-4 py-3 text-sm shadow-lg ${

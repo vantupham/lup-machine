@@ -1107,7 +1107,9 @@
     "pending": {
       "loadingModel": "Đang tải bộ làm mờ khuôn mặt (chỉ lần đầu, vài giây)…",
       "saving": "Đang lưu {{count}} ảnh, chờ chút nhé…",
-      "toast": "Lớp \"{{name}}\": {{status}}"
+      "toast": "Lớp \"{{name}}\": {{status}}",
+      "done": "Xong: đã thêm ảnh vào lớp \"{{name}}\".",
+      "failed": "Chưa thêm được ảnh, xem thông báo ở đầu trang."
     }
   },
   "samples": {

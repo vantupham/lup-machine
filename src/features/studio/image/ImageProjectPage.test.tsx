@@ -154,6 +154,9 @@ describe('Trang dự án ảnh', () => {
     await waitFor(() => expect(within(card).getAllByRole('listitem')).toHaveLength(1));
     await waitFor(() => expect(within(card).getByRole('button', { name: 'Tải ảnh lên' })).toBeEnabled());
     expect(within(card).queryByTestId('pending-tile')).not.toBeInTheDocument();
+    // Thông báo nổi đổi thành câu "xong" ngắn (chi tiết ở dải thông báo đầu trang, không lặp lại).
+    expect(await screen.findByText('Xong: đã thêm ảnh vào lớp "Nhựa".')).toBeInTheDocument();
+    expect(screen.getAllByText(/đã thêm 1 ảnh vào lớp "nhựa"/i)).toHaveLength(1);
   });
 
   test('ảnh không giải mã được thì báo lỗi', async () => {
