@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { Neighbor } from '@/core/trace/represent-trace';
 import { ExactBadge } from '@/ui/ExactBadge';
 import { FeatureStrip } from './FeatureStrip';
+import { FormulaDetails } from '@/ui/FormulaDetails';
 
 interface CosineExplainerProps {
   readonly selected: Float32Array;
@@ -26,9 +27,11 @@ export function CosineExplainer({ selected, neighbor, neighborName, result }: Co
         <FeatureStrip vector={selected} compact label={t('project.cosine.selected')} />
         <FeatureStrip vector={neighbor} compact label={t('project.cosine.neighbor')} />
       </div>
-      <p className="font-mono text-xs" data-testid="cosine-formula">
-        {t('project.cosine.formula', { dot: fmt(result.dot, 2), na: fmt(normV, 2), nb: fmt(normN, 2), sim: fmt(result.similarity, 2) })}
-      </p>
+      <FormulaDetails summary={t('formula.cosine', { sim: fmt(result.similarity, 2) })}>
+        <p className="font-mono text-xs" data-testid="cosine-formula">
+          {t('project.cosine.formula', { dot: fmt(result.dot, 2), na: fmt(normV, 2), nb: fmt(normN, 2), sim: fmt(result.similarity, 2) })}
+        </p>
+      </FormulaDetails>
       <p className="text-xs text-muted">{t('project.cosine.note')}</p>
     </figure>
   );

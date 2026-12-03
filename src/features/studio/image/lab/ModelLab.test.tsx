@@ -152,6 +152,9 @@ describe('Bước 3: Biểu diễn', () => {
     await userEvent.click(within(map).getAllByRole('button', { name: /ảnh lớp nhựa, ngăn huấn luyện/i })[0]!);
     const cosine = await screen.findByTestId('cosine-explainer');
     expect(cosine).toHaveTextContent(/So với ảnh giống nhất \(ảnh \d+, lớp Nhựa\)/);
+    // Khám phá: phép tính thu gọn sau dòng "Độ giống: …"
+    expect(within(cosine).queryByTestId('cosine-formula')).toBeNull();
+    await userEvent.click(within(cosine).getByRole('button', { name: /^Độ giống: [\d,]+\. Xem phép tính$/ }));
     expect(within(cosine).getByTestId('cosine-formula').textContent).toMatch(/^độ giống = a·b \/ \(\|a\| × \|b\|\) = [\d,]+ \/ \([\d,]+ × [\d,]+\) = [\d,]+$/);
     expect(within(cosine).getAllByTestId('feature-strip-compact')).toHaveLength(2);
 
@@ -215,6 +218,9 @@ describe('Bước 4: Huấn luyện và bước 5: Đánh giá', () => {
     await extractAll();
     expect(screen.queryByTestId('train-step')).toBeNull();
     await trainToEnd();
+    // Khám phá: thu gọn sau "Xem phép tính", mở ra mới dựng.
+    expect(screen.queryByTestId('train-step')).toBeNull();
+    await userEvent.click(screen.getByText('Xem phép tính: một bước học từ đầu đến cuối'));
     const box = screen.getByTestId('train-step');
     expect(within(box).getByText('12 ảnh trong lô này. Bấm để chọn ảnh:')).toBeInTheDocument();
     expect(within(box).getAllByRole('button', { name: /Ảnh \d+ trong lô/ })).toHaveLength(12);
@@ -244,6 +250,8 @@ describe('Bước 4: Huấn luyện và bước 5: Đánh giá', () => {
     open();
     await extractAll();
     await trainToEnd();
+    expect(screen.queryByTestId('weight-map')).toBeNull();
+    await userEvent.click(screen.getByText('Xem phép tính: các trọng số máy đã học'));
     const map = screen.getByTestId('weight-map');
     expect(map).toHaveTextContent('Trọng số của tầng Dense (epoch 50)');
     expect(within(map).getAllByRole('img', { name: /^1280 trọng số của lớp/ })).toHaveLength(2);
