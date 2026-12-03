@@ -116,6 +116,19 @@ describe('Trang dự án ảnh', () => {
     await waitFor(() => expect(within(panel('Nhựa')).getAllByRole('listitem')).toHaveLength(1));
   });
 
+  test('thêm 1 ảnh chỉ tạo ảnh thu nhỏ cho ảnh mới, không vẽ lại các ảnh cũ', async () => {
+    await seed(6);
+    openProject();
+    await waitFor(() => expect(within(panel('Nhựa')).getAllByRole('listitem')).toHaveLength(6));
+    const createUrl = vi.spyOn(URL, 'createObjectURL');
+
+    fireEvent.change(screen.getByTestId(`upload-${classIds[0]}`), { target: { files: [new File(['a'], 'a.png', { type: 'image/png' })] } });
+    await waitFor(() => expect(within(panel('Nhựa')).getAllByRole('listitem')).toHaveLength(7));
+
+    // 12 ảnh cũ được giữ nguyên; chỉ ảnh mới (ở lưới bước 1 và có thể ở khối làm nhanh) cần URL mới.
+    expect(createUrl.mock.calls.length).toBeLessThanOrEqual(2);
+  });
+
   test('ảnh không giải mã được thì báo lỗi', async () => {
     vi.mocked(codec.fileToStoredImage).mockRejectedValueOnce(new Error('hỏng'));
     await seed();

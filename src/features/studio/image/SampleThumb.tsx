@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SampleRecord } from '@/storage/db';
 import { useObjectUrl } from './useObjectUrl';
@@ -11,7 +12,8 @@ interface SampleThumbProps {
   readonly onDelete: (sample: SampleRecord) => void;
 }
 
-export function SampleThumb({ sample, index, onInspect, onMove, onDelete }: SampleThumbProps) {
+/** Vẽ lại chỉ khi chính ảnh này (hoặc vị trí, thao tác) đổi: thêm ảnh mới không vẽ lại cả lưới. */
+export const SampleThumb = memo(function SampleThumb({ sample, index, onInspect, onMove, onDelete }: SampleThumbProps) {
   const { t } = useTranslation();
   const url = useObjectUrl(sample.image);
   const label = t('project.class.sample', { n: index + 1 });
@@ -48,4 +50,4 @@ export function SampleThumb({ sample, index, onInspect, onMove, onDelete }: Samp
       </div>
     </li>
   );
-}
+});
