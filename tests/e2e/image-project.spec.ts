@@ -27,7 +27,7 @@ async function makeTwoColorPng(page: Page): Promise<Buffer> {
 }
 
 async function createProject(page: Page, name: string): Promise<void> {
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByLabel('Tên dự án').fill(name);
   await page.getByRole('button', { name: 'Tạo dự án Ảnh mới', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();

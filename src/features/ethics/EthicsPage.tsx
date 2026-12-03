@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { DATA_FLOW, SCENARIOS, SCENARIOS_LEAD, SCENARIOS_TITLE, type DataFlowItem } from '@/content/ethics/ethics';
 import { BiasLab } from './BiasLab';
 
-/** Phòng đạo đức AI (#/dao-duc): thí nghiệm thiên lệch, dữ liệu đi đâu, tình huống thảo luận. */
+/** Phòng đạo đức AI (/dao-duc): thí nghiệm thiên lệch, dữ liệu đi đâu, tình huống thảo luận. */
 export function EthicsPage() {
   const { t } = useTranslation();
   return (

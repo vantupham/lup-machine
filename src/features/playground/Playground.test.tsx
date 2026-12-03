@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createTestRepository, renderApp } from '../../../tests/setup/render';
 import { PLAYGROUND_ALGOS } from './catalog';
+import { algoPath } from '@/app/paths';
 
 function renderRoute(route: string) {
   return renderApp(route, createTestRepository().repository);
@@ -9,9 +10,9 @@ function renderRoute(route: string) {
 
 describe('trang Thuật toán', () => {
   test('liệt kê đủ 6 thuật toán và mở được từng trang', async () => {
-    renderRoute('/playground');
+    renderRoute('/thu-nghiem');
     expect(screen.getByRole('heading', { level: 1, name: 'Thuật toán' })).toBeInTheDocument();
-    const links = screen.getAllByRole('link').filter((a) => a.getAttribute('href')?.includes('/playground/'));
+    const links = screen.getAllByRole('link').filter((a) => a.getAttribute('href')?.includes('/thu-nghiem/'));
     expect(links).toHaveLength(PLAYGROUND_ALGOS.length);
     await userEvent.click(screen.getByRole('link', { name: /Cây quyết định/ }));
     expect(screen.getByRole('heading', { level: 1, name: 'Cây quyết định' })).toBeInTheDocument();
@@ -24,13 +25,13 @@ describe('trang Thuật toán', () => {
   });
 
   test('thuật toán không tồn tại thì hiện trang không tìm thấy', () => {
-    renderRoute('/playground/khong-co');
+    renderRoute('/thu-nghiem/khong-co');
     expect(screen.queryByRole('heading', { level: 1, name: 'Thuật toán' })).not.toBeInTheDocument();
     expect(screen.queryByText('Chính xác')).not.toBeInTheDocument();
   });
 
   test.each(PLAYGROUND_ALGOS)('trang %s hiện nhãn "Chính xác" và hình 2D', (algo) => {
-    renderRoute(`/playground/${algo}`);
+    renderRoute(algoPath(algo));
     expect(screen.getByText('Chính xác')).toBeInTheDocument();
     expect(screen.getAllByRole('img').length).toBeGreaterThan(0);
   });
@@ -38,7 +39,7 @@ describe('trang Thuật toán', () => {
 
 describe('k-NN', () => {
   test('đổi k thì số phiếu bầu đổi theo, tổng phiếu bằng k', async () => {
-    renderRoute('/playground/knn');
+    renderRoute('/thu-nghiem/knn');
     const votes = () =>
       within(screen.getByTestId('knn-votes'))
         .getAllByTestId('vote-count')
@@ -50,7 +51,7 @@ describe('k-NN', () => {
   });
 
   test('xóa hết điểm thì không còn gì để đoán', async () => {
-    renderRoute('/playground/knn');
+    renderRoute('/thu-nghiem/knn');
     await userEvent.click(screen.getByRole('button', { name: 'Xóa hết điểm' }));
     expect(screen.getByText('Chưa có điểm nào để đoán.')).toBeInTheDocument();
   });
@@ -58,7 +59,7 @@ describe('k-NN', () => {
 
 describe('cây quyết định', () => {
   test('trồng lại từ gốc rồi mọc từng nút', async () => {
-    renderRoute('/playground/decision-tree');
+    renderRoute('/thu-nghiem/cay-quyet-dinh');
     await userEvent.click(screen.getByRole('button', { name: 'Trồng lại từ gốc' }));
     expect(screen.getByText(/Đã mở 0\//)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Mọc thêm một nút' }));
@@ -69,7 +70,7 @@ describe('cây quyết định', () => {
 
 describe('hồi quy tuyến tính', () => {
   test('một bước gradient descent làm MSE của em giảm; hiện đường của máy', async () => {
-    renderRoute('/playground/linear-regression');
+    renderRoute('/thu-nghiem/hoi-quy-tuyen-tinh');
     const mse = () => Number(screen.getByText('MSE đường của em').nextElementSibling?.textContent);
     const before = mse();
     await userEvent.click(screen.getByRole('button', { name: /Cho máy sửa một bước/ }));
@@ -82,7 +83,7 @@ describe('hồi quy tuyến tính', () => {
 
 describe('gradient descent', () => {
   test('bấm "Một bước" chuyển sang bước 1; η quá lớn thì cảnh báo văng ra', async () => {
-    renderRoute('/playground/gradient-descent');
+    renderRoute('/thu-nghiem/gradient-descent');
     await userEvent.click(screen.getByRole('button', { name: 'Một bước' }));
     expect(screen.getByRole('heading', { name: 'Bước 1' })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/Learning rate η/), { target: { value: '1.1' } });
@@ -94,7 +95,7 @@ describe('gradient descent', () => {
 
 describe('k-means', () => {
   test('các pha khởi đầu → gán → dời tâm', async () => {
-    renderRoute('/playground/k-means');
+    renderRoute('/thu-nghiem/phan-cum-k-means');
     const phase = () => screen.getByTestId('kmeans-phase').textContent;
     expect(phase()).toMatch(/^Khởi đầu/);
     await userEvent.click(screen.getByRole('button', { name: 'Một bước' }));
@@ -106,7 +107,7 @@ describe('k-means', () => {
 
 describe('mạng nơ-ron mini', () => {
   test('huấn luyện vài bước làm loss xuất hiện và số bước tăng; có bản đồ từng nơ-ron', async () => {
-    renderRoute('/playground/neural-network');
+    renderRoute('/thu-nghiem/mang-no-ron');
     expect(within(screen.getByTestId('neuron-maps')).getAllByRole('img')).toHaveLength(4);
     await userEvent.click(screen.getByRole('button', { name: /Huấn luyện 5 bước/ }));
     expect(screen.getByText('Số bước').nextElementSibling).toHaveTextContent('5');
@@ -114,7 +115,7 @@ describe('mạng nơ-ron mini', () => {
   });
 
   test('đổi số nơ-ron thì khởi tạo lại mạng', async () => {
-    renderRoute('/playground/neural-network');
+    renderRoute('/thu-nghiem/mang-no-ron');
     await userEvent.click(screen.getByRole('button', { name: /Huấn luyện 5 bước/ }));
     fireEvent.change(screen.getByLabelText(/Số nơ-ron mỗi tầng/), { target: { value: '5' } });
     expect(screen.getByText('Số bước').nextElementSibling).toHaveTextContent('0');

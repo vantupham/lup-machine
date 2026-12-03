@@ -28,7 +28,7 @@ type Loaded = { readonly projectId: string; readonly state: LoadState } | null;
 
 type SaveMessage = { readonly kind: 'saved' } | { readonly kind: 'error'; readonly message: string } | null;
 
-/** Trang Thẻ mô hình của một dự án: #/studio/:projectId/the-mo-hinh. */
+/** Trang Thẻ mô hình của một dự án: /studio/:projectId/the-mo-hinh. */
 export function ModelCardPage() {
   const { t } = useTranslation();
   const { projectId = '' } = useParams();

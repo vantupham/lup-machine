@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('k-NN: bấm vào hình để đặt điểm cần đoán, phiếu bầu cập nhật', async ({ page }) => {
-  await page.goto('./#/playground');
+  await page.goto('./thu-nghiem');
   await page.getByRole('link', { name: /k láng giềng gần nhất/ }).click();
   const plot = page.getByRole('img', { name: /vùng màu là lớp k-NN dự đoán/ });
   await expect(plot).toBeVisible();
@@ -26,14 +26,14 @@ test('k-NN: bấm vào hình để đặt điểm cần đoán, phiếu bầu c�
 });
 
 test('cây quyết định mọc từng nút; mạng nơ-ron huấn luyện làm loss giảm', async ({ page }) => {
-  await page.goto('./#/playground/decision-tree');
+  await page.goto('./thu-nghiem/cay-quyet-dinh');
   await page.getByRole('button', { name: 'Trồng lại từ gốc' }).click();
   await page.getByRole('button', { name: 'Mọc thêm một nút' }).click();
   await page.getByRole('button', { name: 'Mọc thêm một nút' }).click();
   await expect(page.getByText(/Đã mở 2\//)).toBeVisible();
   await screenshot(page, 'playground-tree');
 
-  await page.goto('./#/playground/neural-network');
+  await page.goto('./thu-nghiem/mang-no-ron');
   const train = page.getByRole('button', { name: /Huấn luyện 5 bước/ });
   await train.click();
   const loss = page.getByText('loss', { exact: true }).locator('xpath=following-sibling::dd');
@@ -48,12 +48,12 @@ test('cây quyết định mọc từng nút; mạng nơ-ron huấn luyện làm
 test('gradient descent và k-means chạy tới cuối', async ({ page }) => {
   // hai hoạt ảnh chạy theo thời gian thật (60 bước × 180 ms và các vòng k-means × 700 ms): khoảng 20 giây
   test.setTimeout(90_000);
-  await page.goto('./#/playground/gradient-descent');
+  await page.goto('./thu-nghiem/gradient-descent');
   await page.getByRole('button', { name: 'Chạy' }).click();
   await expect(page.getByRole('heading', { name: 'Bước 60' })).toBeVisible({ timeout: 20_000 });
   await screenshot(page, 'playground-gradient');
 
-  await page.goto('./#/playground/k-means');
+  await page.goto('./thu-nghiem/phan-cum-k-means');
   await page.getByRole('button', { name: 'Chạy' }).click();
   await expect(page.getByText(/thuật toán dừng \(hội tụ\)/)).toBeVisible({ timeout: 30_000 });
   await screenshot(page, 'playground-kmeans');

@@ -6,7 +6,7 @@ test('Studio văn bản: bộ góp ý căng tin, huấn luyện, giải thích t
     // Các spec này thao tác trong 6 bước chi tiết: dùng Chuyên sâu (không có khối làm nhanh, các bước luôn mở).
     window.localStorage.setItem('lup.mode', 'expert');
   });
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByLabel('Tên dự án').fill('Căng tin E2E');
   await page.getByRole('button', { name: 'Tạo dự án Văn bản mới', exact: true }).click();
 
@@ -38,7 +38,7 @@ test('Studio văn bản: bộ góp ý căng tin, huấn luyện, giải thích t
 
 test('Studio văn bản, Khám phá: bộ góp ý căng tin ở cột 1, gõ thêm câu, huấn luyện nhanh, thử một câu', async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem('lup.language', 'vi'));
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByLabel('Tên dự án').fill('Căng tin nhanh');
   await page.getByRole('button', { name: 'Tạo dự án Văn bản mới', exact: true }).click();
 

@@ -14,13 +14,13 @@ describe('Trang Giới thiệu & Quyền riêng tư', () => {
   });
 
   test('liệt kê cam kết quyền riêng tư', () => {
-    renderApp('/about', createTestRepository().repository);
+    renderApp('/gioi-thieu', createTestRepository().repository);
     expect(screen.getByRole('heading', { name: 'Dữ liệu của em đi đâu?' })).toBeInTheDocument();
     expect(screen.getByText(/không có máy chủ nhận dữ liệu/i)).toBeInTheDocument();
   });
 
   test('ghi công giọng máy: Piper (MIT), dữ liệu VAIS-1000 và Hi-Fi TTS (CC BY 4.0)', () => {
-    renderApp('/about', createTestRepository().repository);
+    renderApp('/gioi-thieu', createTestRepository().repository);
     const credit = screen.getByText(/Giọng máy đọc lời giảng/);
     expect(credit).toHaveTextContent('VAIS-1000 (CC BY 4.0)');
     expect(credit).toHaveTextContent('Hi-Fi TTS (CC BY 4.0)');
@@ -33,7 +33,7 @@ describe('Trang Giới thiệu & Quyền riêng tư', () => {
     const { repository } = createTestRepository();
     await repository.create({ name: 'A', projectType: 'image' });
     vi.spyOn(window, 'confirm').mockReturnValue(true);
-    renderApp('/about', repository);
+    renderApp('/gioi-thieu', repository);
     await userEvent.click(screen.getByRole('button', { name: /xóa toàn bộ dữ liệu/i }));
     expect(await screen.findByRole('status')).toHaveTextContent('Đã xóa toàn bộ dữ liệu');
     expect(await repository.findAll()).toHaveLength(0);
@@ -43,7 +43,7 @@ describe('Trang Giới thiệu & Quyền riêng tư', () => {
     const { repository } = createTestRepository();
     await repository.create({ name: 'A', projectType: 'image' });
     vi.spyOn(window, 'confirm').mockReturnValue(false);
-    renderApp('/about', repository);
+    renderApp('/gioi-thieu', repository);
     await userEvent.click(screen.getByRole('button', { name: /xóa toàn bộ dữ liệu/i }));
     expect(await repository.findAll()).toHaveLength(1);
   });
@@ -54,7 +54,7 @@ describe('Trang Giới thiệu & Quyền riêng tư', () => {
       deleteAll: () => Promise.reject(new Error('bị khóa')),
     } satisfies ProjectRepository;
     vi.spyOn(window, 'confirm').mockReturnValue(true);
-    renderApp('/about', broken);
+    renderApp('/gioi-thieu', broken);
     await userEvent.click(screen.getByRole('button', { name: /xóa toàn bộ dữ liệu/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent('bị khóa');
   });

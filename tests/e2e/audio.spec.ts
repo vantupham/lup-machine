@@ -31,7 +31,7 @@ test('Studio âm thanh: âm thanh mẫu, thu bằng micro (giả), tải tệp W
     // Spec này thao tác trong 6 bước chi tiết: dùng Chuyên sâu (không có khối làm nhanh, các bước luôn mở).
     window.localStorage.setItem('lup.mode', 'expert');
   });
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByLabel('Tên dự án').fill('Âm thanh E2E');
   await page.getByRole('button', { name: 'Tạo dự án Âm thanh mới', exact: true }).click();
 
@@ -68,7 +68,7 @@ test('Studio âm thanh: âm thanh mẫu, thu bằng micro (giả), tải tệp W
 
 test('Studio âm thanh, Khám phá: thu bằng micro (giả) ở cột 1, huấn luyện nhanh qua 4 chặng, thử tệp WAV', async ({ page }) => {
   await page.addInitScript(() => window.localStorage.setItem('lup.language', 'vi'));
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByLabel('Tên dự án').fill('Âm thanh nhanh');
   await page.getByRole('button', { name: 'Tạo dự án Âm thanh mới', exact: true }).click();
 

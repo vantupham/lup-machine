@@ -19,7 +19,7 @@ describe('Chế độ trình chiếu', () => {
 
   test('bật: chữ to 125%, ẩn thanh điều hướng, hiện thanh điều khiển; Esc thoát và trả lại như cũ', async () => {
     const user = userEvent.setup();
-    renderApp('/lessons', createTestRepository().repository);
+    renderApp('/bai-hoc', createTestRepository().repository);
     await user.click(screen.getByRole('button', { name: 'Trình chiếu' }));
 
     expect(root.dataset.presentation).toBe('on');
@@ -37,7 +37,7 @@ describe('Chế độ trình chiếu', () => {
 
   test('phím + / − đổi cỡ chữ trong giới hạn và được nhớ cho lần sau', async () => {
     const user = userEvent.setup();
-    renderApp('/lessons', createTestRepository().repository);
+    renderApp('/bai-hoc', createTestRepository().repository);
     await user.click(screen.getByRole('button', { name: 'Trình chiếu' }));
     await user.keyboard('+++');
     expect(root.style.fontSize).toBe(`${PRESENTATION_SCALES.at(-1)! * 100}%`);
@@ -49,7 +49,7 @@ describe('Chế độ trình chiếu', () => {
 
   test('phím L bật con trỏ laser, chấm đỏ đi theo chuột, ẩn con trỏ chuột', async () => {
     const user = userEvent.setup();
-    renderApp('/lessons', createTestRepository().repository);
+    renderApp('/bai-hoc', createTestRepository().repository);
     await user.click(screen.getByRole('button', { name: 'Trình chiếu' }));
     await user.keyboard('l');
     expect(screen.getByRole('button', { name: 'Laser (L)' })).toHaveAttribute('aria-pressed', 'true');
@@ -76,7 +76,7 @@ describe('Chế độ trình chiếu', () => {
 
   test('ngoài chế độ trình chiếu, phím tắt không làm gì; laser chỉ bật được khi đang trình chiếu', async () => {
     const user = userEvent.setup();
-    renderApp('/lessons', createTestRepository().repository);
+    renderApp('/bai-hoc', createTestRepository().repository);
     await user.keyboard('l+');
     expect(root.dataset.presentation).toBeUndefined();
     act(() => usePresentationStore.getState().toggleLaser());
@@ -85,7 +85,7 @@ describe('Chế độ trình chiếu', () => {
 
   test('giữ phím (lặp) hoặc bộ gõ đang ghép chữ thì không chạy phím tắt', async () => {
     const user = userEvent.setup();
-    renderApp('/lessons', createTestRepository().repository);
+    renderApp('/bai-hoc', createTestRepository().repository);
     await user.click(screen.getByRole('button', { name: 'Trình chiếu' }));
     fireEvent.keyDown(window, { key: '+', repeat: true });
     fireEvent.keyDown(window, { key: 'l', isComposing: true });
@@ -97,7 +97,7 @@ describe('Chế độ trình chiếu', () => {
     const user = userEvent.setup();
     const request = vi.fn().mockRejectedValue(new Error('chặn'));
     Object.defineProperty(root, 'requestFullscreen', { configurable: true, value: request });
-    renderApp('/lessons', createTestRepository().repository);
+    renderApp('/bai-hoc', createTestRepository().repository);
     await user.click(screen.getByRole('button', { name: 'Trình chiếu' }));
     await user.keyboard('f');
     expect(request).toHaveBeenCalled();

@@ -6,7 +6,7 @@ test('Thẻ mô hình: điền từ studio, còn sau khi tải lại, đi theo t
     // Các spec này thao tác trong 6 bước chi tiết: mở sẵn (Khám phá mặc định thu gọn).
     window.localStorage.setItem('lup.stepDetails', 'open');
   });
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByLabel('Tên dự án').fill('Ý kiến căng tin');
   await page.getByRole('button', { name: 'Tạo dự án Văn bản mới', exact: true }).click();
 
@@ -31,7 +31,7 @@ test('Thẻ mô hình: điền từ studio, còn sau khi tải lại, đi theo t
   await expect(page.getByRole('link', { name: /Thẻ mô hình · đã điền đủ/ })).toBeVisible();
 
   // mang sang "máy khác": xuất, xóa, mở lại tệp
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Xuất tệp dự án Ý kiến căng tin', exact: true }).click()]);
   await page.getByRole('button', { name: 'Xóa Ý kiến căng tin', exact: true }).click();
   await page.getByRole('button', { name: 'Đóng', exact: true }).click();

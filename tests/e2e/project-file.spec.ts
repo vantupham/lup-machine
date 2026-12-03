@@ -32,11 +32,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('dự án ảnh: xuất .lup, xóa, mở lại tệp → đủ lớp và ảnh hiển thị được', async ({ page }) => {
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByRole('region', { name: /bộ dữ liệu mẫu/i }).getByRole('button', { name: 'Tạo dự án mẫu' }).nth(1).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Tròn, vuông, tam giác' })).toBeVisible({ timeout: 30_000 });
 
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   const file = await exportProject(page, 'Tròn, vuông, tam giác');
   await deleteProject(page, 'Tròn, vuông, tam giác');
   await importProject(page, file, 'Tròn, vuông, tam giác');
@@ -52,7 +52,7 @@ test('dự án ảnh: xuất .lup, xóa, mở lại tệp → đủ lớp và �
 });
 
 test('dự án bảng: bảng dữ liệu và cấu hình mô hình đi theo tệp .lup', async ({ page }) => {
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByLabel('Tên dự án').fill('Cánh cụt mang đi');
   await page.getByRole('button', { name: 'Tạo dự án Bảng số mới', exact: true }).click();
   await page.getByRole('button', { name: /Chim cánh cụt Palmer/ }).click();
@@ -61,7 +61,7 @@ test('dự án bảng: bảng dữ liệu và cấu hình mô hình đi theo t�
   await page.getByRole('button', { name: 'Huấn luyện', exact: true }).click();
   await expect(page.getByTestId('tabular-confusion')).toBeVisible();
 
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   const file = await exportProject(page, 'Cánh cụt mang đi');
   await deleteProject(page, 'Cánh cụt mang đi');
   await importProject(page, file, 'Cánh cụt mang đi');
@@ -71,7 +71,7 @@ test('dự án bảng: bảng dữ liệu và cấu hình mô hình đi theo t�
 });
 
 test('tệp không phải .lup: báo lỗi, không tạo dự án', async ({ page }) => {
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   const panel = page.getByRole('region', { name: 'Mở tệp dự án' });
   await panel.getByLabel('Chọn tệp .lup').setInputFiles({ name: 'gia.lup', mimeType: 'application/zip', buffer: Buffer.from('không phải zip') });
   await expect(panel.getByRole('alert')).toContainText('Không mở được tệp');

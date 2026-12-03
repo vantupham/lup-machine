@@ -41,7 +41,7 @@ describe('Biểu tượng ứng dụng (PWA)', () => {
 
   test('index.html khai báo apple-touch-icon 180×180 cho iPhone / iPad', () => {
     const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8');
-    const href = /<link rel="apple-touch-icon" href="\.\/([^"]+)"/.exec(html)?.[1];
+    const href = /<link rel="apple-touch-icon" href="\/([^"]+)"/.exec(html)?.[1];
     expect(href).toBe('icons/apple-touch-icon.png');
     expect(pngSize(join(PUBLIC, href!))).toEqual({ width: 180, height: 180 });
   });

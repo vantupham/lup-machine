@@ -210,7 +210,7 @@ Nhập nhiều tệp bài nộp ←───────────────
 |---|---|---|
 | Ngôn ngữ | **TypeScript** (strict) | An toàn kiểu, dễ bảo trì khi nhiều người đóng góp |
 | Khung giao diện | **React** + **Vite** | Hệ sinh thái lớn, nhiều người biết, build tĩnh nhanh |
-| Định tuyến | React Router (HashRouter) | GitHub Pages không hỗ trợ viết lại URL |
+| Định tuyến | React Router (BrowserRouter, URL thật) | GitHub Pages không viết lại URL → build sinh `404.html` (bản sao `index.html`); link cũ `#/…` tự chuyển (xem `docs/ke-hoach/Phuong-an-SEO-va-lan-toa.md`) |
 | Trạng thái | **Zustand** (cập nhật bất biến) | Nhẹ, đơn giản |
 | Giao diện | **Tailwind CSS** + Radix UI | Truy cập tốt (a11y), tùy biến nhanh |
 | Học máy | **TensorFlow.js** (WebGL; WebGPU nếu có; CPU dự phòng) | Huấn luyện và suy luận trên trình duyệt, có gradient cho Grad-CAM |

@@ -5,7 +5,7 @@ test('Sổ tay: ghi chép ở từng bước, còn sau khi tải lại, đi theo
     window.localStorage.setItem('lup.language', 'vi');
     window.localStorage.setItem('lup.stepDetails', 'open');
   });
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   await page.getByLabel('Tên dự án').fill('Sổ tay mèo chó');
   await page.getByRole('button', { name: 'Tạo dự án Ảnh mới', exact: true }).click();
 
@@ -22,7 +22,7 @@ test('Sổ tay: ghi chép ở từng bước, còn sau khi tải lại, đi theo
   await expect(reloaded.getByLabel('Ghi chép của em')).toHaveValue('Mèo đen nằm lẫn vào nhóm chó');
 
   // mang sang "máy khác": xuất, xóa, mở lại tệp
-  await page.goto('./#/studio');
+  await page.goto('./studio');
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Xuất tệp dự án Sổ tay mèo chó', exact: true }).click()]);
   await page.getByRole('button', { name: 'Xóa Sổ tay mèo chó', exact: true }).click();
   await page.getByRole('button', { name: 'Đóng', exact: true }).click();

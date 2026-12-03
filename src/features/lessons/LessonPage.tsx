@@ -5,6 +5,7 @@ import { useCreateSampleProject } from '@/features/samples/useCreateSampleProjec
 import { Quiz } from './Quiz';
 import { GraduationCap, Lightbulb, Printer } from '@/ui/icons';
 import { BackLink } from '@/ui/BackLink';
+import { PATHS, worksheetPath } from '@/app/paths';
 
 export function LessonPage() {
   const { lessonId = '' } = useParams();
@@ -16,7 +17,7 @@ export function LessonPage() {
   if (!lesson) {
     return (
       <div className="space-y-4">
-        <BackLink to="/lessons">{t('lessons.back')}</BackLink>
+        <BackLink to={PATHS.lessons}>{t('lessons.back')}</BackLink>
         <p role="alert">{t('lessons.notFound')}</p>
       </div>
     );
@@ -30,13 +31,13 @@ export function LessonPage() {
   return (
     <article className="mx-auto max-w-3xl space-y-10" lang="vi">
       <header className="space-y-3">
-        <BackLink to="/lessons">{t('lessons.back')}</BackLink>
+        <BackLink to={PATHS.lessons}>{t('lessons.back')}</BackLink>
         <h1 className="font-display text-4xl font-bold">{lesson.title}</h1>
         <p className="font-mono text-xs">
           {t('lessons.minutes', { minutes: lesson.minutes })}
         </p>
         <p className="text-lg text-muted">{lesson.summary}</p>
-        <Link to={`/lessons/${lesson.id}/phieu-bai-tap`} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+        <Link to={worksheetPath(lesson.id)} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
           <Printer /> {t('worksheet.link')}
         </Link>
       </header>

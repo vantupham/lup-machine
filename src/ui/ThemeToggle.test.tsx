@@ -19,7 +19,7 @@ describe('Nút đổi giao diện sáng / tối', () => {
 
   test('mặc định sáng; bấm để sang tối rồi bấm lại để về sáng', async () => {
     const user = userEvent.setup();
-    renderApp('/lessons', createTestRepository().repository);
+    renderApp('/bai-hoc', createTestRepository().repository);
 
     const toDark = screen.getByRole('button', { name: 'Giao diện tối' });
     expect(toDark).toHaveAttribute('aria-pressed', 'false');

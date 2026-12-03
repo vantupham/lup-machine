@@ -21,7 +21,7 @@ test('lớp học qua tệp: giáo viên tạo .lupa (kèm dự án mẫu), họ
   const teacherContext = await browser.newContext();
   await teacherContext.addInitScript(vi);
   const teacher = await teacherContext.newPage();
-  await teacher.goto('./#/studio');
+  await teacher.goto('./studio');
   await teacher.getByRole('region', { name: /bộ dữ liệu mẫu/i }).getByRole('button', { name: 'Tạo dự án mẫu' }).nth(1).click();
   await expect(teacher.getByRole('heading', { level: 1, name: 'Tròn, vuông, tam giác' })).toBeVisible({ timeout: 30_000 });
 
@@ -40,7 +40,7 @@ test('lớp học qua tệp: giáo viên tạo .lupa (kèm dự án mẫu), họ
   const studentContext = await browser.newContext();
   await studentContext.addInitScript(vi);
   const student = await studentContext.newPage();
-  await student.goto('./#/studio');
+  await student.goto('./studio');
   const panel = student.getByRole('region', { name: 'Mở tệp dự án' });
   await panel.getByLabel('Chọn tệp .lup').setInputFiles(lupa.path);
   await expect(panel.getByRole('status')).toHaveText(/Đã mở bài tập "Nhận dạng hình"/);
@@ -92,7 +92,7 @@ test('lớp học qua tệp: giáo viên tạo .lupa (kèm dự án mẫu), họ
   const gradingContext = await browser.newContext();
   await gradingContext.addInitScript(vi);
   const grader = await gradingContext.newPage();
-  await grader.goto('./#/giao-vien?tab=cham-bai');
+  await grader.goto('./giao-vien?tab=cham-bai');
   await grader.getByLabel('Chọn tệp .lups').setInputFiles(lups.path);
   await expect(grader.getByTestId('import-results')).toContainText('nhan-dang-hinh-le-chi.lups (Lê Chi): Đã nhận');
   await grader.getByRole('button', { name: 'Chấm bài Lê Chi' }).click();

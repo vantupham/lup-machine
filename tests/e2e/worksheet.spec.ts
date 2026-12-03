@@ -8,7 +8,7 @@ test('in phiếu bài 4 (học sinh và giáo viên) ra PDF A4', async ({ page }
     window.localStorage.setItem('lup.stepDetails', 'open');
     window.localStorage.setItem('lup.theme', 'dark');
   });
-  await page.goto('./#/lessons/bac-si-cay-trong');
+  await page.goto('./bai-hoc/bac-si-cay-trong');
   await page.getByRole('link', { name: /Phiếu bài tập in được/ }).click();
   await expect(page.getByRole('article', { name: /Phiếu bài tập/ })).toBeVisible();
 
