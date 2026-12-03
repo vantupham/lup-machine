@@ -4,10 +4,8 @@
  */
 import { jsonLdFor } from './json-ld';
 import type { PageMeta } from './pages';
-import { absoluteUrl, SITE_URL, SOCIAL_HANDLE } from './site';
-
-/** Ảnh xem trước tạm (biểu tượng vuông 512×512) cho tới khi có ảnh 1200×630 riêng từng trang (PR SEO S4). */
-const PREVIEW_IMAGE = { url: `${SITE_URL}/icons/icon-512.png`, size: '512' } as const;
+import { OG_HEIGHT, OG_WIDTH, ogImageUrl } from './og';
+import { absoluteUrl, SOCIAL_HANDLE } from './site';
 
 export interface HeadOptions {
   readonly siteName: string;
@@ -31,6 +29,7 @@ export function scriptJson(value: unknown): string {
 
 function headTags(page: PageMeta, options: HeadOptions): string {
   const url = absoluteUrl(page.path);
+  const image = ogImageUrl(page.path);
   const meta = (attr: 'name' | 'property', key: string, value: string) => `<meta ${attr}="${key}" content="${escapeHtml(value)}" />`;
   return [
     `<link rel="canonical" href="${escapeHtml(url)}" />`,
@@ -40,15 +39,16 @@ function headTags(page: PageMeta, options: HeadOptions): string {
     meta('property', 'og:title', page.title),
     meta('property', 'og:description', page.description),
     meta('property', 'og:url', url),
-    meta('property', 'og:image', PREVIEW_IMAGE.url),
-    meta('property', 'og:image:width', PREVIEW_IMAGE.size),
-    meta('property', 'og:image:height', PREVIEW_IMAGE.size),
-    meta('property', 'og:image:alt', options.siteName),
-    meta('name', 'twitter:card', 'summary'),
+    meta('property', 'og:image', image),
+    meta('property', 'og:image:type', 'image/png'),
+    meta('property', 'og:image:width', String(OG_WIDTH)),
+    meta('property', 'og:image:height', String(OG_HEIGHT)),
+    meta('property', 'og:image:alt', page.title),
+    meta('name', 'twitter:card', 'summary_large_image'),
     meta('name', 'twitter:site', SOCIAL_HANDLE),
     meta('name', 'twitter:title', page.title),
     meta('name', 'twitter:description', page.description),
-    meta('name', 'twitter:image', PREVIEW_IMAGE.url),
+    meta('name', 'twitter:image', image),
     `<script type="application/ld+json">${scriptJson(jsonLdFor(page, options.siteName, options.lang))}</script>`,
   ].join('\n    ');
 }

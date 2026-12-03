@@ -3314,6 +3314,14 @@
     "about": {
       "title": "Giới thiệu và quyền riêng tư",
       "summary": "LUP Machine chạy hoàn toàn trên trình duyệt: không máy chủ nhận dữ liệu, không cookie theo dõi, không công cụ phân tích. Mã nguồn mở, nội dung bài học CC BY 4.0."
+    },
+    "og": {
+      "homeHeadline": "Tự dạy máy học ngay trên trình duyệt",
+      "section": "Phòng thí nghiệm AI cho học sinh",
+      "lesson": "Bài học · {{minutes}} phút",
+      "worksheet": "Phiếu bài tập in được",
+      "algo": "Thuật toán · minh họa từng bước",
+      "footer": "Miễn phí · Không cần tài khoản · Dữ liệu ở lại trên máy"
     }
   }
 }

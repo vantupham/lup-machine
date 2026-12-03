@@ -46,7 +46,11 @@ describe('HTML tĩnh của một trang', () => {
     expect(doc.querySelector('meta[property="og:title"]')!.getAttribute('content')).toBe(lesson.title);
     expect(doc.querySelector('meta[property="og:locale"]')!.getAttribute('content')).toBe('vi_VN');
     expect(doc.querySelector('meta[name="twitter:site"]')!.getAttribute('content')).toBe('@lupmachine');
-    expect(doc.querySelector('meta[property="og:image"]')!.getAttribute('content')).toBe('https://vantupham.github.io/lupmachine/icons/icon-512.png');
+    expect(doc.querySelector('meta[property="og:image"]')!.getAttribute('content')).toBe('https://vantupham.github.io/lupmachine/og/bai-hoc--ai-hoc-nham.png');
+    expect(doc.querySelector('meta[property="og:image:width"]')!.getAttribute('content')).toBe('1200');
+    expect(doc.querySelector('meta[property="og:image:height"]')!.getAttribute('content')).toBe('630');
+    expect(doc.querySelector('meta[name="twitter:card"]')!.getAttribute('content')).toBe('summary_large_image');
+    expect(doc.querySelector('meta[name="twitter:image"]')!.getAttribute('content')).toBe('https://vantupham.github.io/lupmachine/og/bai-hoc--ai-hoc-nham.png');
     expect(doc.querySelector('meta[http-equiv="Content-Security-Policy"]')).not.toBeNull();
     expect(doc.querySelector('script[type="module"]')!.getAttribute('src')).toBe('/lupmachine/assets/index.js');
     expect(doc.querySelector('#root')).not.toBeNull();

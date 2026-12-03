@@ -83,7 +83,7 @@ Mô tả 120–155 ký tự, có từ khóa chính + lợi ích ("miễn phí, k
 
 - Kích thước 1200×630, **PNG/JPG** (Zalo, Facebook không nhận SVG), dưới 300 KB.
 - Một ảnh chung + một ảnh cho mỗi bài học và mỗi thuật toán thử nghiệm (có tên bài, hình minh họa, logo, chữ `LUP Machine · @lupmachine` + mã QR).
-- Sinh tự động lúc build bằng script dùng Playwright (đã có trong devDependencies) chụp một mẫu HTML → không thêm thư viện mới.
+- Dựng bằng `node scripts/build-og-images.mjs` (Playwright, đã có trong devDependencies) và commit vào `public/og/` — không dựng lúc deploy vì job deploy không cài Chromium; kiểm thử `tests/build/og-files.test.ts` bảo đảm đủ ảnh. *Đã làm ở PR S4b.*
 - Kiểm tra bằng Facebook Sharing Debugger và dán thử vào Zalo.
 
 ### 3.5. robots.txt, sitemap.xml, dữ liệu có cấu trúc
