@@ -11,7 +11,9 @@
     "switchTo": "English",
     "lessons": "Bài học",
     "teacher": "Góc giáo viên",
-    "ethics": "Đạo đức AI"
+    "ethics": "Đạo đức AI",
+    "glossary": "Thuật ngữ",
+    "faq": "Hỏi đáp"
   },
   "mode": {
     "label": "Chế độ học",
@@ -3484,6 +3486,81 @@
       "worksheet": "Phiếu bài tập in được",
       "algo": "Thuật toán · minh họa từng bước",
       "footer": "Miễn phí · Không cần tài khoản · Dữ liệu ở lại trên máy"
+    },
+    "glossary": {
+      "title": "Thuật ngữ học máy: epoch, loss, learning rate, quá khớp",
+      "summary": "Giải thích dễ hiểu các thuật ngữ học máy cho học sinh: epoch, loss, learning rate, quá khớp, ma trận nhầm lẫn, precision, recall và nhiều từ khác, kèm ví dụ đời thường."
+    },
+    "faq": {
+      "title": "Hỏi đáp: LUP Machine có miễn phí, có an toàn dữ liệu không?",
+      "summary": "Câu hỏi thường gặp về LUP Machine: miễn phí, không cần tài khoản, dữ liệu ở lại trên máy, dùng khi mất mạng, giao và chấm bài, dùng trên điện thoại."
+    }
+  },
+  "glossaryPage": {
+    "title": "Thuật ngữ học máy",
+    "lead": "Các từ hay gặp khi dạy máy học, mỗi từ một câu và một ví dụ.",
+    "hint": "Trong ứng dụng, bấm vào từ có gạch chân chấm để xem nhanh.",
+    "groups": {
+      "data": "Dữ liệu",
+      "training": "Huấn luyện",
+      "evaluation": "Đánh giá",
+      "algorithms": "Thuật toán và hình vẽ"
+    },
+    "seeAlso": "Gặp ở đâu",
+    "allTerms": "Xem tất cả thuật ngữ"
+  },
+  "faq": {
+    "title": "Hỏi đáp về LUP Machine",
+    "lead": "Những câu thầy cô, phụ huynh và học sinh hay hỏi trước khi dùng.",
+    "items": {
+      "what": {
+        "q": "LUP Machine là gì?",
+        "a": "Một phòng thí nghiệm AI chạy hoàn toàn trên trình duyệt. Em tự dạy máy nhận ra ảnh, âm thanh, cử chỉ, câu chữ hoặc dữ liệu dạng bảng, rồi xem từng bước máy học: dữ liệu biến thành con số ra sao, máy sửa mình thế nào, đoán sai ở đâu và vì sao."
+      },
+      "free": {
+        "q": "Có mất phí không?",
+        "a": "Không. LUP Machine miễn phí, mã nguồn mở theo giấy phép MIT. Nội dung bài học theo giấy phép CC BY 4.0: thầy cô được dùng lại và chỉnh sửa, chỉ cần ghi nguồn."
+      },
+      "account": {
+        "q": "Có cần tạo tài khoản không?",
+        "a": "Không. Mở trang là dùng được, không đăng nhập, không cần email."
+      },
+      "privacy": {
+        "q": "Ảnh, giọng nói của học sinh có bị gửi đi đâu không?",
+        "a": "Không. Dữ liệu em đưa vào chỉ lưu trong bộ nhớ trình duyệt của chính máy đó. Trang web không có máy chủ nhận dữ liệu, không dùng cookie theo dõi, không dùng công cụ phân tích. Camera và micro chỉ bật khi em cho phép. Dữ liệu chỉ rời máy khi em tự bấm Xuất để tạo tệp và tự gửi tệp đó."
+      },
+      "where": {
+        "q": "Máy học ở đâu? Có dùng AI trên mạng không?",
+        "a": "Mọi phép tính chạy ngay trên máy em, trong trình duyệt. Với ảnh, LUP Machine dùng mạng MobileNetV2 đã học sẵn (được tải về cùng trang web) để biến ảnh thành con số, rồi huấn luyện phần còn lại trên dữ liệu của em. Không có ảnh nào được gửi lên mạng để xử lý."
+      },
+      "offline": {
+        "q": "Dùng được khi mất mạng không?",
+        "a": "Được, sau lần mở đầu tiên khi có mạng: trình duyệt lưu sẵn ứng dụng và mô hình. Bộ ảnh mẫu thật và giọng máy đọc lời giảng chỉ được tải khi dùng lần đầu, sau đó cũng dùng được khi mất mạng."
+      },
+      "coding": {
+        "q": "Có cần biết lập trình không?",
+        "a": "Không. Mọi thứ làm bằng cách bấm, kéo, chụp ảnh, ghi âm. Em nào muốn học tiếp có thể mở phần mã Python tương ứng với từng bước; với dự án ảnh và dữ liệu dạng bảng, em còn tải được notebook để chạy lại mô hình trên Google Colab."
+      },
+      "teacher": {
+        "q": "Thầy cô giao bài và chấm bài thế nào?",
+        "a": "Ở Góc giáo viên, thầy cô tạo gói bài tập (tệp .lupa) và gửi cho học sinh qua Zalo, Drive hay USB. Học sinh làm bài rồi nộp lại tệp .lups. Thầy cô mở các bài nộp, chấm theo rubric và xuất bảng điểm Excel. Không cần tài khoản, không cần máy chủ."
+      },
+      "share": {
+        "q": "Học sinh lưu và chia sẻ dự án thế nào?",
+        "a": "Dự án tự lưu trên máy. Để mang sang máy khác, em bấm Xuất .lup rồi mở tệp đó ở máy kia. Với dự án ảnh, em còn làm được video bài giảng ngắn (có phụ đề, lời đọc) để chia sẻ; khuôn mặt trong ảnh được làm mờ, và trước khi tải về có lời nhắc kiểm tra quyền riêng tư."
+      },
+      "shared": {
+        "q": "Dùng máy chung ở phòng tin thì sao?",
+        "a": "Mỗi trình duyệt giữ dự án riêng. Trước khi rời máy dùng chung, em vào trang Giới thiệu và bấm Xóa toàn bộ dữ liệu trên máy này để bạn khác không xem được dự án của em."
+      },
+      "mobile": {
+        "q": "Dùng trên điện thoại được không?",
+        "a": "Được, trang tự co theo màn hình. Tuy vậy máy tính hoặc máy tính bảng màn hình lớn sẽ dễ thao tác và xem hình hơn."
+      },
+      "feedback": {
+        "q": "Báo lỗi hoặc góp ý ở đâu?",
+        "a": "Trên GitHub của dự án (vantupham/lupmachine), hoặc nhắn cho LUP Machine trên mạng xã hội: @lupmachine."
+      }
     }
   }
 }

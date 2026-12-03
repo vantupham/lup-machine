@@ -4,6 +4,13 @@
 
 ## [Chưa phát hành]
 
+### Thêm (trang Thuật ngữ và trang Hỏi đáp)
+
+- `/thuat-ngu`: mọi thuật ngữ của ứng dụng theo 4 nhóm (Dữ liệu, Huấn luyện, Đánh giá, Thuật toán và hình vẽ), định nghĩa và ví dụ lấy nguyên từ bảng thuật ngữ, mỗi thuật ngữ có neo riêng (`/thuat-ngu/#qua-khop`) và dòng "Gặp ở đâu". Ô giải thích thuật ngữ trong ứng dụng có liên kết "Xem tất cả thuật ngữ".
+- `/hoi-dap`: 12 câu hỏi thường gặp (miễn phí, tài khoản, dữ liệu học sinh, chạy khi mất mạng, giao và chấm bài, máy dùng chung, điện thoại…), mỗi câu có neo riêng.
+- Hai trang có bản tiếng Anh, liên kết ở chân trang, HTML tạo sẵn, sitemap, ảnh xem trước và JSON-LD (`DefinedTermSet`, `FAQPage`).
+- Ảnh xem trước: thu nhỏ hình mạng nút và giới hạn cột chữ để tiêu đề không đè lên hình.
+
 ### Thêm (giải thích dưới 6 trang Thuật toán)
 
 - Mỗi trang thuật toán (k-NN, cây quyết định, hồi quy tuyến tính, gradient descent, k-means, mạng nơ-ron) có phần giải thích mở sẵn: "… là gì?", máy làm thế nào, ví dụ đời thường, thí nghiệm thử ngay trên trang (tên nút in đậm), mạnh và yếu, liên kết xem tiếp. Có bản tiếng Anh.

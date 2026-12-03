@@ -12,6 +12,8 @@ export const PATHS = {
   ethics: '/dao-duc',
   teacher: '/giao-vien',
   about: '/gioi-thieu',
+  glossary: '/thuat-ngu',
+  faq: '/hoi-dap',
 } as const;
 
 export const lessonPath = (lessonId: string): string => `${PATHS.lessons}/${lessonId}`;

@@ -117,8 +117,8 @@ Người tìm chính là **giáo viên** (tìm giáo án, công cụ dạy) và 
 | KNN là gì, cây quyết định là gì, k-means trực quan, gradient descent minh họa, mạng nơ-ron đơn giản | `/thu-nghiem/:algo` | **Giá trị SEO cao nhất**: câu hỏi phổ biến, ít trang tiếng Việt có minh họa tương tác. Thêm 300–600 chữ giải thích dưới phần tương tác. *Đã làm ở PR S5 (docs/ke-hoach/S5-giai-thich-thuat-toan.md).* |
 | nhận diện hình ảnh, âm thanh, tư thế không cần code; Teachable Machine tiếng Việt | `/studio` (trang giới thiệu, không phải dự án) | Có thể làm trang so sánh trung thực "LUP Machine và Teachable Machine" |
 | thiên lệch dữ liệu, đạo đức AI cho học sinh | `/dao-duc` | |
-| thuật ngữ: dữ liệu huấn luyện, độ chính xác, quá khớp… | `/thuat-ngu/:term` (mới) | Tận dụng bảng thuật ngữ `TermText` (#105) → mỗi thuật ngữ một trang ngắn: từ khóa đuôi dài |
-| câu hỏi thường gặp (có an toàn không, có cần mạng không, dùng trên điện thoại được không) | `/hoi-dap` (mới) | `FAQPage` |
+| thuật ngữ: dữ liệu huấn luyện, độ chính xác, quá khớp… | `/thuat-ngu` (mới) | Tận dụng bảng thuật ngữ `TermText` (#105). *Đã làm ở PR S6: một trang có neo cho từng thuật ngữ thay vì mỗi thuật ngữ một trang (trang 2 câu quá mỏng).* |
+| câu hỏi thường gặp (có an toàn không, có cần mạng không, dùng trên điện thoại được không) | `/hoi-dap` (mới) | `FAQPage`. *Đã làm ở PR S6.* |
 
 Quy tắc viết: mỗi trang một H1 duy nhất chứa từ khóa chính; đoạn đầu trả lời thẳng câu hỏi; ảnh có `alt` tiếng Việt; liên kết nội bộ chéo (bài học ↔ thuật toán ↔ thuật ngữ).
 

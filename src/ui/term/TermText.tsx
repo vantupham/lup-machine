@@ -1,5 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link, useInRouterContext } from 'react-router-dom';
+import { PATHS } from '@/app/paths';
+import { TERM_ANCHORS } from '@/features/glossary/glossary-catalog';
 import type { TFunction } from 'i18next';
 import { buildTermMatcher, splitTerms } from './find-terms';
 
@@ -41,14 +44,14 @@ export function TermText({ text }: { readonly text: string }) {
     <>
       {parts.map((part, i) => {
         const entry = part.kind === 'term' ? glossary.entries[part.id] : undefined;
-        return entry ? <Term key={i} text={part.text} entry={entry} /> : part.text;
+        return entry && part.kind === 'term' ? <Term key={i} termId={part.id} text={part.text} entry={entry} /> : part.text;
       })}
     </>
   );
 }
 
 /** Nút thuật ngữ kiểu "toggletip": bấm để mở/đóng, Esc hoặc bấm ra ngoài để đóng. */
-function Term({ text, entry }: { readonly text: string; readonly entry: GlossaryEntry }) {
+function Term({ termId, text, entry }: { readonly termId: string; readonly text: string; readonly entry: GlossaryEntry }) {
   const { t } = useTranslation();
   const id = useId();
   const [isOpen, setIsOpen] = useState(false);
@@ -99,9 +102,27 @@ function Term({ text, entry }: { readonly text: string; readonly entry: Glossary
             <span className="mt-1 block text-muted">
               {t('glossary.example')}: {entry.example}
             </span>
+            <GlossaryLink anchor={TERM_ANCHORS[termId]} />
           </span>
         )}
       </span>
     </span>
+  );
+}
+
+/** Liên kết tới trang Thuật ngữ (đúng neo của thuật ngữ). Ngoài bộ định tuyến (kiểm thử riêng lẻ) thì dùng thẻ <a> thường. */
+function GlossaryLink({ anchor }: { readonly anchor: string | undefined }) {
+  const { t } = useTranslation();
+  const inRouter = useInRouterContext();
+  const hash = anchor ? `#${anchor}` : '';
+  const className = 'mt-1.5 block text-primary underline';
+  return inRouter ? (
+    <Link to={`${PATHS.glossary}${hash}`} className={className}>
+      {t('glossaryPage.allTerms')}
+    </Link>
+  ) : (
+    <a href={`${import.meta.env.BASE_URL}${PATHS.glossary.slice(1)}/${hash}`} className={className}>
+      {t('glossaryPage.allTerms')}
+    </a>
   );
 }

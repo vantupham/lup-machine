@@ -9,8 +9,8 @@ const t = createTranslator(vi);
 const pages = publicPages(t);
 
 describe('danh sách trang công khai', () => {
-  test('đủ trang: chủ, 6 mục, mỗi bài học 2 trang (bài + phiếu), mỗi thuật toán 1 trang', () => {
-    expect(pages).toHaveLength(1 + 6 + LESSONS.length * 2 + PLAYGROUND_ALGOS.length);
+  test('đủ trang: chủ, 8 mục, mỗi bài học 2 trang (bài + phiếu), mỗi thuật toán 1 trang', () => {
+    expect(pages).toHaveLength(1 + 8 + LESSONS.length * 2 + PLAYGROUND_ALGOS.length);
     expect(pages[0]!.isHome).toBe(true);
     expect(new Set(pages.map((p) => p.path)).size).toBe(pages.length);
   });
@@ -57,8 +57,8 @@ describe('danh sách trang công khai', () => {
     expect(pageForPath(`/bai-hoc/${long.id}`, t)!.description).toBe(long.summary);
   });
 
-  test('trang chủ liên kết tới 6 mục; trang Bài học liên kết tới mọi bài', () => {
-    expect(pages[0]!.links.map((l) => l.path)).toEqual(['/studio', '/bai-hoc', '/thu-nghiem', '/dao-duc', '/giao-vien', '/gioi-thieu']);
+  test('trang chủ liên kết tới 8 mục; trang Bài học liên kết tới mọi bài', () => {
+    expect(pages[0]!.links.map((l) => l.path)).toEqual(['/studio', '/bai-hoc', '/thu-nghiem', '/dao-duc', '/giao-vien', '/gioi-thieu', '/thuat-ngu', '/hoi-dap']);
     expect(pageForPath('/bai-hoc', t)!.links).toHaveLength(LESSONS.length);
     expect(pageForPath('/thu-nghiem', t)!.links).toHaveLength(PLAYGROUND_ALGOS.length);
   });

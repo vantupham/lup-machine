@@ -81,9 +81,15 @@ export function Layout() {
 
       <footer className="border-t border-rule py-6 text-center font-mono text-xs text-muted print:hidden presentation:hidden">
         <p>{t('footer.privacy')}</p>
-        <p className="mt-2 flex items-center justify-center gap-4 font-sans text-sm">
+        <p className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-sans text-sm">
           <Link to={PATHS.about} className="text-primary hover:underline">
             {t('nav.about')}
+          </Link>
+          <Link to={PATHS.glossary} className="text-primary hover:underline">
+            {t('nav.glossary')}
+          </Link>
+          <Link to={PATHS.faq} className="text-primary hover:underline">
+            {t('nav.faq')}
           </Link>
           <button type="button" onClick={toggleLanguage} className="text-primary hover:underline" lang={i18n.language === 'vi' ? 'en' : 'vi'}>
             {t('nav.switchTo')}

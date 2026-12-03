@@ -59,6 +59,7 @@ function noscriptBody(page: PageMeta, options: HeadOptions): string {
     `<h1>${escapeHtml(page.isHome ? page.title : page.name)}</h1>`,
     `<p>${escapeHtml(page.description)}</p>`,
     page.article ? `<h2>${escapeHtml(page.article.heading)}</h2>${page.article.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}` : '',
+    page.entries ? page.entries.items.map((e) => `<h2 id="${escapeHtml(e.anchor)}">${escapeHtml(e.name)}</h2><p>${escapeHtml(e.text)}</p>`).join('') : '',
     links ? `<ul>${links}</ul>` : '',
     `<p>${escapeHtml(options.noscriptNote)}</p>`,
   ].join('');
