@@ -40,7 +40,9 @@ describe('bài đăng gợi ý', () => {
     const text = buildPostText(i18n.getFixedT('vi'), 'vi', { projectName: 'Bác sĩ lá đậu', classNames: ['Lá khỏe', 'Gỉ sắt'], script });
     expect(text.split('\n')[0]).toBe('Bác sĩ lá đậu: máy tính có tự phân biệt được Lá khỏe và Gỉ sắt không?');
     expect(text).toContain('https://vantupham.github.io/lupmachine');
-    expect(text).toContain('#AI');
+    expect(text).toContain('Theo dõi @lupmachine để xem thêm thí nghiệm AI.');
+    expect(text).toContain('#LUPMachine #HocMay');
+    expect(text).not.toContain('#AI ');
     expect(text).toContain('- Makerere AI Lab (MIT): github.com/AI-Lab-Makerere/ibean');
     expect(text).toContain('- VAIS-1000 (dữ liệu học của giọng máy) (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/): ieee-dataport.org/x');
   });
@@ -97,7 +99,7 @@ describe('ShareTools', () => {
   test('tải bài đăng gợi ý đúng tên tệp', async () => {
     renderTools(false);
     await userEvent.setup().click(screen.getByRole('button', { name: /Tải bài đăng gợi ý/ }));
-    expect(download.downloadText).toHaveBeenCalledWith('bac-si-la-dau-ban-ngan-9x16-bai-dang.txt', expect.stringContaining('#AI'), 'text/plain');
+    expect(download.downloadText).toHaveBeenCalledWith('bac-si-la-dau-ban-ngan-9x16-bai-dang.txt', expect.stringContaining('#LUPMachine'), 'text/plain');
     expect(screen.queryByText('Kiểm tra trước khi đăng')).not.toBeInTheDocument();
   });
 

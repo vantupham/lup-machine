@@ -136,7 +136,7 @@ Học sinh làm dự án → xuất video bài giảng (có ảnh bìa, bài đ�
 
 Việc cần sửa:
 - Cảnh cuối video và ảnh bìa: địa chỉ GitHub dài, khó đọc trong 2 giây → thêm **mã QR** trỏ về trang, kèm dòng chữ "Tìm: LUP Machine" và `@lupmachine`. Mã QR sinh ngay trong máy (thư viện nhỏ hoặc tự viết, không gọi dịch vụ ngoài). Bài đăng gợi ý giữ link đầy đủ (bấm được).
-- Bài đăng gợi ý tách theo nền tảng: TikTok (ngắn, 3–5 hashtag), Facebook (dài, có ghi công), YouTube (mô tả có mốc thời gian theo cảnh).
+- Bài đăng gợi ý tách theo nền tảng: TikTok (ngắn, 3–5 hashtag), Facebook (dài, có ghi công), YouTube (mô tả có mốc thời gian theo cảnh). *PR S7: một bài đăng dùng chung (ghi công CC BY phải đi kèm ở mọi nền tảng) + mục mốc thời gian YouTube; mã QR ở cảnh kết; @lupmachine ở bìa, cảnh kết, bài đăng.*
 - Hashtag cố định: `#LUPMachine` + hashtag thử thách theo đợt (ví dụ `#ThuThachLUP`), bớt hashtag quá chung như `#AI` (bị chìm).
 - Link trong video trỏ tới trang có **nút "Tự làm thử" mở thẳng dự án mẫu cùng loại** (route `studio/moi/:typeSlug` đã có) → giảm số bước từ xem đến làm.
 

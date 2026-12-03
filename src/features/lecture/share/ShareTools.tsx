@@ -43,7 +43,7 @@ export function ShareTools({ projectName, classNames, script, timeline, env, fil
     }
   };
 
-  const downloadPost = () => downloadText(`${fileStem}-bai-dang.txt`, buildPostText(t, i18n.language, { projectName, classNames, script }), 'text/plain');
+  const downloadPost = () => downloadText(`${fileStem}-bai-dang.txt`, buildPostText(t, i18n.language, { projectName, classNames, script, timeline }), 'text/plain');
 
   return (
     <section aria-labelledby="lecture-share-title" className="space-y-2 text-sm">
