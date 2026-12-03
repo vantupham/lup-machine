@@ -11,7 +11,9 @@
     "switchTo": "Tiếng Việt",
     "lessons": "Lessons",
     "teacher": "Teacher corner",
-    "ethics": "AI ethics"
+    "ethics": "AI ethics",
+    "glossary": "Glossary",
+    "faq": "FAQ"
   },
   "mode": {
     "label": "Learning mode",
@@ -3484,6 +3486,81 @@
       "worksheet": "Printable worksheet",
       "algo": "Algorithm · step by step",
       "footer": "Free · No account · Your data stays on your device"
+    },
+    "glossary": {
+      "title": "Machine learning glossary: epoch, loss, learning rate, overfitting",
+      "summary": "Plain explanations of machine learning terms for students: epoch, loss, learning rate, overfitting, confusion matrix, precision, recall and more, each with an everyday example."
+    },
+    "faq": {
+      "title": "FAQ: is LUP Machine free, and is student data safe?",
+      "summary": "Frequently asked questions about LUP Machine: free, no account, data stays on the device, works offline, assigning and grading work, using it on a phone."
+    }
+  },
+  "glossaryPage": {
+    "title": "Machine learning glossary",
+    "lead": "Common words in machine learning, each with one sentence and one example.",
+    "hint": "In the app, click a word with a dotted underline for a quick look.",
+    "groups": {
+      "data": "Data",
+      "training": "Training",
+      "evaluation": "Evaluation",
+      "algorithms": "Algorithms and charts"
+    },
+    "seeAlso": "Where you meet it",
+    "allTerms": "See all terms"
+  },
+  "faq": {
+    "title": "LUP Machine FAQ",
+    "lead": "Questions teachers, parents and students often ask before starting.",
+    "items": {
+      "what": {
+        "q": "What is LUP Machine?",
+        "a": "An AI lab that runs entirely in the browser. You teach a machine to recognise images, sounds, poses, text or table data, then see every step of how it learns: how data becomes numbers, how the machine corrects itself, where it goes wrong and why."
+      },
+      "free": {
+        "q": "Does it cost anything?",
+        "a": "No. LUP Machine is free and open source under the MIT licence. Lesson content is licensed CC BY 4.0: teachers may reuse and adapt it with attribution."
+      },
+      "account": {
+        "q": "Do I need an account?",
+        "a": "No. Open the page and start, no sign-in, no email."
+      },
+      "privacy": {
+        "q": "Are students' photos or voices sent anywhere?",
+        "a": "No. The data you add is stored only in the browser on that device. The site has no server that receives data, no tracking cookies and no analytics. The camera and microphone turn on only when you allow them. Data leaves the device only when you click Export to make a file and send that file yourself."
+      },
+      "where": {
+        "q": "Where does the learning happen? Does it use online AI?",
+        "a": "Every computation runs on your device, in the browser. For images, LUP Machine uses the pre-trained MobileNetV2 network (downloaded with the site) to turn images into numbers, then trains the rest on your data. No image is uploaded for processing."
+      },
+      "offline": {
+        "q": "Does it work offline?",
+        "a": "Yes, after the first visit with a connection: the browser stores the app and models. The real photo sets and the narration voice download on first use, then also work offline."
+      },
+      "coding": {
+        "q": "Do I need to know how to code?",
+        "a": "No. Everything works by clicking, dragging, taking photos and recording. If you want to go further, you can open the Python code for each step; for image and table projects you can also download a notebook to rerun the model on Google Colab."
+      },
+      "teacher": {
+        "q": "How do teachers assign and grade work?",
+        "a": "In the Teacher corner, teachers create an assignment pack (.lupa file) and share it via Zalo, Drive or USB. Students do the work and hand in a .lups file. Teachers open the submissions, grade with a rubric and export an Excel gradebook. No accounts, no server."
+      },
+      "share": {
+        "q": "How do students save and share projects?",
+        "a": "Projects save automatically on the device. To move one to another device, click Export .lup and open that file there. Image projects can also become a short lesson video (with subtitles and narration) to share; faces in photos are blurred, and there is a privacy reminder before downloading."
+      },
+      "shared": {
+        "q": "What about shared computers in the lab?",
+        "a": "Each browser keeps its own projects. Before leaving a shared computer, go to the About page and click Delete all data on this device so others cannot see your projects."
+      },
+      "mobile": {
+        "q": "Can I use it on a phone?",
+        "a": "Yes, the page adapts to the screen. A computer or tablet with a bigger screen is still easier for working and reading charts."
+      },
+      "feedback": {
+        "q": "Where can I report a bug or give feedback?",
+        "a": "On the project's GitHub (vantupham/lupmachine), or message LUP Machine on social media: @lupmachine."
+      }
     }
   }
 }
