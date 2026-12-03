@@ -86,17 +86,18 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
     return Array.from({ length: Math.floor(max / 7) + 1 }, (_, i) => Math.min(max, 2 + i * 7));
   };
   for (const s of await shotTimes()) await shoot(`lecture-16x9-${String(Math.round(s)).padStart(3, '0')}`, s);
+  if (shots) await dialog.getByRole('group', { name: 'Định dạng' }).locator('..').screenshot({ path: `${shots}/lecture-options.png` });
 
-  await dialog.getByRole('radio', { name: '9:16 (điện thoại)' }).check();
+  await dialog.locator('label', { has: page.getByRole('radio', { name: 'Dọc 9:16' }) }).click();
   await expect(dialog.locator('canvas[data-aspect="9:16"]')).toHaveAttribute('height', '1280');
   expect(await canvasColors(page)).toBeGreaterThan(3);
   for (const s of await shotTimes()) await shoot(`lecture-9x16-${String(Math.round(s)).padStart(3, '0')}`, s);
 
   // Mức Chuyên gia có thêm "Một bước học" phát lại từ đúng lần chạy (MobileNet thật, cùng seed).
-  await dialog.getByRole('radio', { name: 'Chuyên gia' }).check();
+  await dialog.locator('label', { has: page.getByRole('radio', { name: 'Chuyên gia' }) }).click();
   await expect(dialog.getByRole('heading', { name: 'Một bước học' })).toBeVisible();
   await expect(dialog.getByText(/^Một bước học: máy xem một lô \d+ ảnh\./)).toBeVisible();
-  await dialog.getByRole('radio', { name: 'Khám phá' }).check();
+  await dialog.locator('label', { has: page.getByRole('radio', { name: 'Khám phá' }) }).click();
   await expect(dialog.getByRole('heading', { name: 'Máy nhìn vào đâu' })).toBeVisible({ timeout: 60_000 });
   // Bước 6: ảnh mới (ảnh Kiểm tra thật) và ảnh lạ toàn màu xám đo bằng MobileNet thật.
   await expect(dialog.getByRole('heading', { name: 'Thử với ảnh mới' })).toBeVisible();
@@ -104,7 +105,7 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   await expect(dialog.getByText(/Máy vẫn đoán .+, chắc chắn [\d,]+%\./)).toBeVisible();
 
   // Xuất video thật (WebCodecs H.264 trong Chromium) rồi đọc lại tệp MP4 bằng mediabunny.
-  await dialog.getByRole('radio', { name: '16:9 (máy chiếu)' }).check();
+  await dialog.locator('label', { has: page.getByRole('radio', { name: 'Ngang 16:9' }) }).click();
   const exportDownload = page.waitForEvent('download', { timeout: 180_000 });
   await dialog.getByRole('button', { name: 'Xuất video' }).click();
   const video = await exportDownload;
@@ -155,7 +156,7 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   await expect(dialog.getByText(/^Đã thu 1\/\d+ cảnh\./)).toBeVisible({ timeout: 20_000 });
 
   // Giọng máy (Piper vais1000 chạy offline trong trình duyệt) đọc các cảnh chưa thu; cảnh đã thu giữ giọng thu.
-  await dialog.getByRole('radio', { name: 'Giọng em thu, cảnh chưa thu dùng giọng máy' }).check();
+  await dialog.locator('label', { has: page.getByRole('radio', { name: 'Giọng máy' }) }).click();
   const mixedNote = dialog.getByText(/^Video có giọng đã thu ở 1 cảnh và giọng máy ở (\d+) cảnh\.$/);
   await expect(mixedNote).toBeVisible({ timeout: 240_000 });
   const machineScenes = Number((await mixedNote.textContent())!.match(/giọng máy ở (\d+)/)![1]);
@@ -176,9 +177,9 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   console.warn(`[video giọng máy] ${machineSeconds.toFixed(2)} s, ${machineScenes} cảnh giọng máy, âm thanh ${machineAudio?.codec}`);
   machineVideo.dispose();
   // Kiểu trẻ em: cùng giọng máy, đọc chậm rồi phát nhanh để giọng cao hơn; đọc lại các cảnh rồi xuất.
-  await dialog.getByRole('checkbox', { name: /Hỏi–đáp/ }).uncheck();
+  await dialog.locator('label', { has: page.getByRole('checkbox', { name: /Hỏi–đáp/ }) }).click();
   await expect(dialog.getByText('Sao máy lại đoán sai vậy ạ?')).toHaveCount(0);
-  await dialog.getByRole('radio', { name: 'Kiểu trẻ em' }).check();
+  await dialog.locator('label', { has: page.getByRole('radio', { name: 'Trẻ em' }) }).click();
   await expect(dialog.getByText(/^Giọng máy đang đọc cảnh \d+\/\d+…$/)).toBeVisible({ timeout: 30_000 });
   await expect(mixedNote).toBeVisible({ timeout: 240_000 });
   const childDownload = page.waitForEvent('download', { timeout: 180_000 });
@@ -198,12 +199,12 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   expect(cached.some((path) => path.endsWith('.wasm'))).toBe(true);
 
   // Bản ngắn mạng xã hội: dọc 9:16, Full HD 1080 × 1920, vài khoảnh khắc đáng xem nhất, dưới 1 phút.
-  await dialog.getByRole('radio', { name: 'Bản ngắn mạng xã hội (dưới 1 phút)' }).check();
+  await dialog.locator('label', { has: page.getByRole('radio', { name: 'Bản ngắn' }) }).click();
   // Bản ngắn luôn dọc 9:16: không còn lựa chọn khổ.
-  await expect(dialog.getByRole('radio', { name: '16:9 (máy chiếu)' })).toHaveCount(0);
-  await expect(dialog.getByRole('radio', { name: '1080p (Full HD)' })).toBeChecked();
+  await expect(dialog.getByRole('radio', { name: 'Ngang 16:9' })).toHaveCount(0);
+  await expect(dialog.getByRole('radio', { name: 'Full HD' })).toBeChecked();
   // Bản ngắn mặc định có nhạc nền và hiệu ứng (tự tạo, nhỏ đi khi có lời).
-  await expect(dialog.getByRole('checkbox', { name: /Nhạc nền và hiệu ứng âm thanh/ })).toBeChecked();
+  await expect(dialog.getByRole('checkbox', { name: 'Nhạc nền' })).toBeChecked();
   await expect(dialog.getByRole('heading', { name: 'Máy có tự nhận ra không?' })).toBeVisible({ timeout: 30_000 });
   await expect(dialog.getByRole('heading', { name: 'Tự thử nhé' })).toBeVisible();
   // Bản ngắn sẽ đăng công khai: phải tự xác nhận quyền riêng tư rồi mới xuất được.
