@@ -1,4 +1,4 @@
-import { isPlaygroundAlgo } from '@/features/playground/catalog';
+import { isPlaygroundAlgo } from '../features/playground/catalog';
 import { algoPath, PATHS } from './paths';
 
 /** Đường dẫn cũ (thời dùng #/…) đã đổi tên; phần còn lại phía sau giữ nguyên. */

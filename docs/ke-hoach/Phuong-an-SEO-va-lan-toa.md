@@ -70,7 +70,7 @@
 Phương án đề xuất — **nhẹ, ít rủi ro**: một plugin Vite chạy sau build, với mỗi trang công khai sinh `dist/<duong-dan>/index.html` gồm:
 
 - `<title>`, `meta description`, `canonical`, Open Graph, Twitter Card, JSON-LD riêng của trang;
-- một khối nội dung tĩnh trong `#root` (tiêu đề H1, đoạn mở đầu, danh sách bài/thuật toán kèm link) lấy **từ chính dữ liệu nội dung** (`src/content/lessons/*.ts`, `src/features/playground/catalog.ts`, `vi.json`). Khi JavaScript chạy, `createRoot` thay khối này bằng app — người dùng không thấy khác biệt.
+- nội dung tĩnh (H1, mô tả, danh sách liên kết) lấy **từ chính dữ liệu nội dung** (`src/content/lessons/*.ts`, `src/features/playground/catalog.ts`, `vi.json`), đặt trong **`<noscript>`** (không đặt trong `#root`: tránh nháy nội dung và xô lệch bố cục CLS khi app vẽ đè; Google chạy JavaScript nên đọc nội dung thật, Zalo/Facebook chỉ đọc thẻ meta). *Đã làm ở PR S3.*
 
 Không chọn SSR/SSG đầy đủ (render toàn bộ React ở build) vì cây component kéo theo TensorFlow.js, Dexie, canvas — chi phí cao, lợi ích SEO không hơn bao nhiêu. Có thể xem lại sau.
 
