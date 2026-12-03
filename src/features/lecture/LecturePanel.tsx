@@ -7,6 +7,7 @@ import { Dialog } from '@/ui/Dialog';
 import { downloadText } from '@/ui/download';
 import { Download } from '@/ui/icons';
 import type { AspectRatio, LectureLevel, LectureScript } from './lecture-script';
+import { LectureOptions } from './LectureOptions';
 import { LecturePreview } from './LecturePreview';
 import { useImageLecture } from './useImageLecture';
 import { ExportControls } from './export/ExportControls';
@@ -26,30 +27,6 @@ interface LecturePanelProps {
   readonly classes: readonly ClassRecord[];
   readonly samples: readonly SampleRecord[];
   readonly onClose: () => void;
-}
-
-interface ChoiceProps<V extends string> {
-  readonly legend: string;
-  readonly name: string;
-  readonly value: V;
-  readonly options: readonly { readonly value: V; readonly label: string }[];
-  readonly onChange: (value: V) => void;
-}
-
-function Choice<V extends string>({ legend, name, value, options, onChange }: ChoiceProps<V>) {
-  return (
-    <fieldset className="space-y-1">
-      <legend className="text-sm font-semibold">{legend}</legend>
-      <div className="flex flex-wrap gap-3">
-        {options.map((o) => (
-          <label key={o.value} className="flex items-center gap-1.5 text-sm">
-            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} />
-            {o.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
 }
 
 /** Câu tóm tắt video có giọng ở bao nhiêu cảnh (giọng thu, giọng máy) hay chỉ có phụ đề. */
@@ -128,104 +105,29 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
   return (
     <Dialog title={t('lecture.panel.title')} subtitle={t('lecture.panel.lead')} closeLabel={t('lecture.panel.close')} onClose={onClose}>
       <div className="space-y-4">
-        <div className="space-y-1 text-sm">
-          <Choice
-            legend={t('lecture.panel.format')}
-            name="lecture-format"
-            value={format}
-            onChange={chooseFormat}
-            options={[
-              { value: 'full', label: t('lecture.panel.formatFull') },
-              { value: 'short', label: t('lecture.panel.formatShort') },
-            ]}
-          />
-          {isShort && <p className="text-muted">{t('lecture.panel.shortNote')}</p>}
-        </div>
-        <div className="flex flex-wrap gap-x-8 gap-y-3">
-          {!isShort && (
-            <Choice
-              legend={t('lecture.panel.aspect')}
-              name="lecture-aspect"
-              value={aspect}
-              onChange={setAspect}
-              options={[
-                { value: '16:9', label: t('lecture.panel.landscape') },
-                { value: '9:16', label: t('lecture.panel.portrait') },
-              ]}
-            />
-          )}
-          <Choice
-            legend={t('lecture.panel.resolution')}
-            name="lecture-resolution"
-            value={resolution}
-            onChange={setResolution}
-            options={[
-              { value: '720p', label: t('lecture.panel.res720') },
-              { value: '1080p', label: t('lecture.panel.res1080') },
-            ]}
-          />
-          {!isShort && (
-            <Choice
-              legend={t('lecture.panel.level')}
-              name="lecture-level"
-              value={level}
-              onChange={setLevel}
-              options={[
-                { value: 'explore', label: t('lecture.panel.explore') },
-                { value: 'expert', label: t('lecture.panel.expert') },
-              ]}
-            />
-          )}
-          <div className="space-y-1 text-sm">
-            <label className="flex items-center gap-1.5">
-              <input type="checkbox" checked={burnSubtitles} onChange={(e) => setBurnSubtitles(e.target.checked)} />
-              {t('lecture.panel.burn')}
-            </label>
-            {!isShort && (
-              <label className="flex items-center gap-1.5">
-                <input type="checkbox" checked={includeStudentWriting} onChange={(e) => setIncludeStudentWriting(e.target.checked)} />
-                {t('lecture.panel.studentWriting')}
-              </label>
-            )}
-          </div>
-        </div>
-        <div className="space-y-1 text-sm">
-          <label className="flex items-center gap-1.5">
-            <input type="checkbox" checked={withMusic} onChange={(e) => setWithMusic(e.target.checked)} />
-            {t('lecture.panel.music')}
-          </label>
-          <Choice
-            legend={t('lecture.voice.mode')}
-            name="lecture-voice"
-            value={voiceMode}
-            onChange={setVoiceMode}
-            options={[
-              { value: 'none', label: t('lecture.voice.modeNone') },
-              { value: 'recorded', label: t('lecture.voice.modeRecorded') },
-              ...(canMachine ? [{ value: 'machine' as const, label: t('lecture.voice.modeMachine') }] : []),
-            ]}
-          />
-          {voiceMode === 'machine' && !isShort && (
-            <label className="flex items-center gap-1.5">
-              <input type="checkbox" checked={dialogue} onChange={(e) => setDialogue(e.target.checked)} />
-              {t('lecture.voice.dialogue')}
-            </label>
-          )}
-          {voiceMode === 'machine' && !isDialogue && (
-            <Choice
-              legend={t('lecture.voice.style')}
-              name="lecture-voice-style"
-              value={machineStyle}
-              onChange={setMachineStyle}
-              options={[
-                { value: 'adult', label: t('lecture.voice.styleAdult') },
-                { value: 'child', label: t('lecture.voice.styleChild') },
-              ]}
-            />
-          )}
-          {voiceMode === 'machine' && (isDialogue || machineStyle === 'child') && <p className="text-muted">{t('lecture.voice.styleChildNote')}</p>}
-          <p className="text-muted">{t(canMachine ? 'lecture.voice.machineAbout' : 'lecture.voice.machineOnlyVi')}</p>
-        </div>
+        <LectureOptions
+          format={format}
+          onFormat={chooseFormat}
+          aspect={aspect}
+          onAspect={setAspect}
+          resolution={resolution}
+          onResolution={setResolution}
+          level={level}
+          onLevel={setLevel}
+          voiceMode={voiceMode}
+          onVoiceMode={setVoiceMode}
+          canMachine={canMachine}
+          dialogue={dialogue}
+          onDialogue={setDialogue}
+          machineStyle={machineStyle}
+          onMachineStyle={setMachineStyle}
+          burnSubtitles={burnSubtitles}
+          onBurnSubtitles={setBurnSubtitles}
+          withMusic={withMusic}
+          onMusic={setWithMusic}
+          includeStudentWriting={includeStudentWriting}
+          onStudentWriting={setIncludeStudentWriting}
+        />
 
         <div className="space-y-1 text-sm" aria-live="polite">
           {lecture.deepStatus.phase === 'running' && <p>{t('lecture.panel.checking', { done: lecture.deepStatus.done, total: lecture.deepStatus.total })}</p>}
