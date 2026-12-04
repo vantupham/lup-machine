@@ -9,6 +9,7 @@ import { rememberLanguage, type Language } from '@/i18n';
 import { Check } from '@/ui/icons';
 import { PATHS } from './paths';
 import { usePageMeta } from './seo/usePageMeta';
+import { SOCIAL_HANDLE, SOCIAL_LINKS } from './seo/site';
 
 /** Logo dẫn về trang chủ; Giới thiệu và đổi ngôn ngữ nằm ở chân trang. */
 const NAV_ITEMS = [
@@ -81,6 +82,14 @@ export function Layout() {
 
       <footer className="border-t border-rule py-6 text-center font-mono text-xs text-muted print:hidden presentation:hidden">
         <p>{t('footer.privacy')}</p>
+        <p className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-sans text-sm">
+          <span>{t('footer.follow', { handle: SOCIAL_HANDLE })}</span>
+          {SOCIAL_LINKS.map((link) => (
+            <a key={link.name} href={link.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+              {link.name}
+            </a>
+          ))}
+        </p>
         <p className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-sans text-sm">
           <Link to={PATHS.about} className="text-primary hover:underline">
             {t('nav.about')}

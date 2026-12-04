@@ -444,7 +444,8 @@
       "installing": "Saving the app and model for offline use…",
       "ready": "Saved on this device, works without internet.",
       "error": "Could not save for offline use (the app still works normally online)"
-    }
+    },
+    "follow": "Follow {{handle}}:"
   },
   "project": {
     "back": "Models",
@@ -3567,5 +3568,29 @@
         "a": "On the project's GitHub (vantupham/lupmachine), or message LUP Machine on social media: @lupmachine."
       }
     }
+  },
+  "share": {
+    "button": "Share",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyError": "Could not copy, link: {{url}}",
+    "facebook": "Facebook",
+    "x": "X",
+    "menuLabel": "Share this page"
+  },
+  "resultCard": {
+    "title": "Show your result",
+    "download": "Download result card (.png)",
+    "share": "Share result card",
+    "privacy": "The card has no photos or data of yours, only class names and the score. Check that class names contain no real names before posting.",
+    "kicker": "Machine learning experiment result",
+    "headline": "I taught a machine to tell apart {{classes}}",
+    "headlineRegression": "I taught a machine to predict a number",
+    "more": "{{list}} and {{count}} more classes",
+    "accuracyLabel": "correct on data the machine had never seen",
+    "r2Label": "R² on data the machine had never seen",
+    "counts": "{{train}} training samples · {{test}} test samples",
+    "tryIt": "Try it yourself at LUP Machine",
+    "error": "Could not create the card: {{message}}"
   }
 }

@@ -143,6 +143,7 @@ Việc cần sửa:
 ### 5.2. Chia sẻ trong app (không gửi dữ liệu đi đâu)
 
 - Nút **"Chia sẻ"** trên trang bài học, thử nghiệm, và trang kết quả: dùng Web Share API (trên điện thoại mở thẳng Zalo/Messenger), dự phòng là "Sao chép link" + link chia sẻ dạng URL thường của Facebook (chỉ là thẻ `<a>`, không tải script).
+- *Đã làm ở PR S8: nút Chia sẻ, thẻ kết quả (không ghi tên dự án vì có thể chứa họ tên học sinh), chân trang có các kênh @lupmachine.*
 - **Thẻ kết quả** (ảnh PNG tạo ngay trong máy, như ảnh bìa video): "Mình vừa dạy máy phân biệt lá đậu khỏe/bệnh, đúng 92%" + logo + `@lupmachine` + mã QR. Giữ danh sách kiểm tra quyền riêng tư (không mặt, không tên) như video.
 - Link thử thách: `/thu-thach/:slug` — trang công khai mô tả thử thách + nút mở dự án mẫu. Đây là thứ học sinh chia sẻ, **không phải dự án của các em**.
 

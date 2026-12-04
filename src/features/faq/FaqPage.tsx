@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useScrollToHash } from '@/features/glossary/GlossaryPage';
 import { FAQ_ITEMS } from './faq-catalog';
+import { PageShareButton } from '@/app/share/ShareButton';
 
 /** Trang Hỏi đáp: câu hỏi thường gặp, mỗi câu có neo riêng để gửi thẳng cho phụ huynh, thầy cô. */
 export function FaqPage() {
@@ -12,6 +13,7 @@ export function FaqPage() {
       <header className="space-y-2">
         <h1 className="font-display text-4xl font-bold">{t('faq.title')}</h1>
         <p className="text-lg text-muted">{t('faq.lead')}</p>
+        <PageShareButton />
       </header>
       {FAQ_ITEMS.map(({ id, anchor }) => (
         <section key={id} id={anchor} aria-labelledby={`${anchor}-q`} className="scroll-mt-24 space-y-2">
