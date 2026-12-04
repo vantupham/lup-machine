@@ -1,11 +1,12 @@
 /**
- * Giọng máy chạy trong Web Worker: tải mô hình (~18 MB) và tạo âm thanh không làm khựng giao diện.
+ * Giọng máy chạy trong Web Worker: tải mô hình (~26 MB) và tạo âm thanh không làm khựng giao diện.
  * Tệp này chỉ chứa GIAO THỨC tin nhắn (không phụ thuộc onnxruntime hay DOM) nên kiểm thử được:
  *  - phía worker: serveSynthesizer — tải giọng (báo tiến độ), nhận câu cần đọc, trả âm thanh;
  *  - phía giao diện: connectSynthesizer — trả về một Synthesizer "từ xa" dùng như bản chạy tại chỗ.
  * Âm thanh được CHUYỂN GIAO về luồng giao diện (không tốn bản sao).
  */
 import type { PortLike } from '@/core/ml/worker-protocol';
+import { DEFAULT_MACHINE_VOICE, isMachineVoiceId, type MachineVoiceId } from './machine-voices';
 import type { VoiceStyle } from './voice-style';
 
 export interface Synthesizer {
@@ -13,9 +14,9 @@ export interface Synthesizer {
   readonly sampleRate: number;
   /**
    * Đọc một đoạn lời giảng tiếng Việt → âm thanh mono, giá trị trong [-1, 1]. Chữ không đọc được → mảng rỗng.
-   * `style` mặc định là giọng người lớn.
+   * `style` mặc định là giọng người lớn; `voice` (người đọc) mặc định là Ngọc Lan.
    */
-  speak(text: string, style?: VoiceStyle): Promise<Float32Array>;
+  speak(text: string, style?: VoiceStyle, voice?: MachineVoiceId): Promise<Float32Array>;
 }
 
 export interface DownloadProgress {
@@ -28,7 +29,7 @@ export interface RemoteSynthesizer extends Synthesizer {
   dispose(): void;
 }
 
-type RequestBody = { readonly kind: 'init' } | { readonly kind: 'speak'; readonly text: string; readonly style: VoiceStyle };
+type RequestBody = { readonly kind: 'init' } | { readonly kind: 'speak'; readonly text: string; readonly style: VoiceStyle; readonly voice: MachineVoiceId };
 type Request = RequestBody & { readonly id: number };
 type Response =
   | { readonly id: number; readonly kind: 'progress'; readonly progress: DownloadProgress }
@@ -62,9 +63,10 @@ export function serveSynthesizer(port: PortLike, create: (onProgress: (p: Downlo
     const synth = await boot((progress) => port.postMessage({ id: request.id, kind: 'progress', progress }));
     if (request.kind === 'init') return { value: synth.sampleRate, transfer: [] };
     if (typeof request.text !== 'string') throw new Error('Thiếu chữ cần đọc');
-    // Tin nhắn lạ (kiểu giọng không biết) thì đọc giọng người lớn, không tin dữ liệu từ ngoài.
+    // Tin nhắn lạ (kiểu giọng, người đọc không biết) thì đọc giọng người lớn, người đọc mặc định, không tin dữ liệu từ ngoài.
     const style = request.style === 'child' || request.style === 'child-question' ? request.style : 'adult';
-    const samples = await synth.speak(request.text, style);
+    const voice = isMachineVoiceId(request.voice) ? request.voice : DEFAULT_MACHINE_VOICE;
+    const samples = await synth.speak(request.text, style, voice);
     return { value: samples, transfer: [samples.buffer as ArrayBuffer] };
   }
 
@@ -128,7 +130,7 @@ export async function connectSynthesizer(
   const sampleRate = await call<number>({ kind: 'init' });
   return {
     sampleRate,
-    speak: (text, style = 'adult') => call<Float32Array>({ kind: 'speak', text, style }),
+    speak: (text, style = 'adult', voice = DEFAULT_MACHINE_VOICE) => call<Float32Array>({ kind: 'speak', text, style, voice }),
     dispose: () => {
       stop(new Error('Giọng máy đã được tắt'));
       terminate();

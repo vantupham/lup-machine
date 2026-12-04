@@ -11,7 +11,7 @@ import { pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'tests/fixtures/espeak-vi-reference.json');
-const VOICE = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/core/tts/vi_VN-vais1000-medium.onnx.json'), 'utf8'));
+const VOICE = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/core/tts/vi_VN-csa-voice-piper-v3-medium.onnx.json'), 'utf8'));
 const VI = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/i18n/vi.json'), 'utf8'));
 
 const TONES = ['', '̀', '́', '̉', '̃', '̣'];

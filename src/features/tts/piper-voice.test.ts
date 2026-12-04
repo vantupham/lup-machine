@@ -5,7 +5,8 @@ import * as ort from 'onnxruntime-web';
 import type { Synthesizer } from '@/core/tts/speech-protocol';
 import { createPiperSynthesizer, parseVoiceConfig, SENTENCE_GAP_SECONDS, type OrtLike } from './piper-voice';
 import { VOICE_MODEL_BYTES, VOICE_MODEL_URL } from './voice-files';
-import voiceConfig from '@/core/tts/vi_VN-vais1000-medium.onnx.json';
+import { MACHINE_VOICES } from '@/core/tts/machine-voices';
+import voiceConfig from '@/core/tts/vi_VN-csa-voice-piper-v3-medium.onnx.json';
 
 const MODEL_FILE = new URL(`../../../public/tts/${VOICE_MODEL_URL.split('/').at(-1) ?? ''}`, import.meta.url);
 const CONFIG = parseVoiceConfig(voiceConfig);
@@ -20,8 +21,8 @@ test('cỡ mô hình biết trước (dùng cho thanh tiến độ khi máy ch�
 });
 
 describe('parseVoiceConfig', () => {
-  test('đọc đúng tệp cấu hình của giọng vais1000', () => {
-    expect(CONFIG).toMatchObject({ sampleRate: 22050, noiseScale: 0.5, lengthScale: 1, noiseW: 0.333 });
+  test('đọc đúng tệp cấu hình của giọng VPBank (5 người đọc)', () => {
+    expect(CONFIG).toMatchObject({ sampleRate: 22050, noiseScale: 0.667, lengthScale: 1, noiseW: 0.8, numSpeakers: 5 });
     expect(CONFIG.idMap['^']).toEqual([1]);
   });
 
@@ -34,7 +35,7 @@ describe('parseVoiceConfig', () => {
   });
 });
 
-// Chạy mô hình int8 thật (18,7 MB) bằng onnxruntime-web WASM trong Node: cùng mã với Web Worker trên trình duyệt.
+// Chạy mô hình int8 thật (26,1 MB) bằng onnxruntime-web WASM trong Node: cùng mã với Web Worker trên trình duyệt.
 describe('createPiperSynthesizer với mô hình thật', () => {
   let synth: Synthesizer;
 
@@ -45,6 +46,26 @@ describe('createPiperSynthesizer với mô hình thật', () => {
   }, 60_000);
 
   const seconds = (samples: Float32Array): number => samples.length / CONFIG.sampleRate;
+  /** Cao độ trung vị (Hz) theo tự tương quan trên các khung 40 ms có tiếng, dải 60–400 Hz. */
+  const pitchHz = (x: Float32Array): number => {
+    const rate = CONFIG.sampleRate;
+    const frame = Math.round(0.04 * rate);
+    const pitches: number[] = [];
+    for (let start = 0; start + frame * 2 < x.length; start += frame) {
+      const seg = x.subarray(start, start + frame * 2);
+      if (rms(seg) < 0.03) continue;
+      let best = 0;
+      let bestLag = 0;
+      for (let lag = Math.floor(rate / 400); lag <= Math.ceil(rate / 60); lag++) {
+        let sum = 0;
+        for (let i = 0; i < frame; i++) sum += seg[i]! * seg[i + lag]!;
+        if (sum > best) [best, bestLag] = [sum, lag];
+      }
+      if (bestLag > 0) pitches.push(rate / bestLag);
+    }
+    pitches.sort((a, b) => a - b);
+    return pitches[Math.floor(pitches.length / 2)] ?? 0;
+  };
   const rms = (samples: Float32Array): number => Math.sqrt(samples.reduce((s, x) => s + x * x, 0) / samples.length);
 
   test('đọc một câu tiếng Việt: thời lượng hợp lý, có tiếng, không vượt biên độ', async () => {
@@ -67,22 +88,34 @@ describe('createPiperSynthesizer với mô hình thật', () => {
     for (const samples of [a, b, c]) expect(seconds(samples!)).toBeGreaterThan(0.3);
   }, 60_000);
 
-  test('kiểu trẻ em: độ dài gần như cũ, giọng cao hơn (cắt qua 0 dày hơn)', async () => {
+  test('kiểu trẻ em: độ dài gần như cũ, giọng cao hơn ~1,25 lần', async () => {
     const text = 'Hôm nay mình cùng dạy máy nhận biết ba loại lá đậu nhé.';
     const adult = await synth.speak(text, 'adult');
     const child = await synth.speak(text, 'child');
-    const ratio = seconds(child) / seconds(adult);
-    // Mô hình rút bớt chỗ ngừng khi đọc chậm nên kiểu trẻ em ngắn hơn chút (~0,9 lần khi nghe thử).
+    // Độ dài mỗi lần đọc dao động ±5% (noise_w = 0,8 của giọng này): so trung bình 3 lần cho ổn định.
+    const meanSeconds = async (style: 'adult' | 'child') => {
+      const runs = [style === 'adult' ? adult : child, await synth.speak(text, style), await synth.speak(text, style)];
+      return runs.reduce((sum, x) => sum + seconds(x), 0) / runs.length;
+    };
+    const ratio = (await meanSeconds('child')) / (await meanSeconds('adult'));
+    // Mô hình rút bớt chỗ ngừng khi đọc chậm nên kiểu trẻ em ngắn hơn chút (~0,86 lần, đo 6 lần mỗi kiểu).
     expect(ratio).toBeGreaterThan(0.8);
     expect(ratio).toBeLessThan(1.05);
-    const crossingsPerSecond = (x: Float32Array) => {
-      let n = 0;
-      for (let i = 1; i < x.length; i++) if ((x[i - 1]! < 0) !== (x[i]! < 0)) n++;
-      return n / seconds(x);
-    };
-    expect(crossingsPerSecond(child)).toBeGreaterThan(crossingsPerSecond(adult) * 1.1);
+    // Phát nhanh 1,25 lần nên cao độ tăng ~1,25 lần (đếm số lần cắt qua 0 không dùng được: giọng này nhiều tiếng xì ở tần cao).
+    expect(pitchHz(child)).toBeGreaterThan(pitchHz(adult) * 1.15);
     expect(rms(child)).toBeGreaterThan(0.01);
   }, 60_000);
+
+  test('5 người đọc cho ra 5 giọng khác nhau; giọng nam (Quang Huy) trầm hơn giọng nữ mặc định', async () => {
+    const text = 'Máy học từ ảnh mà em đưa cho nó.';
+    const all = await Promise.all(MACHINE_VOICES.map((v) => synth.speak(text, 'adult', v.id)));
+    for (const samples of all) expect(rms(samples)).toBeGreaterThan(0.01);
+    const fingerprints = all.map((x) => `${x.length}:${x[Math.floor(x.length / 2)]}`);
+    expect(new Set(fingerprints).size).toBe(MACHINE_VOICES.length);
+    const lan = await synth.speak(text, 'adult', 'ngoc-lan');
+    const huy = await synth.speak(text, 'adult', 'quang-huy');
+    expect(pitchHz(huy)).toBeLessThan(pitchHz(lan) * 0.8);
+  }, 90_000);
 
   test('chữ không đọc được: âm thanh rỗng, không lỗi', async () => {
     expect((await synth.speak('😀 …')).length).toBe(0);

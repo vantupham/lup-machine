@@ -3,7 +3,7 @@ import { respellWord } from './vi-respell';
 import { syllablePhonemes } from './vi-syllable';
 
 /**
- * Câu tiếng Việt → chuỗi âm vị cho giọng Piper vais1000, mỗi phần tử là một câu (kết thúc ở . ? !).
+ * Câu tiếng Việt → chuỗi âm vị cho giọng Piper tiếng Việt (âm vị espeak-ng), mỗi phần tử là một câu (kết thúc ở . ? !).
  * Theo cách espeak-ng chia câu và giữ dấu câu, vì giọng đã học ngắt nghỉ từ chính các dấu này.
  */
 
