@@ -7,6 +7,7 @@ import { classColor, VIDEO_COLORS as C } from './palette';
 import { formatNumber, formatPercent, type PaintEnv, type Painter } from './paint-env';
 import type { Rect } from './frame-layout';
 import { drawProbGroup } from './paint-step45';
+import { drawFigure } from './paint-figure';
 import type { SampleShow } from '../lecture-script';
 
 const K = 'lecture.canvas';
@@ -84,6 +85,36 @@ function drawSentences(ctx: Ctx, show: Extract<SampleShow, { type: 'text' }>, re
   ctx.globalAlpha = 1;
 }
 
+/** Mẫu vẽ được trong thẻ: tên lớp ở trên, hình bên dưới; một hàng (ngang) hoặc lưới 2 cột (dọc). */
+function drawFigures(ctx: Ctx, show: Extract<SampleShow, { type: 'figures' }>, rect: Rect, progress: number, env: PaintEnv): void {
+  const { fonts } = env.layout;
+  const n = Math.max(1, show.items.length);
+  const cols = rect.w > rect.h ? n : Math.min(2, n);
+  const rows = Math.ceil(n / cols);
+  const gap = fonts.small;
+  const cardW = (rect.w - gap * (cols - 1)) / cols;
+  const cardH = Math.min((rect.h - gap * (rows - 1)) / rows, cardW * 1.4);
+  const top = rect.y + (rect.h - (cardH * rows + gap * (rows - 1))) / 2;
+  const pad = fonts.small * 0.6;
+  show.items.forEach((item, i) => {
+    ctx.globalAlpha = ease(progress, 0.04 + i * 0.06, 0.16 + i * 0.06);
+    const x = rect.x + (i % cols) * (cardW + gap);
+    const y = top + Math.floor(i / cols) * (cardH + gap);
+    const color = classColor(item.classIndex);
+    ctx.fillStyle = C.surface;
+    ctx.fillRect(x, y, cardW, cardH);
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, cardW, Math.max(4, fonts.small * 0.3));
+    ctx.font = font(fonts.small, 700);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(fitOneLine(ctx, show.classNames[item.classIndex] ?? '', cardW - pad * 2), x + pad, y + pad * 1.2);
+    const figureTop = y + pad * 2 + fonts.small * 1.2;
+    drawFigure(ctx, item.figure, { x: x + pad, y: figureTop, w: cardW - pad * 2, h: y + cardH - pad - figureTop }, color, ease(progress, 0.08 + i * 0.06, 0.3 + i * 0.06));
+  });
+  ctx.globalAlpha = 1;
+}
+
 /** Bước 1: vài mẫu thật của dự án. */
 export const paintSample: Painter<'sample'> = (ctx, visual, rect, progress, env) => {
   switch (visual.show.type) {
@@ -91,6 +122,8 @@ export const paintSample: Painter<'sample'> = (ctx, visual, rect, progress, env)
       return drawTable(ctx, visual.show, rect, progress, env);
     case 'text':
       return drawSentences(ctx, visual.show, rect, progress, env);
+    case 'figures':
+      return drawFigures(ctx, visual.show, rect, progress, env);
   }
 };
 
@@ -286,7 +319,12 @@ export const paintPrediction: Painter<'prediction'> = (ctx, visual, rect, progre
   ctx.font = font(fonts.small, 700);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  if (visual.fields.length === 0) {
+  if (visual.figure) {
+    // Mẫu vẽ được (âm thanh, tư thế): chú thích ở trên, hình chiếm phần còn lại của thẻ.
+    ctx.fillText(fitOneLine(ctx, visual.caption, left.w - pad * 2), left.x + pad, left.y + pad);
+    const figureTop = left.y + pad * 2.6;
+    drawFigure(ctx, visual.figure, { x: left.x + pad, y: figureTop, w: left.w - pad * 2, h: left.y + left.h - pad - figureTop }, C.primary, 1);
+  } else if (visual.fields.length === 0) {
     // Không có trường nào (câu văn): cả câu là mẫu, viết to và xuống dòng trong thẻ.
     let size = fonts.title;
     let lines: string[] = [];

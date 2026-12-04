@@ -25,6 +25,8 @@ import type { TrialBase } from '@/features/trials/useVectorTrial';
 import { useAudioData } from './useAudioData';
 import { AudioQuickWorkspace } from './quick/AudioQuickWorkspace';
 import { TermText } from '@/ui/term/TermText';
+import { VectorLectureButton } from '@/features/lecture/trial/VectorLectureButton';
+import { audioDescriber } from '@/features/lecture/trial/audio-describer';
 
 /** Id tiêu đề 6 bước trên trang, cho thanh các bước. */
 const STEP_TARGETS = studioStepTargets('audio');
@@ -43,6 +45,7 @@ export function AudioProjectPage({ projectId }: { readonly projectId: string }) 
     () => (classes ? checkAudioQuality(usable.map((c) => ({ label: classes.find((k) => k.id === c.classId)?.name ?? '', peak: peakAmplitude(clipSamples(c)) })), classes.map((c) => c.name)) : []),
     [usable, classes],
   );
+  const problems = useMemo(() => issues.map((issue) => t(`audio.quality.${issue.kind}`, issue)), [issues, t]);
   const actions = useAudioData({ projectId, classes: classes ?? NO_CLASSES, dataset, audio, onChanged: reload });
   const prepared = useMemo(() => {
     if (!classes) return null;
@@ -87,6 +90,7 @@ export function AudioProjectPage({ projectId }: { readonly projectId: string }) 
         <div className="flex flex-wrap gap-2">
           <ModelCardLink projectId={projectId} />
           <NotebookPrintLink projectId={projectId} />
+          {data && <VectorLectureButton projectId={projectId} projectName={state.project.name} data={data} lab={lab} problems={problems} describe={audioDescriber} />}
         </div>
         <p className="max-w-3xl text-muted"><TermText text={t('audio.lead')} /></p>
       </header>

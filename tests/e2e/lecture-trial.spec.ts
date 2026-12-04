@@ -106,3 +106,39 @@ test('văn bản: video bài giảng sau khi huấn luyện, có câu mẫu, tú
   expect(srt.replace(/\s+/g, ' ')).toMatch(/\d+ câu để huấn luyện/);
   expect(errors).toEqual([]);
 });
+
+test('âm thanh: video bài giảng sau khi huấn luyện, có ảnh phổ mẫu và dải tần quan trọng; phụ đề nói "đoạn âm thanh"', async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./studio');
+  await page.getByLabel('Tên dự án').fill('Nhạc cụ video');
+  await page.getByRole('button', { name: 'Tạo dự án Âm thanh mới', exact: true }).click();
+  await page.getByRole('button', { name: /Dùng âm thanh mẫu/ }).click();
+  await expect(page.getByTestId('clip-count-2')).toHaveText('16 đoạn');
+  await expect(page.getByRole('button', { name: 'Video bài giảng' })).toBeDisabled();
+
+  await page.getByRole('button', { name: 'Huấn luyện', exact: true }).click();
+  await expect(page.getByTestId('tabular-confusion')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Video bài giảng' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Video bài giảng' });
+  await expect(dialog.getByRole('heading', { name: 'Một vài đoạn âm thanh' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Âm thanh thành dãy số' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Dải tần quan trọng nhất' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Thử với âm thanh mới' })).toBeVisible();
+  await expect(dialog.getByText(/^Ở lần huấn luyện thứ 1, máy học bằng hồi quy logistic\.$/)).toBeVisible();
+
+  await dialog.getByRole('slider', { name: 'Vị trí trong video' }).fill('30');
+  expect(await canvasColors(page)).toBeGreaterThan(3);
+  await shootAll(page, 'lecture-audio-16x9');
+  await dialog.locator('label', { has: page.getByRole('radio', { name: 'Dọc 9:16' }) }).click();
+  await expect(dialog.locator('canvas[data-aspect="9:16"]')).toHaveAttribute('height', '1280');
+  await shootAll(page, 'lecture-audio-9x16');
+
+  const downloadPromise = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Tải phụ đề .srt' }).click();
+  const srt = Buffer.concat(await (await (await downloadPromise).createReadStream()).toArray()).toString('utf8');
+  expect(srt.replace(/\s+/g, ' ')).toMatch(/\d+ đoạn âm thanh để huấn luyện/);
+  expect(errors).toEqual([]);
+});
