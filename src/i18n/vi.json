@@ -2879,7 +2879,11 @@
       "learn_audio": "Các bạn cho máy nghe {{train}} đoạn âm thanh, rồi giữ lại {{test}} đoạn để kiểm tra.",
       "learnNoTest_audio": "Các bạn cho máy nghe {{train}} đoạn âm thanh.",
       "score_audio": "Âm thanh đã nghe, máy đúng {{train}}. Âm thanh mới, máy chỉ đúng {{test}}.",
-      "scoreTrain_audio": "Âm thanh đã nghe, máy đúng {{train}}."
+      "scoreTrain_audio": "Âm thanh đã nghe, máy đúng {{train}}.",
+      "learn_pose": "Các bạn cho máy xem {{train}} tư thế, rồi giữ lại {{test}} tư thế để kiểm tra.",
+      "learnNoTest_pose": "Các bạn cho máy xem {{train}} tư thế.",
+      "score_pose": "Tư thế đã xem, máy đúng {{train}}. Tư thế mới, máy chỉ đúng {{test}}.",
+      "scoreTrain_pose": "Tư thế đã xem, máy đúng {{train}}."
     },
     "share": {
       "title": "Đăng lên mạng xã hội",
@@ -2909,7 +2913,8 @@
       "postBody_tabular": "Video làm bằng LUP Machine: tự dạy máy học từ bảng số ngay trên trình duyệt, xem từng bước máy học.",
       "changesVoice": "Thay đổi so với bản gốc: giọng máy là mô hình Piper đã lượng tử hóa (và nâng cao độ nếu dùng kiểu trẻ em).",
       "postBody_text": "Video làm bằng LUP Machine: tự dạy máy hiểu câu chữ ngay trên trình duyệt, xem từng bước máy học.",
-      "postBody_audio": "Video làm bằng LUP Machine: tự dạy máy nghe âm thanh ngay trên trình duyệt, xem từng bước máy học."
+      "postBody_audio": "Video làm bằng LUP Machine: tự dạy máy nghe âm thanh ngay trên trình duyệt, xem từng bước máy học.",
+      "postBody_pose": "Video làm bằng LUP Machine: tự dạy máy nhận ra tư thế ngay trên trình duyệt, xem từng bước máy học."
     },
     "canvas": {
       "brand": "Video bài giảng LUP Machine",
@@ -3021,7 +3026,13 @@
       "harder_audio": "Thu thêm âm thanh ở nơi khác, giọng khác rồi so sánh điểm.",
       "question_audio": "Khi dùng thật, mô hình sẽ nghe thấy những âm thanh nào nó chưa từng nghe?",
       "unknownImage_audio": "Âm thanh khác hẳn",
-      "coverTagline_audio": "Video bài giảng: dạy máy nghe âm thanh"
+      "coverTagline_audio": "Video bài giảng: dạy máy nghe âm thanh",
+      "summaryLabel_pose": "tư thế Kiểm tra đoán đúng",
+      "summaryTrainLabel_pose": "tư thế Huấn luyện đoán đúng",
+      "harder_pose": "Thêm tư thế của bạn khác, góc khác rồi so sánh điểm.",
+      "question_pose": "Khi dùng thật, mô hình sẽ gặp những tư thế nào nó chưa từng thấy?",
+      "unknownImage_pose": "Tư thế khác hẳn",
+      "coverTagline_pose": "Video bài giảng: dạy máy nhận ra tư thế"
     },
     "panel": {
       "open": "Video bài giảng",
@@ -3056,7 +3067,8 @@
       "shortNote": "Bản ngắn: khổ dọc, Full HD, phụ đề chữ to sáng từng từ, vài khoảnh khắc đáng xem nhất của dự án.",
       "privacyNote_tabular": "Video có tên dự án và dữ liệu thật của bảng. Hỏi ý kiến trước khi chia sẻ.",
       "privacyNote_text": "Video có tên dự án và các câu thật của dự án. Hỏi ý kiến trước khi chia sẻ.",
-      "privacyNote_audio": "Video có tên dự án và ảnh phổ của các đoạn âm thanh thật (không phát lại tiếng gốc). Hỏi ý kiến trước khi chia sẻ."
+      "privacyNote_audio": "Video có tên dự án và ảnh phổ của các đoạn âm thanh thật (không phát lại tiếng gốc). Hỏi ý kiến trước khi chia sẻ.",
+      "privacyNote_pose": "Video có tên dự án và khung xương của các tư thế thật (không có ảnh). Hỏi ý kiến trước khi chia sẻ."
     },
     "options": {
       "format": "Định dạng",
@@ -3215,7 +3227,11 @@
         "sample_audio": "Một vài đoạn âm thanh",
         "vector_audio": "Âm thanh thành dãy số",
         "importance_audio": "Dải tần quan trọng nhất",
-        "prediction_audio": "Thử với âm thanh mới"
+        "prediction_audio": "Thử với âm thanh mới",
+        "sample_pose": "Một vài tư thế",
+        "vector_pose": "Tư thế thành dãy số",
+        "importance_pose": "Khớp quan trọng nhất",
+        "prediction_pose": "Thử với tư thế mới"
       },
       "title": {
         "intro": "Dự án {{name}} dạy máy phân biệt {{count}} lớp: {{classes}}.",
@@ -3223,7 +3239,8 @@
         "introRegression": "Dự án {{name}} dạy máy đọc bảng số để dự đoán {{target}}.",
         "goal": "Video này kể lại máy đã học từ chính dữ liệu của dự án như thế nào.",
         "intro_text": "Dự án {{name}} dạy máy đọc câu để phân biệt {{count}} lớp: {{classes}}.",
-        "intro_audio": "Dự án {{name}} dạy máy nghe để phân biệt {{count}} lớp âm thanh: {{classes}}."
+        "intro_audio": "Dự án {{name}} dạy máy nghe để phân biệt {{count}} lớp âm thanh: {{classes}}.",
+        "intro_pose": "Dự án {{name}} dạy máy nhìn khung xương để phân biệt {{count}} tư thế: {{classes}}."
       },
       "data": {
         "total": "Dự án có {{total}} {{unit}}: {{train}} {{unit}} để huấn luyện, {{test}} {{unit}} để kiểm tra.",
@@ -3239,7 +3256,9 @@
         "lead_text": "Đây là vài câu thật của dự án, mỗi câu có màu theo lớp của nó.",
         "target_text": "Mỗi câu đã được gắn lớp đúng để máy học theo.",
         "lead_audio": "Đây là vài đoạn âm thanh thật, vẽ thành ảnh phổ: ngang là thời gian, dọc là tần số từ trầm lên bổng, ô càng sáng âm càng to.",
-        "target_audio": "Mỗi đoạn âm thanh đã được gắn lớp đúng để máy học theo."
+        "target_audio": "Mỗi đoạn âm thanh đã được gắn lớp đúng để máy học theo.",
+        "lead_pose": "Đây là vài tư thế thật. Máy không giữ lại ảnh, chỉ giữ vị trí các khớp xương.",
+        "target_pose": "Mỗi tư thế đã được gắn lớp đúng để máy học theo."
       },
       "quality": {
         "lead": "Trước khi học, trợ lý soát dữ liệu xem có vấn đề gì không.",
@@ -3260,7 +3279,10 @@
         "caption": "Một mẫu của lớp {{name}}",
         "caption_audio": "Một đoạn âm thanh của lớp {{name}}",
         "lead_audio": "Máy không nghe như chúng ta: mỗi đoạn âm thanh một giây thành {{total}} con số.",
-        "how_audio": "Máy chia âm thanh thành 40 dải tần, từ trầm lên bổng, và 4 đoạn thời gian. Mỗi con số là độ to trung bình của một dải trong một đoạn."
+        "how_audio": "Máy chia âm thanh thành 40 dải tần, từ trầm lên bổng, và 4 đoạn thời gian. Mỗi con số là độ to trung bình của một dải trong một đoạn.",
+        "caption_pose": "Một tư thế của lớp {{name}}",
+        "lead_pose": "Máy không nhìn như chúng ta: mỗi tư thế thành {{total}} con số, hai số cho mỗi khớp.",
+        "how_pose": "Mỗi khớp có vị trí ngang và dọc, đo từ giữa hông (hoặc cổ tay), lấy chiều dài thân (hoặc lòng bàn tay) làm đơn vị. Nhờ vậy đứng gần hay xa máy ảnh cũng cho cùng các con số."
       },
       "trials": {
         "setup": "Ở lần huấn luyện thứ {{number}}, máy học bằng {{model}}.",
@@ -3310,7 +3332,8 @@
         "leadRegression": "Bây giờ dùng mô hình với một {{unit}} nó chưa từng học, để dự đoán {{target}}.",
         "value": "Máy dự đoán {{predicted}}, còn {{target}} thật là {{actual}}.",
         "caption": "Một mẫu máy chưa từng gặp",
-        "caption_audio": "Một đoạn âm thanh máy chưa từng nghe"
+        "caption_audio": "Một đoạn âm thanh máy chưa từng nghe",
+        "caption_pose": "Một tư thế máy chưa từng thấy"
       },
       "limits": {
         "closedSet": "Mô hình chỉ biết {{count}} lớp này. Gặp mẫu khác hẳn, nó vẫn chọn một trong các lớp đó.",
@@ -3331,7 +3354,9 @@
         "harder_text": "Bước tiếp theo: viết thêm câu mới, câu dài, câu ngắn, cách nói khác, rồi so sánh điểm.",
         "harder_audio": "Bước tiếp theo: thu thêm âm thanh ở nơi ồn hơn, với giọng người khác, rồi so sánh điểm.",
         "question_text": "Câu hỏi cho cả lớp: khi dùng thật, mô hình sẽ gặp những câu nào nó chưa từng thấy?",
-        "question_audio": "Câu hỏi cho cả lớp: khi dùng thật, mô hình sẽ nghe thấy những âm thanh nào nó chưa từng nghe?"
+        "question_audio": "Câu hỏi cho cả lớp: khi dùng thật, mô hình sẽ nghe thấy những âm thanh nào nó chưa từng nghe?",
+        "harder_pose": "Bước tiếp theo: thêm tư thế của bạn khác, đứng ở góc khác, rồi so sánh điểm.",
+        "question_pose": "Câu hỏi cho cả lớp: khi dùng thật, mô hình sẽ gặp những tư thế nào nó chưa từng thấy?"
       },
       "notes": {
         "lead": "Ghi chép của học sinh ở bước này: {{text}}"
@@ -3352,7 +3377,12 @@
       },
       "rowCaption": "Dòng {{row}}",
       "audioCell": "{{hz}} Hz, đoạn {{part}}",
-      "audioBand": "dải quanh {{hz}} Hz"
+      "audioBand": "dải quanh {{hz}} Hz",
+      "poseCell": "{{joint}}, {{axis}}",
+      "poseAxis": {
+        "x": "ngang",
+        "y": "dọc"
+      }
     }
   },
   "stepIntro": {

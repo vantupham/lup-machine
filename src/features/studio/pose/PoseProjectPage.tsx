@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import type { TFunction } from 'i18next';
 import { ModelCardLink } from '@/features/model-card/ModelCardLink';
 import { NotebookProvider } from '@/features/notebook/NotebookContext';
 import { NotebookPrintLink } from '@/features/notebook/NotebookPrintLink';
@@ -25,6 +26,8 @@ import { useVectorModel } from '../quick/useVectorModel';
 import { usePoseData } from './usePoseData';
 import { PoseQuickWorkspace } from './quick/PoseQuickWorkspace';
 import { TermText } from '@/ui/term/TermText';
+import { VectorLectureButton } from '@/features/lecture/trial/VectorLectureButton';
+import { poseDescriber } from '@/features/lecture/trial/pose-describer';
 
 /** Id tiêu đề 6 bước trên trang, cho thanh các bước. */
 const STEP_TARGETS = studioStepTargets('pose');
@@ -72,6 +75,8 @@ export function PoseProjectPage({ projectId }: { readonly projectId: string }) {
         }
       : null;
   const lab = useVectorModel(projectId, trialBase, data, dataKey);
+  const problems = useMemo(() => issues.map((issue) => t(`pose.quality.${issue.kind}`, issue)), [issues, t]);
+  const describePose = useCallback((tr: TFunction) => poseDescriber(tr, kind), [kind]);
   useModeSwitch();
 
   if (state.status === 'loading') return <p className="text-muted">{t('tabular.loading')}</p>;
@@ -94,6 +99,7 @@ export function PoseProjectPage({ projectId }: { readonly projectId: string }) {
         <div className="flex flex-wrap gap-2">
           <ModelCardLink projectId={projectId} />
           <NotebookPrintLink projectId={projectId} />
+          {data && <VectorLectureButton projectId={projectId} projectName={state.project.name} data={data} lab={lab} problems={problems} describe={describePose} />}
         </div>
         <p className="max-w-3xl text-muted"><TermText text={t('pose.lead')} /></p>
       </header>
