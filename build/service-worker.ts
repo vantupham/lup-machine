@@ -21,7 +21,7 @@ const SOCIAL_ONLY_PREFIX = 'og/';
 /** Bộ ảnh mẫu (vài MB) không lưu sẵn cho mọi người: chỉ lưu khi có người dùng tới lần đầu. */
 const ON_DEMAND_PREFIX = 'datasets/';
 /**
- * Tệp rất lớn chỉ một số người dùng tới (giọng máy ~18 MB, onnxruntime WASM ~15 MB): không lưu sẵn, lưu khi dùng
+ * Tệp rất lớn chỉ một số người dùng tới (giọng máy ~26 MB, onnxruntime WASM ~15 MB): không lưu sẵn, lưu khi dùng
  * lần đầu vào một cache RIÊNG giữ qua các lần cập nhật — nếu nằm trong cache theo phiên bản thì mỗi lần
  * phát hành mới mọi người lại phải tải lại. Khi kích hoạt bản mới, tệp không còn dùng (đổi tên) bị dọn.
  */

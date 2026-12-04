@@ -1,7 +1,7 @@
 import type { DownloadProgress } from '@/core/tts/speech-protocol';
 
 /**
- * Tải một tệp lớn (mô hình giọng ~18 MB) và báo tiến độ theo từng phần nhận được.
+ * Tải một tệp lớn (mô hình giọng ~26 MB) và báo tiến độ theo từng phần nhận được.
  * Service worker lưu lại tệp sau lần tải đầu (thư mục tts/ là loại "tải khi cần"), nên lần sau đọc từ máy.
  */
 export async function fetchWithProgress(
@@ -29,7 +29,7 @@ const INITIAL_BUFFER_BYTES = 1 << 20;
 
 /**
  * Ghi thẳng vào một bộ đệm cấp sẵn theo cỡ dự kiến (không giữ từng phần rồi ghép lại):
- * với mô hình 18 MB, bộ nhớ đỉnh lúc tải ~1 bản thay vì ~2 bản — đáng kể trên máy yếu.
+ * với mô hình 26 MB, bộ nhớ đỉnh lúc tải ~1 bản thay vì ~2 bản — đáng kể trên máy yếu.
  */
 async function readAll(
   reader: ReadableStreamDefaultReader<Uint8Array>,

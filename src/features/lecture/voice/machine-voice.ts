@@ -34,7 +34,7 @@ function segmentsOf(scene: LectureScene): MachineSegment[] {
   return segments;
 }
 
-/** Giọng máy hiện chỉ có tiếng Việt (giọng Piper vais1000). */
+/** Giọng máy hiện chỉ có tiếng Việt (giọng Piper VPBank, 5 người đọc). */
 export function canUseMachineVoice(language: string): boolean {
   return language.toLowerCase().startsWith('vi');
 }
@@ -70,14 +70,16 @@ export function withDialogue(script: LectureScript, recorded: ReadonlySet<string
   return { ...script, scenes };
 }
 
-/** Ghi công giọng máy (yêu cầu của CC BY): dữ liệu giọng, giọng gốc để tinh chỉnh, và bản giọng Piper. */
+/**
+ * Ghi công giọng máy: giọng Piper của VPBank (MIT) và hai mô hình đã đọc ra dữ liệu học của nó
+ * (OmniVoice, VoxCPM2, Apache-2.0). Ghi rõ thay đổi của LUP Machine: lượng tử hóa, nâng cao độ khi dùng kiểu trẻ em.
+ */
 export function voiceCredits(t: TFunction, style: VoiceStyle = 'adult'): ImageCredit[] {
-  const ccBy = { license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' };
+  const apache = { license: 'Apache-2.0', licenseUrl: 'https://www.apache.org/licenses/LICENSE-2.0' };
   return [
-    { author: t('lecture.voice.machineCreditData'), source: 'ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus', ...ccBy },
-    { author: t('lecture.voice.machineCreditBase'), source: 'openslr.org/109', ...ccBy },
-    // Kiểu trẻ em là giọng đã đổi cao độ: CC BY yêu cầu ghi rõ thay đổi.
-    { author: t(style !== 'adult' ? 'lecture.voice.machineCreditModelChild' : 'lecture.voice.machineCreditModel'), source: 'huggingface.co/rhasspy/piper-voices', license: 'MIT', licenseUrl: 'https://opensource.org/license/mit' },
+    { author: t(style !== 'adult' ? 'lecture.voice.machineCreditModelChild' : 'lecture.voice.machineCreditModel'), source: 'huggingface.co/CakeByVPBank/piper-pgl-v4-vi_VN-version39_epoch39', license: 'MIT', licenseUrl: 'https://opensource.org/license/mit' },
+    { author: t('lecture.voice.machineCreditOmniVoice'), source: 'github.com/k2-fsa/OmniVoice', ...apache },
+    { author: t('lecture.voice.machineCreditVoxCpm'), source: 'github.com/OpenBMB/VoxCPM', ...apache },
   ];
 }
 

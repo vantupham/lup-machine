@@ -155,7 +155,7 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   await page.getByRole('button', { name: 'Video bài giảng' }).click();
   await expect(dialog.getByText(/^Đã thu 1\/\d+ cảnh\./)).toBeVisible({ timeout: 20_000 });
 
-  // Giọng máy (Piper vais1000 chạy offline trong trình duyệt) đọc các cảnh chưa thu; cảnh đã thu giữ giọng thu.
+  // Giọng máy (Piper VPBank chạy offline trong trình duyệt) đọc các cảnh chưa thu; cảnh đã thu giữ giọng thu.
   await dialog.locator('label', { has: page.getByRole('radio', { name: 'Giọng máy' }) }).click();
   const mixedNote = dialog.getByText(/^Video có giọng đã thu ở 1 cảnh và giọng máy ở (\d+) cảnh\.$/);
   await expect(mixedNote).toBeVisible({ timeout: 240_000 });
@@ -176,9 +176,12 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   expect(await machineAudio!.computeDuration()).toBeGreaterThan(machineSeconds * 0.8);
   console.warn(`[video giọng máy] ${machineSeconds.toFixed(2)} s, ${machineScenes} cảnh giọng máy, âm thanh ${machineAudio?.codec}`);
   machineVideo.dispose();
-  // Kiểu trẻ em: cùng giọng máy, đọc chậm rồi phát nhanh để giọng cao hơn; đọc lại các cảnh rồi xuất.
+  // Kiểu trẻ em, đổi người đọc sang Quang Huy (giọng nam): đọc chậm rồi phát nhanh để giọng cao hơn; đọc lại các cảnh rồi xuất.
   await dialog.locator('label', { has: page.getByRole('checkbox', { name: /Hỏi–đáp/ }) }).click();
   await expect(dialog.getByText('Sao máy lại đoán sai vậy ạ?')).toHaveCount(0);
+  await expect(dialog.getByRole('radio', { name: 'Ngọc Lan' })).toBeChecked();
+  await dialog.locator('label', { has: page.getByRole('radio', { name: 'Quang Huy' }) }).click();
+  await expect(dialog.getByRole('radio', { name: 'Quang Huy' })).toBeChecked();
   await dialog.locator('label', { has: page.getByRole('radio', { name: 'Trẻ em' }) }).click();
   await expect(dialog.getByText(/^Giọng máy đang đọc cảnh \d+\/\d+…$/)).toBeVisible({ timeout: 30_000 });
   await expect(mixedNote).toBeVisible({ timeout: 240_000 });

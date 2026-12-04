@@ -13,6 +13,7 @@ function props(over: Partial<LectureOptionsProps> = {}): LectureOptionsProps {
     canMachine: true,
     dialogue: true, onDialogue: vi.fn(),
     machineStyle: 'adult', onMachineStyle: vi.fn(),
+    machineVoice: 'ngoc-lan', onMachineVoice: vi.fn(),
     burnSubtitles: true, onBurnSubtitles: vi.fn(),
     withMusic: false, onMusic: vi.fn(),
     includeStudentWriting: false, onStudentWriting: vi.fn(),
@@ -33,6 +34,7 @@ describe('LectureOptions', () => {
     expect(screen.getByRole('checkbox', { name: 'Nhạc nền' })).not.toBeChecked();
     expect(screen.queryByRole('checkbox', { name: 'Hỏi–đáp' })).not.toBeInTheDocument();
     expect(screen.queryByText(/Giọng máy chạy trên máy này/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Người đọc' })).not.toBeInTheDocument();
   });
 
   test('bấm vào nút (nhãn) thì báo lựa chọn mới', async () => {
@@ -78,6 +80,20 @@ describe('LectureOptions', () => {
     render(<LectureOptions {...props({ format: 'short', voiceMode: 'machine' })} />);
     expect(screen.queryByRole('checkbox', { name: 'Hỏi–đáp' })).not.toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Kiểu giọng' })).toBeInTheDocument();
+  });
+
+  test('giọng máy: chọn 1 trong 5 người đọc, kể cả khi hỏi–đáp và ở bản ngắn', async () => {
+    const user = userEvent.setup();
+    const p = props({ voiceMode: 'machine' });
+    const { rerender } = render(<LectureOptions {...p} />);
+    const group = screen.getByRole('group', { name: 'Người đọc' });
+    expect(Array.from(group.querySelectorAll('input[type=radio]'), (r) => r.getAttribute('value'))).toEqual(['ngoc-lan', 'minh-anh', 'quang-huy', 'thu-ha', 'yen-nhi']);
+    expect(screen.getByRole('radio', { name: 'Ngọc Lan' })).toBeChecked();
+    expect(screen.getByText('Quang Huy').closest('label')).toHaveAttribute('title', 'Giọng nam miền Bắc');
+    await user.click(screen.getByText('Quang Huy'));
+    expect(p.onMachineVoice).toHaveBeenCalledWith('quang-huy');
+    rerender(<LectureOptions {...p} format="short" />);
+    expect(screen.getByRole('group', { name: 'Người đọc' })).toBeInTheDocument();
   });
 
   test('không dùng được giọng máy: ẩn nút, báo chỉ đọc tiếng Việt', () => {

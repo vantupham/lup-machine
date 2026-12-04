@@ -15,6 +15,7 @@ import { frameLayout, type Resolution } from './render/frame-layout';
 import { buildShortLecture } from './build-short-script';
 import { CHECKLIST, ShareTools, type ChecklistItem } from './share/ShareTools';
 import { lectureFileStem } from './export/export-plan';
+import { DEFAULT_MACHINE_VOICE, type MachineVoiceId } from '@/core/tts/machine-voices';
 import type { VoiceStyle } from '@/core/tts/voice-style';
 import { canUseMachineVoice, type VoiceMode } from './voice/machine-voice';
 import { MachineVoiceStatus } from './voice/MachineVoiceStatus';
@@ -72,11 +73,12 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
   const lecture = useImageLecture(projectId, projectName, classes, samples, { level: isShort ? 'explore' : level, includeStudentWriting: isShort ? false : includeStudentWriting });
   const baseScript = useMemo(() => (isShort ? buildShortLecture(lecture.script, t, i18n.language) : lecture.script), [isShort, lecture.script, t, i18n.language]);
   const [machineStyle, setMachineStyle] = useState<VoiceStyle>('adult');
+  const [machineVoice, setMachineVoice] = useState<MachineVoiceId>(DEFAULT_MACHINE_VOICE);
   const [dialogue, setDialogue] = useState(true);
   // Hỏi–đáp: bạn nhỏ hỏi bằng giọng kiểu trẻ em, lời giảng luôn giọng người lớn cho dễ phân biệt.
   // Bản ngắn không hỏi–đáp: lời đã cô đọng, thêm câu hỏi làm video dài ra và lệch ý.
   const isDialogue = dialogue && !isShort;
-  const voice = useLectureNarration(projectId, isShort ? 'short' : level, baseScript, aspect, voiceMode, isDialogue ? 'adult' : machineStyle, isDialogue, withMusic ? projectName : null);
+  const voice = useLectureNarration(projectId, isShort ? 'short' : level, baseScript, aspect, voiceMode, { style: isDialogue ? 'adult' : machineStyle, voice: machineVoice }, isDialogue, withMusic ? projectName : null);
   /** Kịch bản đã thêm ghi công giọng máy (nếu video dùng giọng máy). */
   const script = voice.script;
   const timeline = voice.timeline;
@@ -121,6 +123,8 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
           onDialogue={setDialogue}
           machineStyle={machineStyle}
           onMachineStyle={setMachineStyle}
+          machineVoice={machineVoice}
+          onMachineVoice={setMachineVoice}
           burnSubtitles={burnSubtitles}
           onBurnSubtitles={setBurnSubtitles}
           withMusic={withMusic}

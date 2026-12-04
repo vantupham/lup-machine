@@ -6,7 +6,7 @@ import * as ort from 'onnxruntime-web/wasm';
 import type { PortLike } from '@/core/ml/worker-protocol';
 import { serveSynthesizer } from '@/core/tts/speech-protocol';
 // Cấu hình giọng (6 KB) nằm trong mã: luôn khớp phiên bản với mã chuyển âm, không phải tải riêng.
-import voiceConfig from '@/core/tts/vi_VN-vais1000-medium.onnx.json';
+import voiceConfig from '@/core/tts/vi_VN-csa-voice-piper-v3-medium.onnx.json';
 import { fetchWithProgress } from './download';
 import { ORT_WASM_URL } from './ort-wasm';
 import { createPiperSynthesizer, parseVoiceConfig, type OrtLike } from './piper-voice';

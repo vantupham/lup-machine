@@ -1,28 +1,47 @@
 # Giọng máy tiếng Việt (tự lưu trữ)
 
 Giọng đọc lời giảng khi người dùng chọn "Giọng máy" trong bảng Video bài giảng. Không tải sẵn khi mở trang:
-chỉ tải lần đầu dùng giọng máy (~13 MB nén), sau đó lưu lại để chạy ngoại tuyến.
+chỉ tải lần đầu dùng giọng máy (~19 MB nén), sau đó lưu lại để chạy ngoại tuyến.
 Tạo lại bằng: `python scripts/build-tts-model.py`
 
-## vi_VN-vais1000-medium.int8-d3ad1611.onnx
+## vi_VN-csa-voice-piper-v3-medium.int8-b863e103.onnx
 
 Tên tệp mang 8 ký tự đầu mã băm SHA-256: đổi mô hình thì đổi tên, trình duyệt đã lưu bản cũ sẽ tải bản mới.
-Cấu hình giọng (`.onnx.json`, bảng âm vị → id) nằm trong mã: `src/core/tts/vi_VN-vais1000-medium.onnx.json`.
+Cấu hình giọng (`.onnx.json`, bảng âm vị → id, người đọc) nằm trong mã: `src/core/tts/vi_VN-csa-voice-piper-v3-medium.onnx.json`.
 
 | | |
 |---|---|
-| Kiến trúc | Piper (VITS), 1 giọng, 22 050 Hz, chất lượng *medium* |
-| Đầu vào | Dãy id âm vị (ký hiệu espeak-ng cho tiếng Việt), do `src/core/tts` tự chuyển từ chữ Việt |
-| Bản gốc | [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) `vi/vi_VN/vais1000/medium`, bản `670c4b3` — giấy phép **MIT** |
-| Dữ liệu huấn luyện | [VAIS-1000: Vietnamese Speech Synthesis Corpus](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus) — giấy phép **CC BY 4.0** |
-| Giọng gốc để tinh chỉnh | Piper `hifi_tts_92` (bộ dữ liệu Hi-Fi TTS, người đọc 92) — giấy phép **CC BY 4.0** |
-| Thay đổi so với bản gốc | Lượng tử hóa trọng số int8 (`onnxruntime.quantization.quantize_dynamic`, QUInt8, onnxruntime 1.24.2): 63,2 MB → 18,7 MB |
+| Kiến trúc | Piper (VITS, ~77 triệu tham số, Pre-LayerNorm + hàm Snake), 22 050 Hz, chất lượng *medium* |
+| Người đọc | 5 người đọc giọng Bắc (đầu vào `sid`): 0 Ngọc Lan (mặc định), 1 Minh Anh, 2 Quang Huy (nam), 3 Thu Hà, 4 Yến Nhi |
+| Đầu vào | Dãy id âm vị (ký hiệu espeak-ng cho tiếng Việt, cùng bảng id với các giọng Piper tiếng Việt khác), do `src/core/tts` tự chuyển từ chữ Việt |
+| Bản gốc | [CakeByVPBank/piper-pgl-v4-vi_VN-version39_epoch39](https://huggingface.co/CakeByVPBank/piper-pgl-v4-vi_VN-version39_epoch39) `vi_VN-csa-voice-piper-v3-medium.onnx`, bản `8ea5013` — giấy phép **MIT** (theo thẻ mô hình) |
+| Dữ liệu huấn luyện | 257 giờ giọng **tổng hợp** do hai mô hình nhân bản giọng đọc ra rồi kiểm lại bằng nhận dạng tiếng nói: [OmniVoice](https://github.com/k2-fsa/OmniVoice) (k2-fsa, **Apache-2.0**) và [VoxCPM2](https://github.com/OpenBMB/VoxCPM) (OpenBMB, **Apache-2.0**). Thẻ mô hình không nói giọng mẫu để nhân bản là của ai; giọng máy không mang tên hay giọng của người thật nào được công bố. |
+| Thay đổi so với bản gốc | Lượng tử hóa trọng số int8 (`onnxruntime.quantization.quantize_dynamic`, QUInt8, onnxruntime 1.24.2), **trừ bộ tạo sóng** (các nút `/dec/`, giữ fp32 vì lượng tử nó làm giọng rè rõ): 77,1 MB → 26,1 MB |
 
 **SHA-256**
 
 ```
-vi_VN-vais1000-medium.onnx (bản gốc)     0567643f67b8329a46b3f0b549befc58e1e7e21ef558677768068d23a41d8471
-vi_VN-vais1000-medium.int8-d3ad1611.onnx d3ad1611d04cd72e3ee8c6c891910281318facd08be5676c5435ea0f5ea1987d
+vi_VN-csa-voice-piper-v3-medium.onnx (bản gốc)     99424831c88afec929eba3aef83a1b3d92f261b0bdc771bc2458f7f1ba63b6d2
+vi_VN-csa-voice-piper-v3-medium.int8-b863e103.onnx b863e10333fb97ff7d23912e5a0c4a852f2fc750c0b584308e1ded44d871faa8
+```
+
+**Giấy phép MIT của mô hình gốc** (thẻ mô hình ghi `license: mit`, không kèm tệp LICENSE nên ghi chủ sở hữu theo tên kho):
+
+```
+Copyright (c) CakeByVPBank
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of
+the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
 ## Thư viện chạy mô hình

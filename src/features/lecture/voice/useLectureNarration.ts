@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DEFAULT_MACHINE_VOICE, type MachineVoiceId } from '@/core/tts/machine-voices';
 import type { VoiceStyle } from '@/core/tts/voice-style';
 import { getErrorMessage } from '@/ui/error-message';
 import type { LectureVoiceLevel } from '@/storage/repositories/lecture-voice-repository';
@@ -24,6 +25,13 @@ interface VoiceTarget extends RecordingTarget {
 type Mixed = { readonly timeline: LectureTimeline; readonly buffer: AudioBuffer | null } | { readonly timeline: LectureTimeline; readonly error: string };
 
 const NO_REQUESTS: readonly never[] = [];
+
+export interface MachineVoicing {
+  readonly style: VoiceStyle;
+  readonly voice: MachineVoiceId;
+}
+
+const DEFAULT_VOICING: MachineVoicing = { style: 'adult', voice: DEFAULT_MACHINE_VOICE };
 /** Nhãn con số bật lên ở khoảng 24% thời lượng cảnh (xem calloutPop): "ting" đúng lúc đó. */
 const CHIME_AT = 0.24;
 
@@ -38,7 +46,8 @@ export function useLectureNarration(
   baseScript: LectureScript | null,
   aspect: AspectRatio,
   mode: VoiceMode,
-  machineStyle: VoiceStyle = 'adult',
+  /** Người đọc và kiểu giọng của giọng máy (lời giảng; câu hỏi của bạn nhỏ luôn kiểu trẻ em, cùng người đọc). */
+  machine: MachineVoicing = DEFAULT_VOICING,
   /** Hỏi–đáp: bạn nhỏ hỏi (giọng máy kiểu trẻ em), lời giảng trả lời. Chỉ khi dùng giọng máy. */
   dialogue = false,
   /**
@@ -63,8 +72,9 @@ export function useLectureNarration(
     () => (mode === 'machine' && voicedScript && !voices.isLoading ? machineRequests(voicedScript, new Set(recorded.keys())) : NO_REQUESTS),
     [mode, voicedScript, voices.isLoading, recorded],
   );
-  const machine = useMachineVoices(requests, mode === 'machine', machineStyle);
-  const machineBuffers = useMemo(() => new Map([...machine.audio].map(([id, a]) => [id, toAudioBuffer(a.samples, a.sampleRate)])), [machine.audio]);
+  const { style: machineStyle, voice: machineVoice } = machine;
+  const machineVoices = useMachineVoices(requests, mode === 'machine', machineStyle, machineVoice);
+  const machineBuffers = useMemo(() => new Map([...machineVoices.audio].map(([id, a]) => [id, toAudioBuffer(a.samples, a.sampleRate)])), [machineVoices.audio]);
   /** Giọng dùng cho từng cảnh: bản thu luôn được ưu tiên, giọng máy chỉ lấp cảnh còn trống. */
   const active = useMemo(() => {
     const byScene = new Map<string, AudioBuffer>(machineBuffers);
@@ -127,7 +137,7 @@ export function useLectureNarration(
   const voicedScenes = byIndex.size;
   /** Đang tải bản thu, đang tạo giọng máy hoặc đang trộn: tạm chưa xuất (tránh xuất nhầm video thiếu lời). */
   const isPreparing =
-    (mode !== 'none' && (voices.isLoading || machine.isPreparing || (voicedScenes > 0 && current === null))) || (soundtrack !== null && current === null);
+    (mode !== 'none' && (voices.isLoading || machineVoices.isPreparing || (voicedScenes > 0 && current === null))) || (soundtrack !== null && current === null);
 
   return {
     voices: voices.voices,
@@ -144,7 +154,7 @@ export function useLectureNarration(
     voicedScenes: mixError ? 0 : voicedScenes,
     /** Cảnh đọc bằng giọng máy (theo id cảnh). */
     machineScenes: machineBuffers,
-    machineStatus: machine.status,
-    retryMachine: machine.retry,
+    machineStatus: machineVoices.status,
+    retryMachine: machineVoices.retry,
   };
 }

@@ -5,6 +5,7 @@
  */
 import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MACHINE_VOICES, type MachineVoiceId } from '@/core/tts/machine-voices';
 import type { VoiceStyle } from '@/core/tts/voice-style';
 import { Baby, Bot, Captions, Clapperboard, Compass, GraduationCap, MessagesSquare, Mic, Monitor, Music, NotebookPen, Presentation, Smartphone, User, VolumeX } from '@/ui/icons';
 import type { AspectRatio, LectureLevel } from './lecture-script';
@@ -72,6 +73,8 @@ export interface LectureOptionsProps {
   readonly onDialogue: (v: boolean) => void;
   readonly machineStyle: VoiceStyle;
   readonly onMachineStyle: (v: VoiceStyle) => void;
+  readonly machineVoice: MachineVoiceId;
+  readonly onMachineVoice: (v: MachineVoiceId) => void;
   readonly burnSubtitles: boolean;
   readonly onBurnSubtitles: (v: boolean) => void;
   readonly withMusic: boolean;
@@ -122,6 +125,13 @@ function VoiceRows(p: LectureOptionsProps) {
         { value: 'recorded', label: k('voiceRecorded'), icon: Mic, hint: k('voiceRecordedHint') },
         ...(p.canMachine ? [{ value: 'machine' as const, label: k('voiceMachine'), icon: Bot, hint: k('voiceMachineHint') }] : []),
       ]} />
+      {isMachine && (
+        <Segmented legend={k('narrator')} name="lecture-narrator" value={p.machineVoice} onChange={p.onMachineVoice} options={MACHINE_VOICES.map((v) => ({
+          value: v.id,
+          label: v.name,
+          hint: k(v.gender === 'male' ? 'narratorMale' : 'narratorFemale'),
+        }))} />
+      )}
       {isMachine && (
         <div className="flex flex-wrap items-center gap-2 sm:pl-[6.5rem]">
           {p.format !== 'short' && <Toggle checked={p.dialogue} onChange={p.onDialogue} icon={MessagesSquare} label={k('dialogue')} hint={k('dialogueHint')} />}
