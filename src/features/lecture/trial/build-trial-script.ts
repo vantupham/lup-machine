@@ -217,7 +217,7 @@ function importanceScene(ctx: Ctx): LectureScene | null {
     [
       line(ctx, 'importance.top', { name: first.label }),
       items[1] && line(ctx, 'importance.next', { name: items[1].label }),
-      input.level === 'expert' ? line(ctx, input.importance.method === 'tree' ? 'importance.howTree' : 'importance.howWeights') : line(ctx, 'importance.plain'),
+      input.level === 'expert' ? line(ctx, input.importance.method === 'tree' ? 'importance.howTree' : input.importance.method === 'words' ? 'importance.howWords' : 'importance.howWeights') : line(ctx, 'importance.plain'),
     ],
     { kind: 'importance', items },
   );

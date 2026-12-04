@@ -2871,7 +2871,11 @@
       "scoreR2Train": "On data it studied, its {{rsq}} score is {{train}}.",
       "useRight": "With one of the new {{unit}}, it predicts {{predicted}}. Correct.",
       "useWrong": "With one of the new {{unit}}, it predicts {{predicted}}, but it is really {{actual}}.",
-      "useValue": "With one of the new {{unit}}, it predicts {{predicted}}, and the real value is {{actual}}."
+      "useValue": "With one of the new {{unit}}, it predicts {{predicted}}, and the real value is {{actual}}.",
+      "learn_text": "We taught it with {{train}} sentences and kept {{test}} sentences for a test.",
+      "learnNoTest_text": "We taught it with {{train}} sentences.",
+      "score_text": "On sentences it studied: {{train}} right. On new sentences: only {{test}}.",
+      "scoreTrain_text": "On sentences it studied: {{train}} right."
     },
     "share": {
       "title": "Posting on social media",
@@ -2899,7 +2903,8 @@
       "chapterEnd": "Summary",
       "postTitleRegression": "{{name}}: can a computer learn to predict {{classes}}?",
       "postBody_tabular": "Made with LUP Machine: teach a computer to learn from a table right in the browser and watch every step.",
-      "changesVoice": "Changes from the original: the machine voice is a quantised Piper model (pitched up when using the child style)."
+      "changesVoice": "Changes from the original: the machine voice is a quantised Piper model (pitched up when using the child style).",
+      "postBody_text": "Made with LUP Machine: teach a computer to understand sentences right in the browser and watch every step."
     },
     "canvas": {
       "brand": "LUP Machine lecture video",
@@ -2999,7 +3004,13 @@
       "harder_tabular": "Add new rows, or change the columns and compare scores.",
       "question_tabular": "In real use, what cases will the model meet that it has never seen?",
       "unknownImage_tabular": "A very different case",
-      "coverTagline_tabular": "Lecture video: teaching a computer from a table"
+      "coverTagline_tabular": "Lecture video: teaching a computer from a table",
+      "summaryLabel_text": "of test sentences correct",
+      "summaryTrainLabel_text": "of training sentences correct",
+      "harder_text": "Write more sentences phrased differently and compare scores.",
+      "question_text": "In real use, what sentences will the model meet that it has never seen?",
+      "unknownImage_text": "A very different sentence",
+      "coverTagline_text": "Lecture video: teaching a computer to understand sentences"
     },
     "panel": {
       "open": "Lecture video",
@@ -3032,7 +3043,8 @@
       "voicedNote": "The video uses recorded voice in {{done}}/{{total}} scenes. Other scenes have subtitles only.",
       "mixedNote": "The video uses recorded voice in {{recorded}} scenes and the computer voice in {{machine}} scenes.",
       "shortNote": "Short: vertical, Full HD, big word-by-word captions, the most interesting moments of the project.",
-      "privacyNote_tabular": "The video shows the project name and real data from the table. Ask before sharing."
+      "privacyNote_tabular": "The video shows the project name and real data from the table. Ask before sharing.",
+      "privacyNote_text": "The video shows the project name and real sentences from the project. Ask before sharing."
     },
     "options": {
       "format": "Format",
@@ -3183,13 +3195,18 @@
         "notes-3": "Notes, step 3",
         "notes-4": "Notes, step 4",
         "notes-5": "Notes, step 5",
-        "notes-6": "Notes, step 6"
+        "notes-6": "Notes, step 6",
+        "sample_text": "A few real sentences",
+        "vector_text": "A sentence becomes numbers",
+        "importance_text": "Words that lean to each class",
+        "prediction_text": "Trying a new sentence"
       },
       "title": {
         "intro": "The project {{name}} teaches a computer to tell {{count}} classes apart: {{classes}}.",
         "intro_tabular": "The project {{name}} teaches a computer to read a table and tell {{count}} classes apart: {{classes}}.",
         "introRegression": "The project {{name}} teaches a computer to read a table and predict {{target}}.",
-        "goal": "This video shows how the computer learned from the project's own data."
+        "goal": "This video shows how the computer learned from the project's own data.",
+        "intro_text": "The project {{name}} teaches a computer to read sentences and tell {{count}} classes apart: {{classes}}."
       },
       "data": {
         "total": "The project has {{total}} {{unit}}: {{train}} for training and {{test}} for testing.",
@@ -3201,7 +3218,9 @@
         "lead": "Here are a few real samples from the project.",
         "lead_tabular": "Each row is one sample. The computer sees {{count}} columns: {{features}}.",
         "target": "Every sample has a correct answer for the computer to learn from.",
-        "target_tabular": "The column {{target}} is the answer it must learn to predict."
+        "target_tabular": "The column {{target}} is the answer it must learn to predict.",
+        "lead_text": "Here are a few real sentences from the project, coloured by their class.",
+        "target_text": "Every sentence is labelled with its correct class for the computer to learn from."
       },
       "quality": {
         "lead": "Before learning, the data assistant looks for problems.",
@@ -3216,7 +3235,9 @@
         "lead": "The computer doesn't understand {{unit}} the way we do: each one becomes {{total}} numbers.",
         "lead_tabular": "The computer doesn't read a table the way we do: each row becomes {{total}} numbers.",
         "how": "Every sample is measured as numbers in the same order, so they can be compared.",
-        "how_tabular": "Text columns become 0/1 columns. Number columns are standardised: minus the mean, divided by the standard deviation."
+        "how_tabular": "Text columns become 0/1 columns. Number columns are standardised: minus the mean, divided by the standard deviation.",
+        "lead_text": "The computer doesn't read a sentence the way we do: it counts words, so each sentence becomes {{total}} numbers.",
+        "how_text": "This is a bag of words: it only counts how often each word appears, ignoring word order."
       },
       "trials": {
         "setup": "In training run {{number}}, the computer learned with {{model}}.",
@@ -3254,7 +3275,9 @@
         "next": "Next comes {{name}}.",
         "howWeights": "Each bar shows the size of the weight given to that feature, after putting columns on the same scale.",
         "howTree": "Each bar shows how much the decision tree uses that column to split the data more cleanly.",
-        "plain": "The longer the bar, the more it affects the answer."
+        "plain": "The longer the bar, the more it affects the answer.",
+        "top_text": "The word that leans most clearly is {{name}}.",
+        "howWords": "Each bar shows how strongly that word pulls a sentence towards one class compared with the others."
       },
       "prediction": {
         "lead": "Now let's use the model on {{unit}} it never studied: a {{actual}} example.",
@@ -3279,7 +3302,8 @@
         "improve": "To do better, add more varied {{actual}} {{unit}} and check whether it still confuses them with {{predicted}}.",
         "harder": "Next step: try new data that differs from what it learned.",
         "harder_tabular": "Next step: add new rows, or remove and add columns and compare the scores.",
-        "question": "A question for the class: in real use, what cases will the model meet that it has never seen?"
+        "question": "A question for the class: in real use, what cases will the model meet that it has never seen?",
+        "harder_text": "Next step: write new sentences, long and short, phrased differently, and compare the scores."
       },
       "notes": {
         "lead": "Student's notes for this step: {{text}}"
@@ -3289,12 +3313,14 @@
         "tree": "a decision tree",
         "knn": "k nearest neighbours",
         "linear": "linear regression",
-        "knn-regression": "k nearest neighbours"
+        "knn-regression": "k nearest neighbours",
+        "naive-bayes": "Naive Bayes"
       },
       "settings": {
         "c": "C = {{value}}",
         "k": "k = {{value}}",
-        "maxDepth": "max depth {{value}}"
+        "maxDepth": "max depth {{value}}",
+        "alpha": "alpha = {{value}}"
       },
       "rowCaption": "Row {{row}}"
     }

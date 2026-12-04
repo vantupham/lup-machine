@@ -95,7 +95,9 @@ export type LectureSubject = 'audio' | 'pose' | 'text' | 'tabular';
 /** Một mẫu thật ở cảnh Bước 1 của dự án không phải ảnh. */
 export type SampleShow =
   /** Vài dòng đầu của bảng: tên cột (cột cuối là cột đáp án) và giá trị đã đổi thành chữ. */
-  { readonly type: 'table'; readonly columns: readonly string[]; readonly rows: readonly (readonly string[])[] };
+  | { readonly type: 'table'; readonly columns: readonly string[]; readonly rows: readonly (readonly string[])[] }
+  /** Vài câu thật, mỗi câu kèm lớp của nó. */
+  | { readonly type: 'text'; readonly items: readonly { readonly classIndex: number; readonly text: string }[]; readonly classNames: readonly string[] };
 
 /** Một ô của dãy số biểu diễn một mẫu: tên, giá trị gốc (nếu có) và con số máy dùng. */
 export interface VectorCell {
