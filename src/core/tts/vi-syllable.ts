@@ -1,5 +1,5 @@
 /**
- * Chuyển một âm tiết tiếng Việt thành chuỗi âm vị theo đúng cách giọng Piper `vi_VN-vais1000` đã học
+ * Chuyển một âm tiết tiếng Việt thành chuỗi âm vị theo đúng cách espeak-ng (giọng `vi`) mà các giọng Piper tiếng Việt đã học
  * (ký hiệu của espeak-ng cho tiếng Việt). Viết lại bằng quy tắc chính tả, không dùng espeak-ng (GPL-3.0):
  * đúng sai được kiểm bằng dữ liệu tham chiếu sinh từ espeak-ng (tests/fixtures/espeak-vi-reference.json).
  *

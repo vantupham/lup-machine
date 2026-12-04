@@ -107,6 +107,22 @@ describe('useMachineVoices', () => {
     expect(synth.speak).toHaveBeenCalledTimes(2);
   });
 
+  test('đổi người đọc: đọc lại bằng người đọc mới, quay về người cũ thì dùng lại âm thanh đã lưu', async () => {
+    const synth = fakeSynth();
+    loader.loadSynthesizer.mockResolvedValue(synth);
+    const reqs = requests('a');
+    type Voice = 'ngoc-lan' | 'quang-huy';
+    const { result, rerender } = renderHook(({ voice }) => useMachineVoices(reqs, true, 'adult', voice), { initialProps: { voice: 'ngoc-lan' as Voice } });
+    await waitFor(() => expect(result.current.audio.size).toBe(1));
+    rerender({ voice: 'quang-huy' });
+    expect(result.current.isPreparing).toBe(true);
+    await waitFor(() => expect(result.current.audio.size).toBe(1));
+    expect(synth.speak.mock.calls.map(([, , voice]) => voice)).toEqual(['ngoc-lan', 'quang-huy']);
+    rerender({ voice: 'ngoc-lan' });
+    expect(result.current.audio.size).toBe(1);
+    expect(synth.speak).toHaveBeenCalledTimes(2);
+  });
+
   test('hỏi–đáp: câu hỏi của bạn nhỏ đọc giọng kiểu trẻ em, lời giảng giọng đã chọn; ghép thành một cảnh có khoảng lặng', async () => {
     const synth = fakeSynth();
     loader.loadSynthesizer.mockResolvedValue(synth);

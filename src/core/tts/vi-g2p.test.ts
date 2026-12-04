@@ -1,5 +1,5 @@
 import reference from '../../../tests/fixtures/espeak-vi-reference.json';
-import voice from './vi_VN-vais1000-medium.onnx.json';
+import voice from './vi_VN-csa-voice-piper-v3-medium.onnx.json';
 import { type PhonemeIdMap, sentenceToIds } from './piper-ids';
 import { phonemizeVi } from './vi-g2p';
 import { respellWord } from './vi-respell';
@@ -100,4 +100,9 @@ describe('sentenceToIds: âm vị → đầu vào mô hình Piper', () => {
     expect(sentenceToIds('a☃', { '^': [1], '_': [0], $: [2], a: [14] })).toEqual([1, 0, 14, 0, 2]);
     expect(() => sentenceToIds('a', { a: [14] })).toThrow('thiếu ký hiệu');
   });
+});
+
+test('mọi ký hiệu âm vị của mọi câu lời giảng đều có trong bảng của giọng (không bị bỏ qua khi đọc)', () => {
+  const symbols = new Set(SENTENCES.flatMap(([text]) => phonemizeVi(text)).flatMap((s) => Array.from(s)));
+  expect([...symbols].filter((s) => !Object.hasOwn(ID_MAP, s))).toEqual([]);
 });

@@ -39,6 +39,16 @@ describe('giao thức giọng máy qua Web Worker', () => {
     await vi.waitFor(() => expect(styles).toEqual(['child', 'adult', 'adult']));
   });
 
+  test('người đọc đi qua worker; mặc định Ngọc Lan, mã lạ cũng đọc bằng Ngọc Lan', async () => {
+    const voices: unknown[] = [];
+    const { connect, ui } = setup(async () => fakeSynth({ speak: async (_text, _style, voice) => (voices.push(voice), new Float32Array(1)) }));
+    const synth = await connect();
+    await synth.speak('a', 'adult', 'quang-huy');
+    await synth.speak('a');
+    ui.postMessage({ id: 98, kind: 'speak', text: 'a', style: 'adult', voice: 'constructor' });
+    await vi.waitFor(() => expect(voices).toEqual(['quang-huy', 'ngoc-lan', 'ngoc-lan']));
+  });
+
   test('âm thanh được chuyển giao (không sao chép) từ worker', async () => {
     const samples = new Float32Array(4);
     const { connect } = setup(async () => fakeSynth({ speak: async () => samples }));

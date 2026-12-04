@@ -1,7 +1,7 @@
 import { parseSyllable } from './vi-syllable';
 
 /**
- * Viết lại từ nước ngoài bằng chữ Việt trước khi chuyển âm. Giọng vais1000 chỉ học giọng đọc tiếng Việt,
+ * Viết lại từ nước ngoài bằng chữ Việt trước khi chuyển âm. Giọng máy chỉ học giọng đọc tiếng Việt,
  * nên âm tiếng Anh (ɪ, ʌ, əʊ…) đọc không rõ; đọc "pích xeo" thay cho "pixel" nghe tự nhiên hơn với học sinh.
  * Khóa viết thường. Từ không có ở đây và không phải âm tiết tiếng Việt thì đánh vần từng chữ cái.
  */

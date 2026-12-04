@@ -3,7 +3,10 @@
  * (tiếng Việt mỗi âm tiết cách nhau một dấu cách), rồi xuất SRT / WebVTT.
  */
 
-/** Tốc độ đọc đo được với giọng Piper vais1000 (docs/ke-hoach/Video-bai-giang-spike.md). */
+/**
+ * Tốc độ đọc đo được với giọng Piper vais1000 (docs/ke-hoach/Video-bai-giang-spike.md); giọng mặc định hiện tại
+ * (VPBank, Ngọc Lan) đọc cùng đoạn mẫu gần như bằng (12,1 s so với 12,3 s). Chỉ dùng để ước lượng khi cảnh chưa có giọng.
+ */
 export const SPEECH_SYLLABLES_PER_SECOND = 4.6;
 
 export interface Cue {

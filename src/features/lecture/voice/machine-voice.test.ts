@@ -68,17 +68,19 @@ describe('withDialogue: hỏi–đáp', () => {
 describe('addVoiceCredits', () => {
   const credits = voiceCredits(vi);
 
-  test('ghi công đủ dữ liệu VAIS-1000, giọng gốc Hi-Fi TTS (CC BY 4.0) và giọng Piper (MIT)', () => {
-    expect(credits.map((c) => c.license)).toEqual(['CC BY 4.0', 'CC BY 4.0', 'MIT']);
-    expect(credits[0]?.author).toContain('VAIS-1000');
-    expect(credits[1]?.author).toContain('Hi-Fi TTS');
+  test('ghi công giọng Piper VPBank (MIT) và hai mô hình đã tạo dữ liệu học của nó: OmniVoice, VoxCPM2 (Apache-2.0)', () => {
+    expect(credits.map((c) => c.license)).toEqual(['MIT', 'Apache-2.0', 'Apache-2.0']);
+    expect(credits[0]?.author).toContain('VPBank');
+    expect(credits[0]?.source).toBe('huggingface.co/CakeByVPBank/piper-pgl-v4-vi_VN-version39_epoch39');
+    expect(credits[1]?.author).toContain('OmniVoice');
+    expect(credits[2]?.author).toContain('VoxCPM2');
     expect(credits.every((c) => c.source !== '' && c.licenseUrl.startsWith('https://'))).toBe(true);
   });
 
-  test('kiểu trẻ em: ghi rõ đã nâng cao độ (CC BY yêu cầu ghi thay đổi)', () => {
+  test('kiểu trẻ em: ghi rõ đã nâng cao độ (ghi rõ thay đổi so với bản gốc)', () => {
     const child = voiceCredits(vi, 'child');
-    expect(child[2]?.author).toContain('nâng cao độ thành kiểu trẻ em');
-    expect(credits[2]?.author).not.toContain('trẻ em');
+    expect(child[0]?.author).toContain('nâng cao độ thành kiểu trẻ em');
+    expect(credits[0]?.author).not.toContain('trẻ em');
   });
 
   test('thêm vào sau ghi công ảnh có sẵn, đổi tiêu đề, kéo dài thời gian theo số trang', () => {
