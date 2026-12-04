@@ -2847,7 +2847,8 @@
         "score": "Điểm của máy",
         "look": "Máy nhìn nhầm ở đâu?",
         "trick": "Thử đánh lừa máy",
-        "cta": "Tự thử nhé"
+        "cta": "Tự thử nhé",
+        "use": "Thử với dữ liệu mới"
       },
       "hook": "Máy tính có tự phân biệt được {{classes}} không? Cùng xem nhé.",
       "learn": "Các bạn cho máy học {{train}} ảnh, rồi giữ lại {{test}} ảnh để kiểm tra.",
@@ -2860,7 +2861,17 @@
       "mistake": "Ảnh {{actual}} này bị máy đoán nhầm là {{predicted}}.",
       "trick": "Cho xem một ảnh toàn màu xám, máy vẫn đoán là {{predicted}}.",
       "trickWhy": "Vì máy chỉ biết chọn trong những gì nó đã học.",
-      "cta": "Các bạn đoán máy còn nhầm ở đâu nữa? Tự thử tại LUP Machine."
+      "cta": "Các bạn đoán máy còn nhầm ở đâu nữa? Tự thử tại LUP Machine.",
+      "hookRegression": "Máy tính có tự đoán được {{target}} không? Cùng xem nhé.",
+      "learn_tabular": "Các bạn cho máy học {{train}} dòng của bảng, rồi giữ lại {{test}} dòng để kiểm tra.",
+      "learnNoTest_tabular": "Các bạn cho máy học {{train}} dòng của bảng.",
+      "score_tabular": "Dòng đã học, máy đúng {{train}}. Dòng mới, máy chỉ đúng {{test}}.",
+      "scoreTrain_tabular": "Dòng đã học, máy đúng {{train}}.",
+      "scoreR2": "Trên dữ liệu mới, điểm {{rsq}} của máy là {{test}}. Càng gần 1 càng đoán sát.",
+      "scoreR2Train": "Trên dữ liệu đã học, điểm {{rsq}} của máy là {{train}}.",
+      "useRight": "Thử với một {{unit}} mới, máy đoán là {{predicted}}, đúng rồi.",
+      "useWrong": "Thử với một {{unit}} mới, máy đoán là {{predicted}}, nhưng thật ra là {{actual}}.",
+      "useValue": "Thử với một {{unit}} mới, máy đoán {{predicted}}, còn giá trị thật là {{actual}}."
     },
     "share": {
       "title": "Đăng lên mạng xã hội",
@@ -2885,7 +2896,10 @@
       "follow": "Theo dõi @lupmachine để xem thêm thí nghiệm AI.",
       "chaptersHeading": "Mốc thời gian (dán vào mô tả YouTube):",
       "chapterIntro": "Mở đầu",
-      "chapterEnd": "Tổng kết"
+      "chapterEnd": "Tổng kết",
+      "postTitleRegression": "{{name}}: máy tính có tự đoán được {{classes}} không?",
+      "postBody_tabular": "Video làm bằng LUP Machine: tự dạy máy học từ bảng số ngay trên trình duyệt, xem từng bước máy học.",
+      "changesVoice": "Thay đổi so với bản gốc: giọng máy là mô hình Piper đã lượng tử hóa (và nâng cao độ nếu dùng kiểu trẻ em)."
     },
     "canvas": {
       "brand": "Video bài giảng LUP Machine",
@@ -2956,7 +2970,12 @@
         "sure": "Chắc chắn {{value}}",
         "stillGuess": "Vẫn đoán {{value}}",
         "best": "Cao nhất {{value}}",
-        "images": "{{value}} ảnh"
+        "images": "{{value}} ảnh",
+        "r2": "R² {{value}}",
+        "images_tabular": "{{value}} dòng",
+        "images_text": "{{value}} câu",
+        "images_audio": "{{value}} đoạn",
+        "images_pose": "{{value}} tư thế"
       },
       "keyCardLabel": "Điều cần nhớ",
       "keyCards": {
@@ -2968,7 +2987,19 @@
       "coverBrand": "LUP Machine",
       "coverTagline": "Video bài giảng: dạy máy nhận biết ảnh",
       "coverMadeWith": "Thực hiện với LUP Machine · Học AI qua dự án thật",
-      "outroScan": "Quét mã để tự thử"
+      "outroScan": "Quét mã để tự thử",
+      "moreNumbers": "… và {{value}} số nữa",
+      "actualAxis": "{{name}} thật",
+      "predictedAxis": "Máy dự đoán",
+      "actualValue": "Thật",
+      "summaryLabel_tabular": "dòng Kiểm tra đoán đúng",
+      "summaryTrainLabel_tabular": "dòng Huấn luyện đoán đúng",
+      "summaryLabelR2": "trên tập Kiểm tra",
+      "summaryTrainLabelR2": "trên tập Huấn luyện",
+      "harder_tabular": "Thêm dòng mới, hoặc đổi các cột rồi so sánh điểm.",
+      "question_tabular": "Khi dùng thật, mô hình sẽ gặp những trường hợp nào nó chưa từng thấy?",
+      "unknownImage_tabular": "Trường hợp khác hẳn",
+      "coverTagline_tabular": "Video bài giảng: dạy máy học từ bảng số"
     },
     "panel": {
       "open": "Video bài giảng",
@@ -3000,7 +3031,8 @@
       "exportHidden": "Tab bị ẩn trong lúc ghi nên video sẽ đứng hình. Mở lại tab này rồi xuất lại.",
       "voicedNote": "Video có giọng đã thu ở {{done}}/{{total}} cảnh. Cảnh chưa thu chỉ có phụ đề.",
       "mixedNote": "Video có giọng đã thu ở {{recorded}} cảnh và giọng máy ở {{machine}} cảnh.",
-      "shortNote": "Bản ngắn: khổ dọc, Full HD, phụ đề chữ to sáng từng từ, vài khoảnh khắc đáng xem nhất của dự án."
+      "shortNote": "Bản ngắn: khổ dọc, Full HD, phụ đề chữ to sáng từng từ, vài khoảnh khắc đáng xem nhất của dự án.",
+      "privacyNote_tabular": "Video có tên dự án và dữ liệu thật của bảng. Hỏi ý kiến trước khi chia sẻ."
     },
     "options": {
       "format": "Định dạng",
@@ -3113,7 +3145,158 @@
       "new-image": "Cho máy xem ảnh mới thì sao ạ?",
       "odd-image": "Nếu ảnh chẳng giống loại nào thì máy làm sao ạ?",
       "limits": "Vậy máy có lúc nào sai không ạ?",
-      "summary": "Vậy tóm lại máy giỏi đến đâu ạ?"
+      "summary": "Vậy tóm lại máy giỏi đến đâu ạ?",
+      "sample": "Dữ liệu của dự án trông thế nào ạ?",
+      "vector": "Máy đọc dữ liệu bằng cách nào ạ?",
+      "trials": "Máy học xong thì giỏi chưa ạ?",
+      "importance": "Máy dựa vào điều gì để đoán ạ?",
+      "regression": "Máy đoán có sát không ạ?",
+      "prediction": "Cho máy xem dữ liệu mới thì sao ạ?"
+    },
+    "trial": {
+      "unit": "mẫu",
+      "unit_tabular": "dòng",
+      "unit_text": "câu",
+      "unit_audio": "đoạn âm thanh",
+      "unit_pose": "tư thế",
+      "titles": {
+        "cover": "Bìa",
+        "title": "Giới thiệu",
+        "data": "Máy học từ dữ liệu nào?",
+        "sample": "Một vài mẫu thật",
+        "sample_tabular": "Một vài dòng của bảng",
+        "quality": "Soát dữ liệu",
+        "vector": "Mẫu thành dãy số",
+        "vector_tabular": "Dòng thành dãy số",
+        "trials": "Huấn luyện",
+        "evaluation": "Chấm bài kiểm tra",
+        "regression": "Dự đoán so với thật",
+        "importance": "Máy dựa vào điều gì?",
+        "importance_tabular": "Cột quan trọng nhất",
+        "prediction": "Thử với mẫu mới",
+        "prediction_tabular": "Thử với dòng mới",
+        "limits": "Giới hạn",
+        "summary": "Tóm lại",
+        "outro": "Kết thúc",
+        "notes-1": "Ghi chép bước 1",
+        "notes-2": "Ghi chép bước 2",
+        "notes-3": "Ghi chép bước 3",
+        "notes-4": "Ghi chép bước 4",
+        "notes-5": "Ghi chép bước 5",
+        "notes-6": "Ghi chép bước 6"
+      },
+      "title": {
+        "intro": "Dự án {{name}} dạy máy phân biệt {{count}} lớp: {{classes}}.",
+        "intro_tabular": "Dự án {{name}} dạy máy đọc bảng số để phân biệt {{count}} lớp: {{classes}}.",
+        "introRegression": "Dự án {{name}} dạy máy đọc bảng số để dự đoán {{target}}.",
+        "goal": "Video này kể lại máy đã học từ chính dữ liệu của dự án như thế nào."
+      },
+      "data": {
+        "total": "Dự án có {{total}} {{unit}}: {{train}} {{unit}} để huấn luyện, {{test}} {{unit}} để kiểm tra.",
+        "perClass": "{{name}}: {{train}} {{unit}} huấn luyện, {{test}} {{unit}} kiểm tra.",
+        "noTest": "Chưa có {{unit}} kiểm tra nên chưa biết máy làm bài mới tốt đến đâu.",
+        "why": "Phần kiểm tra giống đề thi: máy không được xem trước khi học."
+      },
+      "sample": {
+        "lead": "Đây là vài mẫu thật của dự án.",
+        "lead_tabular": "Mỗi dòng là một mẫu. Máy được xem {{count}} cột: {{features}}.",
+        "target": "Mỗi mẫu đều có đáp án đúng để máy học theo.",
+        "target_tabular": "Cột {{target}} là đáp án máy cần học cách đoán."
+      },
+      "quality": {
+        "lead": "Trước khi học, trợ lý soát dữ liệu xem có vấn đề gì không.",
+        "allOk": "Trợ lý không thấy vấn đề nào.",
+        "problems": "Trợ lý thấy {{count}} điều cần để ý.",
+        "first": "{{text}}",
+        "none": "Không thấy vấn đề nào",
+        "hasTest": "Có {{unit}} để kiểm tra",
+        "noTest": "Chưa có {{unit}} để kiểm tra"
+      },
+      "vector": {
+        "lead": "Máy không hiểu {{unit}} như chúng ta: mỗi {{unit}} thành {{total}} con số.",
+        "lead_tabular": "Máy không đọc bảng như chúng ta: mỗi dòng thành {{total}} con số.",
+        "how": "Mẫu nào cũng được đo thành các con số theo cùng một thứ tự, nên máy so sánh được.",
+        "how_tabular": "Cột chữ thành các cột 0 và 1. Cột số được chuẩn hóa: trừ trung bình rồi chia độ lệch chuẩn."
+      },
+      "trials": {
+        "setup": "Ở lần huấn luyện thứ {{number}}, máy học bằng {{model}}.",
+        "detail": "Cài đặt: {{detail}}.",
+        "scores": "Máy đoán đúng {{train}} {{unit}} huấn luyện và {{test}} {{unit}} kiểm tra.",
+        "trainOnly": "Máy đoán đúng {{train}} {{unit}} huấn luyện.",
+        "scoresR2": "Điểm {{rsq}} là {{train}} trên phần huấn luyện và {{test}} trên phần kiểm tra.",
+        "trainOnlyR2": "Điểm {{rsq}} trên phần huấn luyện là {{train}}.",
+        "gap": "Hai điểm chênh nhau {{gap}} điểm: máy nhớ bài đã học tốt hơn là làm bài mới.",
+        "guess": "Trước khi chạy, dự đoán điểm kiểm tra là {{guess}}.",
+        "count": "Dự án đã huấn luyện {{count}} lần.",
+        "best": "Điểm kiểm tra cao nhất là {{best}}, ở lần thứ {{number}}.",
+        "bestR2": "Điểm {{rsq}} kiểm tra cao nhất là {{best}}, ở lần thứ {{number}}.",
+        "conclusion": "Kết luận ghi lại sau lần cuối: {{text}}"
+      },
+      "evaluation": {
+        "result": "Trên {{total}} {{unit}} kiểm tra, máy đoán đúng {{correct}}.",
+        "allCorrect": "Máy không nhầm {{unit}} nào. Cần tự hỏi phần kiểm tra đã đủ khó và đủ đa dạng chưa.",
+        "topConfusion": "Hay nhầm nhất: {{count}} trên {{support}} {{unit}} {{actual}} bị đoán là {{predicted}}.",
+        "weakestClass": "Lớp khó nhất là {{name}}: máy chỉ nhận ra {{percent}}, hay nhầm sang {{other}}.",
+        "confidentMistakes": "Có {{count}} {{unit}} máy đoán sai mà vẫn tin từ {{percent}} trở lên.",
+        "smallSet": "Chỉ có {{total}} {{unit}} kiểm tra nên sai thêm một {{unit}} làm điểm giảm {{step}} điểm."
+      },
+      "regression": {
+        "lead": "Mỗi chấm là một {{unit}} kiểm tra: ngang là {{target}} thật, dọc là máy dự đoán.",
+        "r2": "Điểm {{rsq}} trên phần kiểm tra là {{r2}}. Càng gần 1, máy đoán càng sát.",
+        "good": "Các chấm bám khá sát đường chéo: máy đã học được quy luật chính.",
+        "weak": "Các chấm còn tản xa đường chéo: máy mới học được một phần quy luật.",
+        "worse": "Điểm âm nghĩa là máy đoán còn kém hơn cách luôn đoán giá trị trung bình.",
+        "mae": "Trung bình mỗi lần máy đoán lệch {{mae}} so với {{target}} thật."
+      },
+      "importance": {
+        "top": "Máy dựa vào {{name}} nhiều nhất.",
+        "top_tabular": "Cột ảnh hưởng nhiều nhất đến kết quả là {{name}}.",
+        "next": "Tiếp theo là {{name}}.",
+        "howWeights": "Mỗi thanh dài theo độ lớn trọng số máy gán cho đặc trưng đó, sau khi đưa các cột về cùng thang đo.",
+        "howTree": "Mỗi thanh dài theo mức cây quyết định dùng cột đó để chia dữ liệu cho gọn hơn.",
+        "plain": "Thanh càng dài, điều đó càng ảnh hưởng nhiều tới câu trả lời của máy."
+      },
+      "prediction": {
+        "lead": "Bây giờ dùng mô hình với một {{unit}} nó chưa từng học: một {{unit}} {{actual}}.",
+        "right": "Máy đoán {{predicted}}, chắc chắn {{percent}}, đúng.",
+        "wrong": "Máy đoán {{predicted}}, chắc chắn {{percent}}, sai: đây là {{actual}}.",
+        "how": "Độ tin là xác suất của lớp máy chọn; xác suất các lớp cộng lại bằng 100%.",
+        "leadRegression": "Bây giờ dùng mô hình với một {{unit}} nó chưa từng học, để dự đoán {{target}}.",
+        "value": "Máy dự đoán {{predicted}}, còn {{target}} thật là {{actual}}."
+      },
+      "limits": {
+        "closedSet": "Mô hình chỉ biết {{count}} lớp này. Gặp mẫu khác hẳn, nó vẫn chọn một trong các lớp đó.",
+        "range": "Mô hình chỉ học từ các giá trị có trong bảng. Gặp trường hợp quá khác, nó vẫn đưa ra một con số.",
+        "cardLimitations": "Nhóm làm dự án ghi rằng mô hình dễ sai khi: {{text}}",
+        "cardMisuse": "Không nên dùng mô hình để: {{text}}",
+        "human": "Khi kết quả ảnh hưởng đến người khác, con người cần kiểm tra lại."
+      },
+      "summary": {
+        "result": "Tóm lại, mô hình đoán đúng {{test}} {{unit}} kiểm tra.",
+        "resultTrain": "Tóm lại, mô hình đoán đúng {{train}} {{unit}} huấn luyện. Cần thêm {{unit}} kiểm tra để biết nó làm bài mới ra sao.",
+        "resultR2": "Tóm lại, điểm {{rsq}} trên phần kiểm tra là {{test}}.",
+        "resultTrainR2": "Tóm lại, điểm {{rsq}} trên phần huấn luyện là {{train}}. Cần thêm dữ liệu kiểm tra để biết nó làm bài mới ra sao.",
+        "improve": "Muốn tốt hơn, thêm {{unit}} {{actual}} đa dạng hơn rồi xem máy còn nhầm sang {{predicted}} không.",
+        "harder": "Bước tiếp theo: thử thêm dữ liệu mới, khác với những gì máy đã học.",
+        "harder_tabular": "Bước tiếp theo: thêm dòng mới, hoặc bớt và thêm cột rồi so sánh điểm.",
+        "question": "Câu hỏi cho cả lớp: khi dùng thật, mô hình sẽ gặp những trường hợp nào nó chưa từng thấy?"
+      },
+      "notes": {
+        "lead": "Ghi chép của học sinh ở bước này: {{text}}"
+      },
+      "models": {
+        "logistic": "hồi quy logistic",
+        "tree": "cây quyết định",
+        "knn": "k láng giềng gần nhất",
+        "linear": "hồi quy tuyến tính",
+        "knn-regression": "k láng giềng gần nhất"
+      },
+      "settings": {
+        "c": "C = {{value}}",
+        "k": "k = {{value}}",
+        "maxDepth": "độ sâu tối đa {{value}}"
+      },
+      "rowCaption": "Dòng {{row}}"
     }
   },
   "stepIntro": {

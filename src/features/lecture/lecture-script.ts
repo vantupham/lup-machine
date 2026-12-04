@@ -34,6 +34,12 @@ export type SceneId =
   | 'new-image'
   | 'odd-image'
   | 'limits'
+  | 'sample'
+  | 'vector'
+  | 'trials'
+  | 'importance'
+  | 'regression'
+  | 'prediction'
   | 'notes-1'
   | 'notes-2'
   | 'notes-3'
@@ -81,6 +87,28 @@ export interface PixelPatch {
   readonly x: number;
   readonly y: number;
   readonly size: number;
+}
+
+/** Loại dự án huấn luyện tức thì (không phải ảnh): chọn câu chữ riêng trên hình (khóa i18n có hậu tố _<loại>). */
+export type LectureSubject = 'audio' | 'pose' | 'text' | 'tabular';
+
+/** Một mẫu thật ở cảnh Bước 1 của dự án không phải ảnh. */
+export type SampleShow =
+  /** Vài dòng đầu của bảng: tên cột (cột cuối là cột đáp án) và giá trị đã đổi thành chữ. */
+  { readonly type: 'table'; readonly columns: readonly string[]; readonly rows: readonly (readonly string[])[] };
+
+/** Một ô của dãy số biểu diễn một mẫu: tên, giá trị gốc (nếu có) và con số máy dùng. */
+export interface VectorCell {
+  readonly label: string;
+  readonly from: string | null;
+  readonly value: number;
+}
+
+/** Một lần huấn luyện trong nhật ký thí nghiệm (điểm có thể là độ chính xác hoặc R²). */
+export interface TrialBar {
+  readonly number: number;
+  readonly train: number | null;
+  readonly test: number | null;
 }
 
 /** Số liệu thật để dựng hình cho từng cảnh. */
@@ -178,12 +206,31 @@ export type SceneVisual =
     }
   /** Bước 6: ảnh lạ (toàn màu xám, không thuộc lớp nào) qua mô hình thật — máy vẫn chọn một lớp. */
   | { readonly kind: 'odd-image'; readonly classNames: readonly string[]; readonly gray: number; readonly probabilities: readonly number[] }
+  /** Bước 1 (không phải ảnh): vài mẫu thật của dự án. */
+  | { readonly kind: 'sample'; readonly show: SampleShow }
+  /** Bước 3 (không phải ảnh): một mẫu thành dãy số máy dùng (tối đa vài chục ô, phần còn lại ghi "…"). */
+  | { readonly kind: 'vector'; readonly caption: string; readonly cells: readonly VectorCell[]; readonly total: number }
+  /** Bước 4 (không phải ảnh): điểm Huấn luyện / Kiểm tra của từng lần chạy, lần cuối là mô hình đang giảng. */
+  | { readonly kind: 'trials'; readonly metric: 'accuracy' | 'r2'; readonly model: string; readonly runs: readonly TrialBar[] }
+  /** Bước 5: đặc trưng ảnh hưởng nhiều nhất đến kết quả (độ lớn, đã chuẩn hóa để so được với nhau). */
+  | { readonly kind: 'importance'; readonly items: readonly { readonly label: string; readonly value: number }[] }
+  /** Bước 5 (hồi quy): mỗi chấm là một mẫu Kiểm tra, ngang là giá trị thật, dọc là máy dự đoán. */
+  | { readonly kind: 'regression'; readonly target: string; readonly points: readonly { readonly actual: number; readonly predicted: number }[]; readonly r2: number | null }
+  /** Bước 6 (không phải ảnh): một mẫu Kiểm tra qua mô hình thật. */
+  | {
+      readonly kind: 'prediction';
+      readonly caption: string;
+      readonly fields: readonly { readonly label: string; readonly value: string }[];
+      readonly result:
+        | { readonly task: 'classification'; readonly classNames: readonly string[]; readonly actual: number; readonly probabilities: readonly number[] }
+        | { readonly task: 'regression'; readonly target: string; readonly actual: number; readonly predicted: number };
+    }
   /** Ghi chép của học sinh ở một bước (chỉ khi được phép đưa chữ học sinh viết vào video). */
   | { readonly kind: 'notes'; readonly step: LectureStep; readonly text: string }
   | {
       readonly kind: 'summary';
-      /** Điểm để tổng kết: ưu tiên Kiểm tra, không có ảnh Kiểm tra thì Huấn luyện. */
-      readonly score: { readonly split: 'test' | 'train'; readonly accuracy: number } | null;
+      /** Điểm để tổng kết: ưu tiên Kiểm tra, không có ảnh Kiểm tra thì Huấn luyện. `metric: 'r2'`: điểm là R² (hồi quy). */
+      readonly score: { readonly split: 'test' | 'train'; readonly accuracy: number; readonly metric?: 'r2' } | null;
       /** Cặp lớp hay nhầm nhất trên tập Kiểm tra (null: không nhầm hoặc chưa đánh giá). */
       readonly confusion: { readonly actual: string; readonly predicted: string } | null;
     }
@@ -210,6 +257,8 @@ export interface LectureScript {
   readonly level: LectureLevel;
   /** 'short': bản ngắn đăng mạng xã hội (phụ đề kiểu karaoke); mặc định là bài giảng đầy đủ. */
   readonly format?: 'full' | 'short';
+  /** Dự án không phải ảnh: loại dự án (mặc định là dự án ảnh). */
+  readonly subject?: LectureSubject;
   readonly scenes: readonly LectureScene[];
   /** Mọi ảnh thật mà các cảnh dùng (để tải, làm mờ mặt và ghi công). */
   readonly images: readonly LectureImageRef[];

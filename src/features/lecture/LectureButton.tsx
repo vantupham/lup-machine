@@ -1,24 +1,18 @@
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { Suspense, useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ClassRecord, SampleRecord } from '@/storage/db';
-import { useImageLabContext } from '@/features/studio/image/lab/ImageLabContext';
 import { Film } from '@/ui/icons';
 
-const LecturePanel = lazy(() => import('./LecturePanel').then((m) => ({ default: m.LecturePanel })));
-
 interface LectureButtonProps {
-  readonly projectId: string;
-  readonly projectName: string;
-  readonly classes: readonly ClassRecord[];
-  readonly samples: readonly SampleRecord[];
+  /** Đã huấn luyện ít nhất một lần: mới có gì để kể trong video. */
+  readonly hasRun: boolean;
+  /** Hộp thoại video (thường nạp lười); `onClose` giữ nguyên giữa các lần vẽ. */
+  readonly renderPanel: (onClose: () => void) => ReactNode;
 }
 
-/** Nút mở "Video bài giảng" ở đầu trang dự án ảnh: chỉ bật khi đã huấn luyện ít nhất một lần. */
-export function LectureButton({ projectId, projectName, classes, samples }: LectureButtonProps) {
+/** Nút mở "Video bài giảng" ở đầu trang dự án: chỉ bật khi đã huấn luyện ít nhất một lần. */
+export function LectureButton({ hasRun, renderPanel }: LectureButtonProps) {
   const { t } = useTranslation();
-  const lab = useImageLabContext();
   const [isOpen, setIsOpen] = useState(false);
-  const hasRun = lab.experiments.runs.length > 0;
   // Giữ nguyên hàm: Dialog chạy lại effect (trả focus) mỗi khi onClose đổi.
   const close = useCallback(() => setIsOpen(false), []);
   return (
@@ -38,11 +32,7 @@ export function LectureButton({ projectId, projectName, classes, samples }: Lect
           {t('lecture.panel.openHint')}
         </span>
       )}
-      {isOpen && (
-        <Suspense fallback={null}>
-          <LecturePanel projectId={projectId} projectName={projectName} classes={classes} samples={samples} onClose={close} />
-        </Suspense>
-      )}
+      {isOpen && <Suspense fallback={null}>{renderPanel(close)}</Suspense>}
     </>
   );
 }

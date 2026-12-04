@@ -249,8 +249,10 @@ function paintScore(ctx: CanvasRenderingContext2D, visual: SummaryVisual, area: 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   const top = area.y + Math.max(0, (area.h - big * 1.2 - fonts.small * 3) / 2);
-  ctx.fillText(formatPercent(env, visual.score.accuracy), area.x + area.w / 2, top);
-  const label = env.t(visual.score.split === 'test' ? `${K}.summaryLabel` : `${K}.summaryTrainLabel`);
+  const isR2 = visual.score.metric === 'r2';
+  ctx.fillText(isR2 ? `R² ${formatNumber(env, visual.score.accuracy, 2)}` : formatPercent(env, visual.score.accuracy), area.x + area.w / 2, top);
+  const labelKey = visual.score.split === 'test' ? `${K}.summaryLabel` : `${K}.summaryTrainLabel`;
+  const label = env.t(isR2 ? `${labelKey}R2` : labelKey);
   drawCentered(ctx, label, { ...area, y: top + big * 1.2, h: fonts.small * 3 }, fonts.small, 400, C.ink, top + big * 1.25);
 }
 

@@ -5,7 +5,7 @@ import type { LectureScene, LectureStep, NarrationLine, SceneId, SceneVisual } f
 import { THUMBS_PER_CLASS, type ImageLectureInput, type LectureRun, type LectureSampleImage } from './image-lecture-types';
 
 /** Bước của Studio mà mỗi cảnh giảng: video đi đúng thứ tự 1 Dữ liệu … 6 Sử dụng. */
-const STEP_OF: Readonly<Record<SceneId, LectureStep | null>> = {
+export const STEP_OF: Readonly<Record<SceneId, LectureStep | null>> = {
   cover: null,
   title: null,
   data: 1,
@@ -26,6 +26,12 @@ const STEP_OF: Readonly<Record<SceneId, LectureStep | null>> = {
   'new-image': 6,
   'odd-image': 6,
   limits: 6,
+  sample: 1,
+  vector: 3,
+  trials: 4,
+  importance: 5,
+  regression: 5,
+  prediction: 6,
   'notes-1': 1,
   'notes-2': 2,
   'notes-3': 3,

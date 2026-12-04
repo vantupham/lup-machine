@@ -2,14 +2,13 @@ import type { TFunction } from 'i18next';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toSrt, toVtt } from '@/core/lecture/subtitles';
-import type { ClassRecord, SampleRecord } from '@/storage/db';
 import { Dialog } from '@/ui/Dialog';
 import { downloadText } from '@/ui/download';
 import { Download } from '@/ui/icons';
 import type { AspectRatio, LectureLevel, LectureScript } from './lecture-script';
 import { LectureOptions } from './LectureOptions';
 import { LecturePreview } from './LecturePreview';
-import { useImageLecture } from './useImageLecture';
+import type { UseLectureSource } from './lecture-source';
 import { ExportControls } from './export/ExportControls';
 import { frameLayout, type Resolution } from './render/frame-layout';
 import { buildShortLecture } from './build-short-script';
@@ -25,8 +24,10 @@ import { VoiceScenes } from './voice/VoiceScenes';
 interface LecturePanelProps {
   readonly projectId: string;
   readonly projectName: string;
-  readonly classes: readonly ClassRecord[];
-  readonly samples: readonly SampleRecord[];
+  /** Tên các lớp (hồi quy: tên cột cần dự đoán) cho bài đăng gợi ý. */
+  readonly classNames: readonly string[];
+  /** Kịch bản dựng từ dữ liệu thật của loại dự án đang mở. */
+  readonly useLecture: UseLectureSource;
   readonly onClose: () => void;
 }
 
@@ -37,8 +38,8 @@ function voiceNote(t: TFunction, script: LectureScript, voiced: number, machine:
   return t('lecture.panel.voicedNote', { done: voiced, total: script.scenes.filter((s) => s.lines.length > 0).length });
 }
 
-/** Hộp thoại "Video bài giảng" của dự án ảnh: chọn khổ, mức chi tiết, xem trước, tải phụ đề. */
-export function LecturePanel({ projectId, projectName, classes, samples, onClose }: LecturePanelProps) {
+/** Hộp thoại "Video bài giảng" (mọi loại dự án): chọn khổ, mức chi tiết, xem trước, xuất video, tải phụ đề. */
+export function LecturePanel({ projectId, projectName, classNames, useLecture, onClose }: LecturePanelProps) {
   const { t, i18n } = useTranslation();
   const [aspect, setAspect] = useState<AspectRatio>('16:9');
   const [format, setFormat] = useState<'full' | 'short'>('full');
@@ -70,7 +71,7 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
   // Đổi ngôn ngữ sang tiếng Anh khi đang chọn giọng máy (chỉ đọc tiếng Việt): quay về giọng thu.
   const voiceMode: VoiceMode = chosenVoice === 'machine' && !canMachine ? 'recorded' : chosenVoice;
   // Bản ngắn dựng từ lời dễ hiểu (Khám phá), không đưa chữ học sinh viết lên mạng xã hội.
-  const lecture = useImageLecture(projectId, projectName, classes, samples, { level: isShort ? 'explore' : level, includeStudentWriting: isShort ? false : includeStudentWriting });
+  const lecture = useLecture({ level: isShort ? 'explore' : level, includeStudentWriting: isShort ? false : includeStudentWriting });
   const baseScript = useMemo(() => (isShort ? buildShortLecture(lecture.script, t, i18n.language) : lecture.script), [isShort, lecture.script, t, i18n.language]);
   const [machineStyle, setMachineStyle] = useState<VoiceStyle>('adult');
   const [machineVoice, setMachineVoice] = useState<MachineVoiceId>(DEFAULT_MACHINE_VOICE);
@@ -95,8 +96,7 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
     });
   const isChecklistDone = !isShort || CHECKLIST.every((item) => checked.has(item));
   /** Chờ ảnh thu nhỏ và soi kỹ xong để video xuất ra có đủ cảnh, đủ ảnh. */
-  const isReadyToExport =
-    isChecklistDone && lecture.imagesPhase !== 'loading' && lecture.camPhase !== 'loading' && lecture.deepStatus.phase !== 'running' && !voice.isPreparing && (voice.recorder.phase === 'idle' || voice.recorder.phase === 'error');
+  const isReadyToExport = isChecklistDone && !lecture.isBusy && !voice.isPreparing && (voice.recorder.phase === 'idle' || voice.recorder.phase === 'error');
 
   const download = (kind: 'srt' | 'vtt') => {
     if (!timeline) return;
@@ -134,10 +134,11 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
         />
 
         <div className="space-y-1 text-sm" aria-live="polite">
-          {lecture.deepStatus.phase === 'running' && <p>{t('lecture.panel.checking', { done: lecture.deepStatus.done, total: lecture.deepStatus.total })}</p>}
-          {lecture.deepError && <p className="text-danger">{t('lecture.panel.checkError', { message: lecture.deepError })}</p>}
-          {!lecture.hasEvaluation && <p className="text-muted">{t('lecture.panel.noEvaluation')}</p>}
-          {lecture.imagesFailed && <p className="text-muted">{t('lecture.panel.thumbsError')}</p>}
+          {lecture.notices.map((notice) => (
+            <p key={notice.text} className={notice.tone === 'danger' ? 'text-danger' : 'text-muted'}>
+              {notice.text}
+            </p>
+          ))}
           {voice.voicesError && <p className="text-danger">{t('lecture.voice.loadError', { message: voice.voicesError })}</p>}
           {voice.skippedVoices > 0 && <p className="text-danger">{t('lecture.voice.skipped', { count: voice.skippedVoices })}</p>}
         </div>
@@ -159,10 +160,10 @@ export function LecturePanel({ projectId, projectName, classes, samples, onClose
                 <Download /> {t('lecture.panel.downloadVtt')}
               </button>
             </div>
-            <p className="text-sm text-muted">{t('lecture.panel.privacyNote')}</p>
+            <p className="text-sm text-muted">{t('lecture.panel.privacyNote', script.subject ? { context: script.subject } : {})}</p>
             <ShareTools
               projectName={projectName}
-              classNames={classes.map((c) => c.name)}
+              classNames={classNames}
               script={script}
               timeline={timeline}
               env={env}

@@ -22,6 +22,7 @@ const LEXICON: ReadonlyMap<string, string> = new Map(Object.entries({
   imagenet: 'i mếch nét',
   jpeg: 'giây pếch',
   kb: 'ki lô bai',
+  logistic: 'lô gít tích',
   logit: 'lô git',
   logits: 'lô git',
   loss: 'lốt',

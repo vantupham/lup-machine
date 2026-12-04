@@ -66,10 +66,13 @@ export function ShareTools({ projectName, classNames, script, timeline, env, fil
       {showChecklist && (
         <fieldset className="space-y-1 rounded border border-rule p-3">
           <legend className="px-1 font-semibold">{t('lecture.share.checklistTitle')}</legend>
-          <label className="flex items-start gap-2 text-muted">
-            <input type="checkbox" checked disabled className="mt-1" />
-            {t('lecture.share.checkFaces')}
-          </label>
+          {/* Chỉ video có ảnh thật mới có khuôn mặt cần làm mờ. */}
+          {script.images.length > 0 && (
+            <label className="flex items-start gap-2 text-muted">
+              <input type="checkbox" checked disabled className="mt-1" />
+              {t('lecture.share.checkFaces')}
+            </label>
+          )}
           {CHECKLIST.map((item) => (
             <label key={item} className="flex items-start gap-2">
               <input type="checkbox" className="mt-1" checked={checked.has(item)} onChange={(e) => onCheck(item, e.target.checked)} />
