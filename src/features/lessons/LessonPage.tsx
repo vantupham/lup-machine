@@ -6,6 +6,7 @@ import { Quiz } from './Quiz';
 import { GraduationCap, Lightbulb, Printer } from '@/ui/icons';
 import { BackLink } from '@/ui/BackLink';
 import { PATHS, worksheetPath } from '@/app/paths';
+import { PageShareButton } from '@/app/share/ShareButton';
 
 export function LessonPage() {
   const { lessonId = '' } = useParams();
@@ -37,9 +38,12 @@ export function LessonPage() {
           {t('lessons.minutes', { minutes: lesson.minutes })}
         </p>
         <p className="text-lg text-muted">{lesson.summary}</p>
-        <Link to={worksheetPath(lesson.id)} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
-          <Printer /> {t('worksheet.link')}
-        </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link to={worksheetPath(lesson.id)} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+            <Printer /> {t('worksheet.link')}
+          </Link>
+          <PageShareButton />
+        </div>
       </header>
 
       <section aria-labelledby="goals-title" className="lab-card p-5">

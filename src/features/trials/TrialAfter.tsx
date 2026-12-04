@@ -8,6 +8,8 @@ import { TrendingDown, TrendingUp, TriangleAlert } from '@/ui/icons';
 import { useAutosave } from '@/ui/useAutosave';
 import { describeDelta, describeTrialChange, formatScore } from './trial-text';
 import type { TrialLog } from './useTrialLog';
+import { ResultCardActions } from '@/features/share/ResultCardActions';
+import { canMakeResultCard } from '@/features/share/result-card';
 
 interface TrialAfterProps {
   readonly log: TrialLog;
@@ -92,6 +94,11 @@ function TrialResult({ trial, previous, onSaveConclusion }: TrialResultProps) {
         />
       </label>
       <AutosaveStatus state={autosave.state} />
+      {canMakeResultCard({ testScore: trial.scores.test, testCount: trial.data.test }) && trial.scores.test !== null && (
+        <ResultCardActions
+          data={{ classNames: trial.data.classNames, metric: trial.metric, testScore: trial.scores.test, trainCount: trial.data.train, testCount: trial.data.test }}
+        />
+      )}
     </div>
   );
 }

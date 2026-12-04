@@ -4,6 +4,12 @@
 
 ## [Chưa phát hành]
 
+### Thêm (chia sẻ và khoe kết quả)
+
+- **Nút Chia sẻ** ở trang bài học, trang thuật toán, Thuật ngữ, Hỏi đáp: điện thoại mở bảng chia sẻ của máy (Zalo, Messenger…), máy tính có Sao chép link / Facebook / X. Link là địa chỉ trang tạo sẵn (có ảnh xem trước riêng). Không tải script của bên thứ ba.
+- **Thẻ kết quả** (PNG 1080×1080, vẽ ngay trên máy) ở bước Đánh giá của dự án ảnh và kết quả lần thử của dự án âm thanh, tư thế, văn bản, bảng số: tên các lớp, điểm trên tập Kiểm tra (làm tròn xuống, không bao giờ hiện 100% khi chưa đúng hết; R² với bài toán dự đoán số), số mẫu, mã QR, `@lupmachine`. **Không có tên dự án, ảnh hay dữ liệu của học sinh**; có lời nhắc kiểm tra tên lớp trước khi đăng. Điện thoại chia sẻ thẳng tệp ảnh, máy tính tải về.
+- **Chân trang**: "Theo dõi @lupmachine:" Facebook, TikTok, YouTube, Instagram, Threads, X.
+
 ### Thêm (video bài giảng lan tỏa về @lupmachine)
 
 - Cảnh kết của video có **mã QR** dẫn về trang chủ LUP Machine (link github.io dài, người xem khó gõ lại) kèm "Quét mã để tự thử · @lupmachine". Bản ngắn 9:16: phụ đề karaoke đọc lời mời, khung chỉ còn link + mã QR đặt giữa thanh trên cùng của TikTok/Reels và vùng phụ đề. Mã được giải lại bằng một bộ đọc QR độc lập (jsQR) ở cả 16:9, 9:16 và bản ngắn.
