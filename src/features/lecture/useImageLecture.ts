@@ -10,14 +10,10 @@ import { featureItems, imageLectureInput, isCurrentModelLatest, testEvaluation }
 import { useOddImage } from './useOddImage';
 import { useLectureCam } from './useLectureCam';
 import { summarizeFeatures } from '@/core/lecture/feature-summary';
-import type { LectureLevel } from './lecture-script';
+import type { LectureNotice, LectureOptions, LectureSource } from './lecture-source';
 import { LectureImagesCancelled, loadLectureImages } from './lecture-images.browser';
 import type { LectureImageAsset } from './render/paint-env';
 
-export interface LectureOptions {
-  readonly level: LectureLevel;
-  readonly includeStudentWriting: boolean;
-}
 
 type ImagesPhase = 'loading' | 'ready' | 'error';
 
@@ -55,13 +51,13 @@ function useLectureImages(samples: readonly SampleRecord[], ids: readonly string
   return { phase, images: isCurrent ? loaded.map : NO_IMAGES };
 }
 
-const NO_NOTES: readonly { readonly step: string; readonly text: string }[] = [];
+export const NO_NOTES: readonly { readonly step: string; readonly text: string }[] = [];
 
 /**
  * Ghi chép sổ tay của dự án (chỉ dùng khi được phép đưa chữ học sinh viết vào video).
  * Gắn với id dự án: đổi dự án thì không bao giờ dùng tạm ghi chép của dự án cũ.
  */
-function useNotes(projectId: string) {
+export function useNotes(projectId: string) {
   const repos = useRepositories();
   const [loaded, setLoaded] = useState<{ readonly projectId: string; readonly notes: typeof NO_NOTES } | null>(null);
   useEffect(() => {
@@ -77,7 +73,7 @@ function useNotes(projectId: string) {
   return loaded?.projectId === projectId ? loaded.notes : NO_NOTES;
 }
 
-function useModelCard(projectId: string): ModelCardFields | null {
+export function useModelCard(projectId: string): ModelCardFields | null {
   const repos = useRepositories();
   const [card, setCard] = useState<ModelCardFields | null>(null);
   useEffect(() => {
@@ -94,7 +90,7 @@ function useModelCard(projectId: string): ModelCardFields | null {
 }
 
 /** Dựng kịch bản bài giảng từ trạng thái thật của trang dự án ảnh (mô hình đang mở, nhật ký, soi kỹ). */
-export function useImageLecture(projectId: string, projectName: string, classes: readonly ClassRecord[], samples: readonly SampleRecord[], options: LectureOptions) {
+export function useImageLecture(projectId: string, projectName: string, classes: readonly ClassRecord[], samples: readonly SampleRecord[], options: LectureOptions): LectureSource {
   const { t, i18n } = useTranslation();
   const lab = useImageLabContext();
   const deep = useDeepChecks(classes, samples);
@@ -161,14 +157,18 @@ export function useImageLecture(projectId: string, projectName: string, classes:
   const imageIds = useMemo(() => script?.images.map((ref) => ref.id) ?? [], [script]);
   const images = useLectureImages(samples, imageIds);
 
+  const camPhase = cam.phase === 'loading' || odd.phase === 'loading' ? 'loading' : cam.phase;
+  const notices: LectureNotice[] = [
+    ...(deep.status.phase === 'running' ? [{ text: t('lecture.panel.checking', { done: deep.status.done, total: deep.status.total }), tone: 'muted' as const }] : []),
+    ...(deep.status.phase === 'error' ? [{ text: t('lecture.panel.checkError', { message: deep.status.message }), tone: 'danger' as const }] : []),
+    ...(input.evaluation === null ? [{ text: t('lecture.panel.noEvaluation'), tone: 'muted' as const }] : []),
+    ...(images.phase === 'error' ? [{ text: t('lecture.panel.thumbsError'), tone: 'muted' as const }] : []),
+  ];
   return {
     script,
-    hasEvaluation: input.evaluation !== null,
-    deepStatus: deep.status,
-    deepError: deep.status.phase === 'error' ? deep.status.message : null,
     images: images.images,
-    imagesFailed: images.phase === 'error',
     imagesPhase: images.phase,
-    camPhase: cam.phase === 'loading' || odd.phase === 'loading' ? 'loading' : cam.phase,
+    isBusy: images.phase === 'loading' || camPhase === 'loading' || deep.status.phase === 'running',
+    notices,
   };
 }

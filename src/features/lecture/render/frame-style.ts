@@ -87,7 +87,7 @@ export function ambientScale(progress: number): number {
 
 /** Con số chính của cảnh, hiện thành nhãn nổi ở thanh tiêu đề (khóa i18n và giá trị). */
 export interface Callout {
-  readonly key: 'testScore' | 'trainScore' | 'correct' | 'sure' | 'stillGuess' | 'best' | 'images';
+  readonly key: 'testScore' | 'trainScore' | 'correct' | 'sure' | 'stillGuess' | 'best' | 'images' | 'r2';
   readonly value: string;
 }
 
@@ -122,6 +122,18 @@ export function sceneCallout(visual: SceneVisual, language: string): Callout | n
     case 'experiments': {
       const scores = visual.runs.map((r) => r.testAccuracy).filter((a): a is number => a !== null && Number.isFinite(a));
       return scores.length > 1 ? { key: 'best', value: wholePercent(Math.max(...scores), language) } : null;
+    }
+    case 'trials': {
+      const last = visual.runs.at(-1);
+      if (!last || visual.metric !== 'accuracy') return null;
+      if (last.test !== null && Number.isFinite(last.test)) return { key: 'testScore', value: wholePercent(last.test, language) };
+      return last.train !== null && Number.isFinite(last.train) ? { key: 'trainScore', value: wholePercent(last.train, language) } : null;
+    }
+    case 'regression':
+      return visual.r2 !== null && Number.isFinite(visual.r2) ? { key: 'r2', value: visual.r2.toLocaleString(language, { maximumFractionDigits: 2 }) } : null;
+    case 'prediction': {
+      const { result } = visual;
+      return result.task === 'classification' && result.probabilities.length > 0 ? { key: 'sure', value: wholePercent(Math.max(...result.probabilities), language) } : null;
     }
     case 'new-image':
       return visual.probabilities.length > 0 ? { key: 'sure', value: wholePercent(Math.max(...visual.probabilities), language) } : null;

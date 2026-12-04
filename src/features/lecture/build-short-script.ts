@@ -23,9 +23,20 @@ function scene(from: LectureScene, title: string, lines: readonly NarrationLine[
   return { id: from.id, step: from.step, visual: from.visual, title, lines };
 }
 
+/** Dự án không phải ảnh: chọn câu riêng (hậu tố _<loại>) và tên gọi một mẫu ("dòng", "câu"…). */
+function subjectVars(full: LectureScript, t: TFunction): { readonly context?: string; readonly unit?: string } {
+  return full.subject ? { context: full.subject, unit: t('lecture.trial.unit', { context: full.subject }) } : {};
+}
+
+const isRegression = (full: LectureScript) => find(full, 'trials')?.visual.metric === 'r2';
+
 function hook(full: LectureScript, t: TFunction, f: LectureFormat): LectureScene | null {
   const title = find(full, 'title');
-  return title && scene(title.scene, t(`${K}.titles.hook`), [f.line(`${K}.hook`, { classes: f.list(title.visual.classNames) })]);
+  if (!title) return null;
+  const line = isRegression(full)
+    ? f.line(`${K}.hookRegression`, { target: title.visual.classNames[0] ?? '' })
+    : f.line(`${K}.hook`, { classes: f.list(title.visual.classNames) });
+  return scene(title.scene, t(`${K}.titles.hook`), [line]);
 }
 
 function learn(full: LectureScript, t: TFunction, f: LectureFormat): LectureScene | null {
@@ -33,7 +44,8 @@ function learn(full: LectureScript, t: TFunction, f: LectureFormat): LectureScen
   if (!data) return null;
   const train = data.visual.classes.reduce((s, c) => s + c.train, 0);
   const test = data.visual.classes.reduce((s, c) => s + c.test, 0);
-  const line = test > 0 ? f.line(`${K}.learn`, { train: f.count(train), test: f.count(test) }) : f.line(`${K}.learnNoTest`, { train: f.count(train) });
+  const vars = subjectVars(full, t);
+  const line = test > 0 ? f.line(`${K}.learn`, { ...vars, train: f.count(train), test: f.count(test) }) : f.line(`${K}.learnNoTest`, { ...vars, train: f.count(train) });
   return scene(data.scene, t(`${K}.titles.learn`), [line]);
 }
 
@@ -43,7 +55,41 @@ function pixels(full: LectureScript, t: TFunction, f: LectureFormat): LectureSce
   return grid && scene(grid.scene, t(`${K}.titles.pixels`), [f.line(`${K}.pixels`)]);
 }
 
+/** Điểm của dự án huấn luyện tức thì: lần chạy cuối trong nhật ký (độ chính xác hoặc R²). */
+function trialScore(full: LectureScript, t: TFunction, f: LectureFormat): LectureScene | null {
+  const trials = find(full, 'trials');
+  const last = trials?.visual.runs.at(-1);
+  if (!trials || !last || last.train === null) return null;
+  const vars = subjectVars(full, t);
+  let lines: (NarrationLine | false)[];
+  if (trials.visual.metric === 'r2') {
+    const rsq = f.term('R²', 'e rờ bình phương');
+    lines = [last.test === null ? f.line(`${K}.scoreR2Train`, { rsq, train: f.decimal(last.train, 2) }) : f.line(`${K}.scoreR2`, { rsq, test: f.decimal(last.test, 2) })];
+  } else {
+    lines =
+      last.test === null
+        ? [f.line(`${K}.scoreTrain`, { ...vars, train: f.percent(last.train) })]
+        : [f.line(`${K}.score`, { ...vars, train: f.percent(last.train), test: f.percent(last.test) }), last.train - last.test >= OVERFIT_GAP && f.line(`${K}.parrot`)];
+  }
+  return scene(trials.scene, t(`${K}.titles.score`), lines.filter((l): l is NarrationLine => Boolean(l)));
+}
+
+/** Thử với một mẫu mới (dự án không phải ảnh): máy đoán gì, đúng hay sai. */
+function tryNew(full: LectureScript, t: TFunction, f: LectureFormat): LectureScene | null {
+  const prediction = find(full, 'prediction');
+  if (!prediction) return null;
+  const vars = subjectVars(full, t);
+  const { result } = prediction.visual;
+  if (result.task === 'regression') {
+    return scene(prediction.scene, t(`${K}.titles.use`), [f.line(`${K}.useValue`, { ...vars, predicted: f.decimal(result.predicted, 2), actual: f.decimal(result.actual, 2) })]);
+  }
+  const best = result.probabilities.indexOf(Math.max(...result.probabilities));
+  const names = { ...vars, predicted: result.classNames[best] ?? '', actual: result.classNames[result.actual] ?? '' };
+  return scene(prediction.scene, t(`${K}.titles.use`), [f.line(best === result.actual ? `${K}.useRight` : `${K}.useWrong`, names)]);
+}
+
 function score(full: LectureScript, t: TFunction, f: LectureFormat): LectureScene | null {
+  if (full.subject) return trialScore(full, t, f);
   const training = find(full, 'training');
   const last = training?.visual.metrics.at(-1);
   if (!training || !last) return null;
@@ -91,7 +137,7 @@ function cover(full: LectureScript): LectureScene | null {
 export function buildShortLecture(full: LectureScript | null, t: TFunction, language: string): LectureScript | null {
   if (!full) return null;
   const f = lectureFormat(t, language, { plainSpeech: true });
-  const moments = [hook, learn, pixels, score, look, trick, callToAction]
+  const moments = [hook, learn, pixels, score, look, tryNew, trick, callToAction]
     .map((build) => build(full, t, f))
     .filter((s): s is LectureScene => s !== null);
   if (moments.length === 0) return null;

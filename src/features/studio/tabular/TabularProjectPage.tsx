@@ -39,6 +39,7 @@ import { StepDetails } from '../StepDetails';
 import { useTabularModel } from './useTabularModel';
 import { TabularQuickWorkspace } from './quick/TabularQuickWorkspace';
 import { TermText } from '@/ui/term/TermText';
+import { TabularLectureButton } from '@/features/lecture/trial/TabularLectureButton';
 
 /** Id tiêu đề 6 bước trên trang, cho thanh các bước. */
 const STEP_TARGETS = studioStepTargets('tab');
@@ -107,6 +108,9 @@ export function TabularProjectPage({ projectId }: { readonly projectId: string }
         <div className="flex flex-wrap gap-2">
           <ModelCardLink projectId={projectId} />
           <NotebookPrintLink projectId={projectId} />
+          {parsed && config && data && (
+            <TabularLectureButton projectId={projectId} projectName={state.project.name} table={parsed} config={config} data={data} model={model} issues={issues} />
+          )}
         </div>
         <p className="max-w-3xl text-muted"><TermText text={t('tabular.lead')} /></p>
         {saveError && <p role="alert" className="text-sm text-danger">{saveError}</p>}

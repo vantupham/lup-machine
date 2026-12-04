@@ -2847,7 +2847,8 @@
         "score": "Its score",
         "look": "Where did it look?",
         "trick": "Tricking it",
-        "cta": "Try it yourself"
+        "cta": "Try it yourself",
+        "use": "Trying new data"
       },
       "hook": "Can a computer learn to tell {{classes}} apart? Let’s see.",
       "learn": "We taught it with {{train}} pictures and kept {{test}} for a test.",
@@ -2860,7 +2861,17 @@
       "mistake": "This {{actual}} picture was mistaken for {{predicted}}.",
       "trick": "Show it a plain grey picture and it still says {{predicted}}.",
       "trickWhy": "It can only choose from what it has learned.",
-      "cta": "Where else do you think it goes wrong? Try it yourself at LUP Machine."
+      "cta": "Where else do you think it goes wrong? Try it yourself at LUP Machine.",
+      "hookRegression": "Can a computer learn to predict {{target}}? Let's see.",
+      "learn_tabular": "We taught it with {{train}} rows of a table and kept {{test}} rows for a test.",
+      "learnNoTest_tabular": "We taught it with {{train}} rows of a table.",
+      "score_tabular": "On rows it studied: {{train}} right. On new rows: only {{test}}.",
+      "scoreTrain_tabular": "On rows it studied: {{train}} right.",
+      "scoreR2": "On new data, its {{rsq}} score is {{test}}. The closer to 1, the better.",
+      "scoreR2Train": "On data it studied, its {{rsq}} score is {{train}}.",
+      "useRight": "With one of the new {{unit}}, it predicts {{predicted}}. Correct.",
+      "useWrong": "With one of the new {{unit}}, it predicts {{predicted}}, but it is really {{actual}}.",
+      "useValue": "With one of the new {{unit}}, it predicts {{predicted}}, and the real value is {{actual}}."
     },
     "share": {
       "title": "Posting on social media",
@@ -2885,7 +2896,10 @@
       "follow": "Follow @lupmachine for more AI experiments.",
       "chaptersHeading": "Chapters (paste into the YouTube description):",
       "chapterIntro": "Introduction",
-      "chapterEnd": "Summary"
+      "chapterEnd": "Summary",
+      "postTitleRegression": "{{name}}: can a computer learn to predict {{classes}}?",
+      "postBody_tabular": "Made with LUP Machine: teach a computer to learn from a table right in the browser and watch every step.",
+      "changesVoice": "Changes from the original: the machine voice is a quantised Piper model (pitched up when using the child style)."
     },
     "canvas": {
       "brand": "LUP Machine lecture video",
@@ -2956,7 +2970,12 @@
         "sure": "{{value}} sure",
         "stillGuess": "Still {{value}}",
         "best": "Best {{value}}",
-        "images": "{{value}} pictures"
+        "images": "{{value}} pictures",
+        "r2": "R² {{value}}",
+        "images_tabular": "{{value}} rows",
+        "images_text": "{{value}} sentences",
+        "images_audio": "{{value}} clips",
+        "images_pose": "{{value}} poses"
       },
       "keyCardLabel": "Remember",
       "keyCards": {
@@ -2968,7 +2987,19 @@
       "coverBrand": "LUP Machine",
       "coverTagline": "Lecture video: teaching a computer to recognise pictures",
       "coverMadeWith": "Made with LUP Machine · Learn AI through real projects",
-      "outroScan": "Scan to try it yourself"
+      "outroScan": "Scan to try it yourself",
+      "moreNumbers": "… and {{value}} more numbers",
+      "actualAxis": "Real {{name}}",
+      "predictedAxis": "Predicted",
+      "actualValue": "Real",
+      "summaryLabel_tabular": "of test rows correct",
+      "summaryTrainLabel_tabular": "of training rows correct",
+      "summaryLabelR2": "on the test set",
+      "summaryTrainLabelR2": "on the training set",
+      "harder_tabular": "Add new rows, or change the columns and compare scores.",
+      "question_tabular": "In real use, what cases will the model meet that it has never seen?",
+      "unknownImage_tabular": "A very different case",
+      "coverTagline_tabular": "Lecture video: teaching a computer from a table"
     },
     "panel": {
       "open": "Lecture video",
@@ -3000,7 +3031,8 @@
       "exportHidden": "The tab was hidden during recording, so the video would freeze. Return to this tab and export again.",
       "voicedNote": "The video uses recorded voice in {{done}}/{{total}} scenes. Other scenes have subtitles only.",
       "mixedNote": "The video uses recorded voice in {{recorded}} scenes and the computer voice in {{machine}} scenes.",
-      "shortNote": "Short: vertical, Full HD, big word-by-word captions, the most interesting moments of the project."
+      "shortNote": "Short: vertical, Full HD, big word-by-word captions, the most interesting moments of the project.",
+      "privacyNote_tabular": "The video shows the project name and real data from the table. Ask before sharing."
     },
     "options": {
       "format": "Format",
@@ -3113,7 +3145,158 @@
       "new-image": "What about a picture it has never seen?",
       "odd-image": "What if a picture is not like any kind?",
       "limits": "So can it be wrong sometimes?",
-      "summary": "So how good is it in the end?"
+      "summary": "So how good is it in the end?",
+      "sample": "What does the project data look like?",
+      "vector": "How does the computer read the data?",
+      "trials": "Is it good after training?",
+      "importance": "What does it look at to decide?",
+      "regression": "Are its predictions close?",
+      "prediction": "What happens with new data?"
+    },
+    "trial": {
+      "unit": "samples",
+      "unit_tabular": "rows",
+      "unit_text": "sentences",
+      "unit_audio": "clips",
+      "unit_pose": "poses",
+      "titles": {
+        "cover": "Cover",
+        "title": "Introduction",
+        "data": "What did it learn from?",
+        "sample": "A few real samples",
+        "sample_tabular": "A few rows of the table",
+        "quality": "Checking the data",
+        "vector": "A sample becomes numbers",
+        "vector_tabular": "A row becomes numbers",
+        "trials": "Training",
+        "evaluation": "Marking the test",
+        "regression": "Predicted versus actual",
+        "importance": "What does it rely on?",
+        "importance_tabular": "The most important columns",
+        "prediction": "Trying a new sample",
+        "prediction_tabular": "Trying a new row",
+        "limits": "Limits",
+        "summary": "In short",
+        "outro": "The end",
+        "notes-1": "Notes, step 1",
+        "notes-2": "Notes, step 2",
+        "notes-3": "Notes, step 3",
+        "notes-4": "Notes, step 4",
+        "notes-5": "Notes, step 5",
+        "notes-6": "Notes, step 6"
+      },
+      "title": {
+        "intro": "The project {{name}} teaches a computer to tell {{count}} classes apart: {{classes}}.",
+        "intro_tabular": "The project {{name}} teaches a computer to read a table and tell {{count}} classes apart: {{classes}}.",
+        "introRegression": "The project {{name}} teaches a computer to read a table and predict {{target}}.",
+        "goal": "This video shows how the computer learned from the project's own data."
+      },
+      "data": {
+        "total": "The project has {{total}} {{unit}}: {{train}} for training and {{test}} for testing.",
+        "perClass": "{{name}}: {{train}} for training, {{test}} for testing.",
+        "noTest": "There are no test {{unit}} yet, so we can't tell how well it handles new data.",
+        "why": "The test part is like an exam: the computer never sees it while learning."
+      },
+      "sample": {
+        "lead": "Here are a few real samples from the project.",
+        "lead_tabular": "Each row is one sample. The computer sees {{count}} columns: {{features}}.",
+        "target": "Every sample has a correct answer for the computer to learn from.",
+        "target_tabular": "The column {{target}} is the answer it must learn to predict."
+      },
+      "quality": {
+        "lead": "Before learning, the data assistant looks for problems.",
+        "allOk": "The assistant found no problems.",
+        "problems": "The assistant found {{count}} things to watch.",
+        "first": "{{text}}",
+        "none": "No problems found",
+        "hasTest": "There are {{unit}} for testing",
+        "noTest": "No {{unit}} for testing yet"
+      },
+      "vector": {
+        "lead": "The computer doesn't understand {{unit}} the way we do: each one becomes {{total}} numbers.",
+        "lead_tabular": "The computer doesn't read a table the way we do: each row becomes {{total}} numbers.",
+        "how": "Every sample is measured as numbers in the same order, so they can be compared.",
+        "how_tabular": "Text columns become 0/1 columns. Number columns are standardised: minus the mean, divided by the standard deviation."
+      },
+      "trials": {
+        "setup": "In training run {{number}}, the computer learned with {{model}}.",
+        "detail": "Settings: {{detail}}.",
+        "scores": "It got {{train}} of training {{unit}} and {{test}} of test {{unit}} right.",
+        "trainOnly": "It got {{train}} of training {{unit}} right.",
+        "scoresR2": "The {{rsq}} score is {{train}} on training data and {{test}} on test data.",
+        "trainOnlyR2": "The {{rsq}} score on training data is {{train}}.",
+        "gap": "The two scores differ by {{gap}} points: it remembers what it studied better than it handles new data.",
+        "guess": "Before the run, the guess for the test score was {{guess}}.",
+        "count": "The project was trained {{count}} times.",
+        "best": "The best test score was {{best}}, in run {{number}}.",
+        "bestR2": "The best test {{rsq}} was {{best}}, in run {{number}}.",
+        "conclusion": "Conclusion written after the last run: {{text}}"
+      },
+      "evaluation": {
+        "result": "Out of {{total}} test {{unit}}, it got {{correct}} right.",
+        "allCorrect": "It made no mistakes. Ask whether the test data is hard and varied enough.",
+        "topConfusion": "Most common mistake: {{count}} of {{support}} {{actual}} {{unit}} were predicted as {{predicted}}.",
+        "weakestClass": "The hardest class is {{name}}: it recognised only {{percent}}, often confusing it with {{other}}.",
+        "confidentMistakes": "{{count}} {{unit}} were wrong even though it was at least {{percent}} sure.",
+        "smallSet": "With only {{total}} test {{unit}}, one more mistake drops the score by {{step}} points."
+      },
+      "regression": {
+        "lead": "Each dot is one test {{unit}}: across is the real {{target}}, up is the prediction.",
+        "r2": "The test {{rsq}} score is {{r2}}. The closer to 1, the closer the predictions.",
+        "good": "The dots stay close to the diagonal: it learned the main pattern.",
+        "weak": "The dots are still far from the diagonal: it learned only part of the pattern.",
+        "worse": "A negative score means it does worse than always guessing the average.",
+        "mae": "On average each prediction is off by {{mae}} from the real {{target}}."
+      },
+      "importance": {
+        "top": "It relies on {{name}} the most.",
+        "top_tabular": "The column with the most influence on the result is {{name}}.",
+        "next": "Next comes {{name}}.",
+        "howWeights": "Each bar shows the size of the weight given to that feature, after putting columns on the same scale.",
+        "howTree": "Each bar shows how much the decision tree uses that column to split the data more cleanly.",
+        "plain": "The longer the bar, the more it affects the answer."
+      },
+      "prediction": {
+        "lead": "Now let's use the model on {{unit}} it never studied: a {{actual}} example.",
+        "right": "It predicts {{predicted}}, {{percent}} sure. Correct.",
+        "wrong": "It predicts {{predicted}}, {{percent}} sure. Wrong: this is {{actual}}.",
+        "how": "Confidence is the probability of the chosen class; all probabilities add up to 100%.",
+        "leadRegression": "Now let's use the model on data it never studied, to predict {{target}}.",
+        "value": "It predicts {{predicted}}, and the real {{target}} is {{actual}}."
+      },
+      "limits": {
+        "closedSet": "The model only knows these {{count}} classes. Faced with something completely different, it still picks one of them.",
+        "range": "The model only learned from the values in the table. Faced with a very different case, it still gives a number.",
+        "cardLimitations": "The project team noted that the model tends to fail when: {{text}}",
+        "cardMisuse": "The model should not be used to: {{text}}",
+        "human": "When results affect other people, a human should check them."
+      },
+      "summary": {
+        "result": "In short, the model got {{test}} of test {{unit}} right.",
+        "resultTrain": "In short, the model got {{train}} of training {{unit}} right. It needs test data to show how it handles new cases.",
+        "resultR2": "In short, the test {{rsq}} score is {{test}}.",
+        "resultTrainR2": "In short, the training {{rsq}} score is {{train}}. It needs test data to show how it handles new cases.",
+        "improve": "To do better, add more varied {{actual}} {{unit}} and check whether it still confuses them with {{predicted}}.",
+        "harder": "Next step: try new data that differs from what it learned.",
+        "harder_tabular": "Next step: add new rows, or remove and add columns and compare the scores.",
+        "question": "A question for the class: in real use, what cases will the model meet that it has never seen?"
+      },
+      "notes": {
+        "lead": "Student's notes for this step: {{text}}"
+      },
+      "models": {
+        "logistic": "logistic regression",
+        "tree": "a decision tree",
+        "knn": "k nearest neighbours",
+        "linear": "linear regression",
+        "knn-regression": "k nearest neighbours"
+      },
+      "settings": {
+        "c": "C = {{value}}",
+        "k": "k = {{value}}",
+        "maxDepth": "max depth {{value}}"
+      },
+      "rowCaption": "Row {{row}}"
     }
   },
   "stepIntro": {

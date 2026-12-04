@@ -11,6 +11,7 @@ import { paintNewImage, paintNotes, paintOddImage } from './paint-step6';
 import { paintEvaluation, paintExperiments, paintNetwork, paintTraining } from './paint-charts';
 import { paintCredits, paintPixels } from './paint-step1';
 import type { PaintEnv } from './paint-env';
+import { paintImportance, paintPrediction, paintRegression, paintSample, paintTrials, paintVector } from './paint-trial';
 import type { FrameSize, Rect } from './frame-layout';
 import { KARAOKE_SAFE_ZONE, karaokeAt } from './karaoke';
 import { ambientScale, calloutPop, sceneCallout, stepTheme, sweepAt, transitionFor, transitionMotion, type StepTheme } from './frame-style';
@@ -90,6 +91,18 @@ function paintVisual(ctx: Ctx, visual: SceneVisual, rect: Rect, progress: number
       return paintSummary(ctx, visual, rect, progress, env);
     case 'outro':
       return paintOutro(ctx, visual, rect, progress, env);
+    case 'sample':
+      return paintSample(ctx, visual, rect, progress, env);
+    case 'vector':
+      return paintVector(ctx, visual, rect, progress, env);
+    case 'trials':
+      return paintTrials(ctx, visual, rect, progress, env);
+    case 'importance':
+      return paintImportance(ctx, visual, rect, progress, env);
+    case 'regression':
+      return paintRegression(ctx, visual, rect, progress, env);
+    case 'prediction':
+      return paintPrediction(ctx, visual, rect, progress, env);
   }
 }
 
@@ -443,8 +456,19 @@ function paintScene(ctx: Ctx, scene: LectureScene, env: PaintEnv, theme: StepThe
   }
 }
 
+/**
+ * Dự án không phải ảnh: mọi chữ trên hình được tra trước theo khóa có hậu tố của loại dự án
+ * (ví dụ `lecture.canvas.summaryLabel_tabular` "dòng Kiểm tra đoán đúng"), không có thì dùng khóa chung.
+ */
+export function subjectEnv(env: PaintEnv, subject: LectureScript['subject']): PaintEnv {
+  if (!subject) return env;
+  const t = ((key: string, options?: Record<string, unknown>) => env.t(key, { context: subject, ...options })) as unknown as PaintEnv['t'];
+  return { ...env, t };
+}
+
 /** Vẽ một khung hình hoàn chỉnh: dùng chung cho xem trước và xuất video (xem sao, xuất vậy). */
-export function renderFrame(ctx: Ctx, input: FrameInput, env: PaintEnv): void {
+export function renderFrame(ctx: Ctx, input: FrameInput, baseEnv: PaintEnv): void {
+  const env = subjectEnv(baseEnv, input.script.subject);
   const { size } = env.layout;
   ctx.save();
   try {

@@ -32,10 +32,13 @@ export interface PostInput {
 export function buildPostText(t: TFunction, language: string, { projectName, classNames, script, timeline }: PostInput): string {
   const classes = new Intl.ListFormat(language, { type: 'conjunction' }).format(classNames);
   const credits = allCredits(script);
+  // Dự án không phải ảnh: câu giới thiệu riêng (hậu tố _<loại>); hồi quy hỏi "đoán được … không".
+  const context = script.subject;
+  const isRegression = script.scenes.some((s) => s.visual.kind === 'trials' && s.visual.metric === 'r2');
   const lines = [
-    t('lecture.share.postTitle', { name: projectName, classes }),
+    t(isRegression ? 'lecture.share.postTitleRegression' : 'lecture.share.postTitle', { name: projectName, classes }),
     '',
-    t('lecture.share.postBody'),
+    t('lecture.share.postBody', context ? { context } : {}),
     t('lecture.share.postLink', { url: t('lecture.canvas.outroUrl') }),
     t('lecture.share.follow'),
     '',
@@ -50,7 +53,7 @@ export function buildPostText(t: TFunction, language: string, { projectName, cla
       lines.push(`- ${c.author} (${c.license}${link ? `, ${link}` : ''}): ${c.source}`);
     }
     // CC BY yêu cầu ghi rõ đã thay đổi gì so với tác phẩm gốc.
-    lines.push(t('lecture.share.changes'));
+    lines.push(t(script.images.length > 0 ? 'lecture.share.changes' : 'lecture.share.changesVoice'));
   }
   return `${lines.join('\n')}\n`;
 }
