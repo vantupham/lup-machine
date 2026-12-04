@@ -2879,7 +2879,11 @@
       "learn_audio": "We let it listen to {{train}} clips and kept {{test}} clips for a test.",
       "learnNoTest_audio": "We let it listen to {{train}} clips.",
       "score_audio": "On clips it heard: {{train}} right. On new clips: only {{test}}.",
-      "scoreTrain_audio": "On clips it heard: {{train}} right."
+      "scoreTrain_audio": "On clips it heard: {{train}} right.",
+      "learn_pose": "We showed it {{train}} poses and kept {{test}} poses for a test.",
+      "learnNoTest_pose": "We showed it {{train}} poses.",
+      "score_pose": "On poses it studied: {{train}} right. On new poses: only {{test}}.",
+      "scoreTrain_pose": "On poses it studied: {{train}} right."
     },
     "share": {
       "title": "Posting on social media",
@@ -2909,7 +2913,8 @@
       "postBody_tabular": "Made with LUP Machine: teach a computer to learn from a table right in the browser and watch every step.",
       "changesVoice": "Changes from the original: the machine voice is a quantised Piper model (pitched up when using the child style).",
       "postBody_text": "Made with LUP Machine: teach a computer to understand sentences right in the browser and watch every step.",
-      "postBody_audio": "Made with LUP Machine: teach a computer to recognise sounds right in the browser and watch every step."
+      "postBody_audio": "Made with LUP Machine: teach a computer to recognise sounds right in the browser and watch every step.",
+      "postBody_pose": "Made with LUP Machine: teach a computer to recognise poses right in the browser and watch every step."
     },
     "canvas": {
       "brand": "LUP Machine lecture video",
@@ -3021,7 +3026,13 @@
       "harder_audio": "Record sounds in other places and with other voices, then compare scores.",
       "question_audio": "In real use, what sounds will the model hear that it has never heard?",
       "unknownImage_audio": "A very different sound",
-      "coverTagline_audio": "Lecture video: teaching a computer to listen"
+      "coverTagline_audio": "Lecture video: teaching a computer to listen",
+      "summaryLabel_pose": "of test poses correct",
+      "summaryTrainLabel_pose": "of training poses correct",
+      "harder_pose": "Add poses from other people and angles, then compare scores.",
+      "question_pose": "In real use, what poses will the model meet that it has never seen?",
+      "unknownImage_pose": "A very different pose",
+      "coverTagline_pose": "Lecture video: teaching a computer to recognise poses"
     },
     "panel": {
       "open": "Lecture video",
@@ -3056,7 +3067,8 @@
       "shortNote": "Short: vertical, Full HD, big word-by-word captions, the most interesting moments of the project.",
       "privacyNote_tabular": "The video shows the project name and real data from the table. Ask before sharing.",
       "privacyNote_text": "The video shows the project name and real sentences from the project. Ask before sharing.",
-      "privacyNote_audio": "The video shows the project name and spectrograms of real clips (the original sound is not played). Ask before sharing."
+      "privacyNote_audio": "The video shows the project name and spectrograms of real clips (the original sound is not played). Ask before sharing.",
+      "privacyNote_pose": "The video shows the project name and skeletons of real poses (no photos). Ask before sharing."
     },
     "options": {
       "format": "Format",
@@ -3215,7 +3227,11 @@
         "sample_audio": "A few sound clips",
         "vector_audio": "A sound becomes numbers",
         "importance_audio": "The most important bands",
-        "prediction_audio": "Trying a new sound"
+        "prediction_audio": "Trying a new sound",
+        "sample_pose": "A few poses",
+        "vector_pose": "A pose becomes numbers",
+        "importance_pose": "The most important joints",
+        "prediction_pose": "Trying a new pose"
       },
       "title": {
         "intro": "The project {{name}} teaches a computer to tell {{count}} classes apart: {{classes}}.",
@@ -3223,7 +3239,8 @@
         "introRegression": "The project {{name}} teaches a computer to read a table and predict {{target}}.",
         "goal": "This video shows how the computer learned from the project's own data.",
         "intro_text": "The project {{name}} teaches a computer to read sentences and tell {{count}} classes apart: {{classes}}.",
-        "intro_audio": "The project {{name}} teaches a computer to listen and tell {{count}} sound classes apart: {{classes}}."
+        "intro_audio": "The project {{name}} teaches a computer to listen and tell {{count}} sound classes apart: {{classes}}.",
+        "intro_pose": "The project {{name}} teaches a computer to read skeletons and tell {{count}} poses apart: {{classes}}."
       },
       "data": {
         "total": "The project has {{total}} {{unit}}: {{train}} for training and {{test}} for testing.",
@@ -3239,7 +3256,9 @@
         "lead_text": "Here are a few real sentences from the project, coloured by their class.",
         "target_text": "Every sentence is labelled with its correct class for the computer to learn from.",
         "lead_audio": "Here are a few real clips drawn as spectrograms: across is time, up is pitch from low to high, and brighter means louder.",
-        "target_audio": "Every clip is labelled with its correct class for the computer to learn from."
+        "target_audio": "Every clip is labelled with its correct class for the computer to learn from.",
+        "lead_pose": "Here are a few real poses. The computer keeps no photos, only where the joints are.",
+        "target_pose": "Every pose is labelled with its correct class for the computer to learn from."
       },
       "quality": {
         "lead": "Before learning, the data assistant looks for problems.",
@@ -3260,7 +3279,10 @@
         "caption": "A sample of the class {{name}}",
         "caption_audio": "A sound clip of the class {{name}}",
         "lead_audio": "The computer doesn't hear the way we do: each one-second clip becomes {{total}} numbers.",
-        "how_audio": "It splits the sound into 40 frequency bands, low to high, and 4 time parts. Each number is how loud one band is, on average, in one part."
+        "how_audio": "It splits the sound into 40 frequency bands, low to high, and 4 time parts. Each number is how loud one band is, on average, in one part.",
+        "caption_pose": "A pose of the class {{name}}",
+        "lead_pose": "The computer doesn't see the way we do: each pose becomes {{total}} numbers, two for each joint.",
+        "how_pose": "Each joint has an across and a down position, measured from the middle of the hips (or the wrist), in units of body length (or palm length). So standing near or far from the camera gives the same numbers."
       },
       "trials": {
         "setup": "In training run {{number}}, the computer learned with {{model}}.",
@@ -3310,7 +3332,8 @@
         "leadRegression": "Now let's use the model on data it never studied, to predict {{target}}.",
         "value": "It predicts {{predicted}}, and the real {{target}} is {{actual}}.",
         "caption": "A sample it has never seen",
-        "caption_audio": "A clip it has never heard"
+        "caption_audio": "A clip it has never heard",
+        "caption_pose": "A pose it has never seen"
       },
       "limits": {
         "closedSet": "The model only knows these {{count}} classes. Faced with something completely different, it still picks one of them.",
@@ -3331,7 +3354,9 @@
         "harder_text": "Next step: write new sentences, long and short, phrased differently, and compare the scores.",
         "harder_audio": "Next step: record more sounds in noisier places and with other voices, then compare the scores.",
         "question_text": "A question for the class: in real use, what sentences will the model meet that it has never seen?",
-        "question_audio": "A question for the class: in real use, what sounds will the model hear that it has never heard?"
+        "question_audio": "A question for the class: in real use, what sounds will the model hear that it has never heard?",
+        "harder_pose": "Next step: add poses from other people and other angles, then compare the scores.",
+        "question_pose": "A question for the class: in real use, what poses will the model meet that it has never seen?"
       },
       "notes": {
         "lead": "Student's notes for this step: {{text}}"
@@ -3352,7 +3377,12 @@
       },
       "rowCaption": "Row {{row}}",
       "audioCell": "{{hz}} Hz, part {{part}}",
-      "audioBand": "the band around {{hz}} Hz"
+      "audioBand": "the band around {{hz}} Hz",
+      "poseCell": "{{joint}}, {{axis}}",
+      "poseAxis": {
+        "x": "across",
+        "y": "down"
+      }
     }
   },
   "stepIntro": {

@@ -110,7 +110,7 @@ function drawFigures(ctx: Ctx, show: Extract<SampleShow, { type: 'figures' }>, r
     ctx.textBaseline = 'top';
     ctx.fillText(fitOneLine(ctx, show.classNames[item.classIndex] ?? '', cardW - pad * 2), x + pad, y + pad * 1.2);
     const figureTop = y + pad * 2 + fonts.small * 1.2;
-    drawFigure(ctx, item.figure, { x: x + pad, y: figureTop, w: cardW - pad * 2, h: y + cardH - pad - figureTop }, color, ease(progress, 0.08 + i * 0.06, 0.3 + i * 0.06));
+    drawFigure(ctx, item.figure, { x: x + pad, y: figureTop, w: cardW - pad * 2, h: Math.max(0, y + cardH - pad - figureTop) }, color, ease(progress, 0.08 + i * 0.06, 0.3 + i * 0.06));
   });
   ctx.globalAlpha = 1;
 }
@@ -323,7 +323,7 @@ export const paintPrediction: Painter<'prediction'> = (ctx, visual, rect, progre
     // Mẫu vẽ được (âm thanh, tư thế): chú thích ở trên, hình chiếm phần còn lại của thẻ.
     ctx.fillText(fitOneLine(ctx, visual.caption, left.w - pad * 2), left.x + pad, left.y + pad);
     const figureTop = left.y + pad * 2.6;
-    drawFigure(ctx, visual.figure, { x: left.x + pad, y: figureTop, w: left.w - pad * 2, h: left.y + left.h - pad - figureTop }, C.primary, 1);
+    drawFigure(ctx, visual.figure, { x: left.x + pad, y: figureTop, w: left.w - pad * 2, h: Math.max(0, left.y + left.h - pad - figureTop) }, C.primary, 1);
   } else if (visual.fields.length === 0) {
     // Không có trường nào (câu văn): cả câu là mẫu, viết to và xuống dòng trong thẻ.
     let size = fonts.title;
