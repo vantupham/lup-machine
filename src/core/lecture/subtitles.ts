@@ -4,7 +4,7 @@
  */
 
 /**
- * Tốc độ đọc đo được với giọng Piper vais1000 (docs/ke-hoach/Video-bai-giang-spike.md); giọng mặc định hiện tại
+ * Tốc độ đọc đo được với giọng Piper vais1000 (khảo sát trước khi làm video bài giảng); giọng mặc định hiện tại
  * (VPBank, Ngọc Lan) đọc cùng đoạn mẫu gần như bằng (12,1 s so với 12,3 s). Chỉ dùng để ước lượng khi cảnh chưa có giọng.
  */
 export const SPEECH_SYLLABLES_PER_SECOND = 4.6;

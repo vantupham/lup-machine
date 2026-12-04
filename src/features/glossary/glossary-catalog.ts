@@ -50,7 +50,7 @@ export const TERM_ANCHORS: Readonly<Record<string, string>> = {
 
 const STUDIO: InternalLinkTarget = { kind: 'studio' };
 
-/** "Gặp ở đâu": trang có dùng thuật ngữ (theo bản nháp đã duyệt docs/ke-hoach/S6-thuat-ngu-hoi-dap.md). */
+/** "Gặp ở đâu": các trang có dùng thuật ngữ. */
 export const TERM_LINKS: Readonly<Record<string, readonly InternalLinkTarget[]>> = {
   vector: [{ kind: 'lesson', lessonId: 'day-may-phan-biet-hinh' }],
   feature: [{ kind: 'lesson', lessonId: 'day-may-phan-biet-hinh' }],
