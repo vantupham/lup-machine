@@ -53,6 +53,7 @@ export {
   Presentation,
   Printer,
   RotateCcw,
+  Share2,
   SkipForward,
   Smartphone,
   Square,

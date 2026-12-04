@@ -21,6 +21,8 @@ import { EVALUATE_PROGRAM, traceEvaluate } from '@/core/trace/evaluate-trace';
 import { colorFor } from './class-style';
 import { StepIntro } from '@/features/studio/StepIntro';
 import { TermText } from '@/ui/term/TermText';
+import { ResultCardActions } from '@/features/share/ResultCardActions';
+import { canMakeResultCard } from '@/features/share/result-card';
 
 /** Chênh lệch điểm Huấn luyện − Kiểm tra vượt ngưỡng này thì cảnh báo quá khớp. */
 export const OVERFIT_GAP = 0.15;
@@ -84,6 +86,17 @@ export function EvaluateSection({ classes, snapshot, samplesBySplit, predictions
           </div>
           {snapshot.test && snapshot.train.accuracy - snapshot.test.accuracy > OVERFIT_GAP && (
             <p role="alert" className="border-l-4 border-warning pl-3 text-sm"><TermText text={t('project.evaluate.overfit')} /></p>
+          )}
+          {snapshot.test && canMakeResultCard({ testScore: snapshot.test.accuracy, testCount: samplesBySplit.test.length }) && (
+            <ResultCardActions
+              data={{
+                classNames: classes.map((c) => c.name),
+                metric: 'accuracy',
+                testScore: snapshot.test.accuracy,
+                trainCount: samplesBySplit.train.length,
+                testCount: samplesBySplit.test.length,
+              }}
+            />
           )}
           <FindingsPanel classes={classes} split={split} samples={scoredSamples} predictions={predictions} onShowCell={showCell} onInspect={onInspect} />
           <ConfusionPanel

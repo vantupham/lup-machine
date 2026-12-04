@@ -444,7 +444,8 @@
       "installing": "Đang lưu sẵn ứng dụng và mô hình để dùng khi mất mạng…",
       "ready": "Đã lưu sẵn trên máy này, dùng được cả khi mất mạng.",
       "error": "Chưa lưu sẵn được để dùng khi mất mạng (ứng dụng vẫn chạy bình thường khi có mạng)"
-    }
+    },
+    "follow": "Theo dõi {{handle}}:"
   },
   "project": {
     "back": "Mô hình",
@@ -3567,5 +3568,29 @@
         "a": "Trên GitHub của dự án (vantupham/lupmachine), hoặc nhắn cho LUP Machine trên mạng xã hội: @lupmachine."
       }
     }
+  },
+  "share": {
+    "button": "Chia sẻ",
+    "copy": "Sao chép link",
+    "copied": "Đã sao chép link",
+    "copyError": "Không sao chép được, link: {{url}}",
+    "facebook": "Facebook",
+    "x": "X",
+    "menuLabel": "Chia sẻ trang này"
+  },
+  "resultCard": {
+    "title": "Khoe kết quả",
+    "download": "Tải thẻ kết quả (.png)",
+    "share": "Chia sẻ thẻ kết quả",
+    "privacy": "Thẻ không có ảnh hay dữ liệu của em, chỉ có tên các lớp và điểm. Kiểm tra tên lớp không có họ tên thật trước khi đăng.",
+    "kicker": "Kết quả thí nghiệm học máy",
+    "headline": "Mình đã dạy máy phân biệt {{classes}}",
+    "headlineRegression": "Mình đã dạy máy dự đoán một con số",
+    "more": "{{list}} và {{count}} lớp khác",
+    "accuracyLabel": "đoán đúng trên dữ liệu máy chưa từng thấy",
+    "r2Label": "R² trên dữ liệu máy chưa từng thấy",
+    "counts": "{{train}} mẫu Huấn luyện · {{test}} mẫu Kiểm tra",
+    "tryIt": "Tự thử tại LUP Machine",
+    "error": "Không tạo được thẻ: {{message}}"
   }
 }

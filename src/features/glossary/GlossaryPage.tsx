@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { InternalLink, internalLinkKey } from '@/app/InternalLink';
 import { GLOSSARY_GROUPS, TERM_ANCHORS, TERM_LINKS } from './glossary-catalog';
+import { PageShareButton } from '@/app/share/ShareButton';
 
 /** Cuộn tới neo (#…) khi mở trang từ liên kết có neo: React Router không tự làm việc này. */
 export function useScrollToHash(): void {
@@ -24,6 +25,7 @@ export function GlossaryPage() {
         <h1 className="font-display text-4xl font-bold">{t('glossaryPage.title')}</h1>
         <p className="text-lg text-muted">{t('glossaryPage.lead')}</p>
         <p className="text-sm text-muted">{t('glossaryPage.hint')}</p>
+        <PageShareButton />
       </header>
       {GLOSSARY_GROUPS.map((group) => (
         <section key={group.id} aria-labelledby={`nhom-${group.id}`} className="max-w-3xl space-y-4">
