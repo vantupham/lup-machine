@@ -11,3 +11,6 @@ test-results
 
 # Python
 __pycache__/
+
+# Cấu hình công cụ cá nhân
+.claude/
