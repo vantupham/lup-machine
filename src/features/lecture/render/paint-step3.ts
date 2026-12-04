@@ -10,7 +10,7 @@ const K = 'lecture.canvas';
  * Thang màu cho giá trị đặc trưng: tối (số nhỏ) → vàng sáng (số lớn). Căn bậc hai làm sáng phần số nhỏ
  * (đa số đặc trưng gần 0 sau ReLU) mà vẫn giữ đúng thứ tự: ô sáng hơn luôn là số lớn hơn.
  */
-function heat(t: number): string {
+export function heat(t: number): string {
   const x = Math.sqrt(Math.min(1, Math.max(0, t)));
   const lerp = (a: number, b: number) => Math.round(a + (b - a) * x);
   return `rgb(${lerp(27, 253)}, ${lerp(36, 230)}, ${lerp(51, 138)})`;

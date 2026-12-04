@@ -97,7 +97,16 @@ export type SampleShow =
   /** Vài dòng đầu của bảng: tên cột (cột cuối là cột đáp án) và giá trị đã đổi thành chữ. */
   | { readonly type: 'table'; readonly columns: readonly string[]; readonly rows: readonly (readonly string[])[] }
   /** Vài câu thật, mỗi câu kèm lớp của nó. */
-  | { readonly type: 'text'; readonly items: readonly { readonly classIndex: number; readonly text: string }[]; readonly classNames: readonly string[] };
+  | { readonly type: 'text'; readonly items: readonly { readonly classIndex: number; readonly text: string }[]; readonly classNames: readonly string[] }
+  /** Vài mẫu vẽ được (ảnh phổ âm thanh, khung xương), mỗi mẫu kèm lớp của nó. */
+  | { readonly type: 'figures'; readonly items: readonly { readonly classIndex: number; readonly figure: SampleFigure }[]; readonly classNames: readonly string[] };
+
+/** Một mẫu vẽ lại từ chính các con số máy dùng. */
+export type SampleFigure =
+  /** Ảnh phổ rút gọn: values[s * bands + m] = độ to (dB) của dải tần m trong đoạn thời gian s. */
+  | { readonly type: 'spectrogram'; readonly values: readonly number[]; readonly bands: number; readonly segments: number }
+  /** Khung xương đã chuẩn hóa (trục y hướng xuống như ảnh); khớp không thấy rõ là null. */
+  | { readonly type: 'skeleton'; readonly points: readonly ({ readonly x: number; readonly y: number } | null)[]; readonly edges: readonly (readonly [number, number])[] };
 
 /** Một ô của dãy số biểu diễn một mẫu: tên, giá trị gốc (nếu có) và con số máy dùng. */
 export interface VectorCell {
@@ -223,6 +232,8 @@ export type SceneVisual =
       readonly kind: 'prediction';
       readonly caption: string;
       readonly fields: readonly { readonly label: string; readonly value: string }[];
+      /** Mẫu vẽ được (âm thanh, tư thế): vẽ thay cho các trường. */
+      readonly figure?: SampleFigure;
       readonly result:
         | { readonly task: 'classification'; readonly classNames: readonly string[]; readonly actual: number; readonly probabilities: readonly number[] }
         | { readonly task: 'regression'; readonly target: string; readonly actual: number; readonly predicted: number };
