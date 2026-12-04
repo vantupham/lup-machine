@@ -37,6 +37,7 @@ import { findTextSample, type TextSampleId } from './text-samples';
 import { useTextModel } from './useTextModel';
 import { TextQuickWorkspace } from './quick/TextQuickWorkspace';
 import { TermText } from '@/ui/term/TermText';
+import { TextLectureButton } from '@/features/lecture/trial/TextLectureButton';
 
 /** Id tiêu đề 6 bước trên trang, cho thanh các bước. */
 const STEP_TARGETS = studioStepTargets('text');
@@ -103,6 +104,9 @@ export function TextProjectPage({ projectId }: { readonly projectId: string }) {
         <div className="flex flex-wrap gap-2">
           <ModelCardLink projectId={projectId} />
           <NotebookPrintLink projectId={projectId} />
+          {config && data && (
+            <TextLectureButton projectId={projectId} projectName={state.project.name} config={config} data={data} model={model} issues={issues} />
+          )}
         </div>
         <p className="max-w-3xl text-muted"><TermText text={t('text.lead')} /></p>
         {saveError && <p role="alert" className="text-sm text-danger">{saveError}</p>}

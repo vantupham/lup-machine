@@ -69,3 +69,40 @@ test('bảng số: video bài giảng sau khi huấn luyện, có cột quan tr�
   expect(srt.replace(/\s+/g, ' ')).toMatch(/\d+ dòng để huấn luyện/);
   expect(errors).toEqual([]);
 });
+
+test('văn bản: video bài giảng sau khi huấn luyện, có câu mẫu, túi từ và từ nghiêng về từng lớp; phụ đề nói "câu"', async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./studio');
+  await page.getByLabel('Tên dự án').fill('Căng tin video');
+  await page.getByRole('button', { name: 'Tạo dự án Văn bản mới', exact: true }).click();
+  await page.getByRole('button', { name: /Góp ý căng tin/ }).click();
+  await expect(page.getByTestId('text-size')).toHaveText('80 câu · 2 nhóm');
+  await expect(page.getByRole('button', { name: 'Video bài giảng' })).toBeDisabled();
+
+  await page.getByRole('button', { name: 'Huấn luyện', exact: true }).click();
+  await expect(page.getByTestId('tabular-confusion')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Video bài giảng' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Video bài giảng' });
+  await expect(dialog.getByRole('heading', { name: 'Một vài câu thật' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Câu thành dãy số' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Từ nghiêng về từng lớp' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Thử với câu mới' })).toBeVisible();
+  await expect(dialog.getByText(/^Ở lần huấn luyện thứ 1, máy học bằng Naive Bayes\.$/)).toBeVisible();
+  await expect(dialog.getByText('Video có tên dự án và các câu thật của dự án. Hỏi ý kiến trước khi chia sẻ.')).toBeVisible();
+
+  await dialog.getByRole('slider', { name: 'Vị trí trong video' }).fill('30');
+  expect(await canvasColors(page)).toBeGreaterThan(3);
+  await shootAll(page, 'lecture-text-16x9');
+  await dialog.locator('label', { has: page.getByRole('radio', { name: 'Dọc 9:16' }) }).click();
+  await expect(dialog.locator('canvas[data-aspect="9:16"]')).toHaveAttribute('height', '1280');
+  await shootAll(page, 'lecture-text-9x16');
+
+  const downloadPromise = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Tải phụ đề .srt' }).click();
+  const srt = Buffer.concat(await (await (await downloadPromise).createReadStream()).toArray()).toString('utf8');
+  expect(srt.replace(/\s+/g, ' ')).toMatch(/\d+ câu để huấn luyện/);
+  expect(errors).toEqual([]);
+});

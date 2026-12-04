@@ -2,8 +2,8 @@
  * Hình cho các cảnh của dự án không phải ảnh (âm thanh, tư thế, văn bản, bảng số):
  * mẫu thật, mẫu thành dãy số, điểm từng lần chạy, đặc trưng quan trọng, hồi quy, dự đoán một mẫu mới.
  */
-import { ease, fitOneLine, font, type Ctx } from './canvas-text';
-import { VIDEO_COLORS as C } from './palette';
+import { drawLines, ease, fitOneLine, font, wrapToWidth, type Ctx } from './canvas-text';
+import { classColor, VIDEO_COLORS as C } from './palette';
 import { formatNumber, formatPercent, type PaintEnv, type Painter } from './paint-env';
 import type { Rect } from './frame-layout';
 import { drawProbGroup } from './paint-step45';
@@ -55,11 +55,42 @@ function drawTable(ctx: Ctx, show: Extract<SampleShow, { type: 'table' }>, rect:
   ctx.textAlign = 'left';
 }
 
+/** Câu thật trong thẻ: vạch màu và tên lớp ở trên, câu (tối đa 2 dòng) bên dưới. */
+function drawSentences(ctx: Ctx, show: Extract<SampleShow, { type: 'text' }>, rect: Rect, progress: number, env: PaintEnv): void {
+  const { fonts } = env.layout;
+  const n = Math.max(1, show.items.length);
+  const gap = fonts.small * 0.6;
+  const cardH = Math.min((rect.h - gap * (n - 1)) / n, fonts.body * 4.2);
+  const top = rect.y + (rect.h - (cardH * n + gap * (n - 1))) / 2;
+  const pad = fonts.small * 0.8;
+  show.items.forEach((item, i) => {
+    ctx.globalAlpha = ease(progress, 0.04 + i * 0.06, 0.16 + i * 0.06);
+    const y = top + i * (cardH + gap);
+    ctx.fillStyle = C.surface;
+    ctx.fillRect(rect.x, y, rect.w, cardH);
+    ctx.fillStyle = classColor(item.classIndex);
+    ctx.fillRect(rect.x, y, Math.max(4, fonts.small * 0.3), cardH);
+    ctx.font = font(fonts.small, 700);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(fitOneLine(ctx, show.classNames[item.classIndex] ?? '', rect.w - pad * 2), rect.x + pad * 1.5, y + pad * 0.6);
+    const size = Math.max(10, Math.min(fonts.body, (cardH - fonts.small * 2) / 2.6));
+    ctx.font = font(size);
+    ctx.fillStyle = C.ink;
+    const lines = wrapToWidth(ctx, `“${item.text}”`, rect.w - pad * 3);
+    const shown = lines.length > 2 ? [lines[0] ?? '', fitOneLine(ctx, `${lines[1] ?? ''} …`, rect.w - pad * 3)] : lines;
+    drawLines(ctx, shown, rect.x + pad * 1.5, y + pad * 0.6 + fonts.small * 1.4, size * 1.25);
+  });
+  ctx.globalAlpha = 1;
+}
+
 /** Bước 1: vài mẫu thật của dự án. */
 export const paintSample: Painter<'sample'> = (ctx, visual, rect, progress, env) => {
   switch (visual.show.type) {
     case 'table':
       return drawTable(ctx, visual.show, rect, progress, env);
+    case 'text':
+      return drawSentences(ctx, visual.show, rect, progress, env);
   }
 };
 
@@ -255,7 +286,19 @@ export const paintPrediction: Painter<'prediction'> = (ctx, visual, rect, progre
   ctx.font = font(fonts.small, 700);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.fillText(fitOneLine(ctx, visual.caption, left.w - pad * 2), left.x + pad, left.y + pad);
+  if (visual.fields.length === 0) {
+    // Không có trường nào (câu văn): cả câu là mẫu, viết to và xuống dòng trong thẻ.
+    let size = fonts.title;
+    let lines: string[] = [];
+    for (; size > fonts.small; size -= 2) {
+      ctx.font = font(size, 600);
+      lines = wrapToWidth(ctx, `“${visual.caption}”`, left.w - pad * 2);
+      if (lines.length * size * 1.3 <= left.h - pad * 2) break;
+    }
+    drawLines(ctx, lines, left.x + pad, left.y + Math.max(pad, (left.h - lines.length * size * 1.3) / 2), size * 1.3);
+  } else {
+    ctx.fillText(fitOneLine(ctx, visual.caption, left.w - pad * 2), left.x + pad, left.y + pad);
+  }
   const top = left.y + pad * 2.8;
   const rowH = Math.min((left.y + left.h - pad - top) / Math.max(1, visual.fields.length), fonts.body * 1.8);
   const size = Math.max(10, Math.min(fonts.small, rowH * 0.7));

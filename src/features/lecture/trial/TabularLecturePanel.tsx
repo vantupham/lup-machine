@@ -6,7 +6,8 @@ import type { TabularIssue } from '@/core/tabular/quality';
 import type { TabularConfig } from '@/storage/schemas/tabular';
 import type { TabularModel } from '@/features/studio/tabular/useTabularModel';
 import { LecturePanel } from '../LecturePanel';
-import { NO_LECTURE_IMAGES, type LectureOptions, type LectureSource } from '../lecture-source';
+import type { LectureOptions, LectureSource } from '../lecture-source';
+import { trialLectureSource } from './trial-source';
 import { useModelCard, useNotes } from '../useImageLecture';
 import { buildTrialLecture } from './build-trial-script';
 import { tabularLectureInput } from './tabular-lecture-input';
@@ -34,14 +35,7 @@ function useTabularLecture({ projectId, projectName, table, config, data, model,
     const state = { projectName, table, config, data, current, evaluation, trials, problems, notes, modelCard };
     return buildTrialLecture(t, i18n.language, tabularLectureInput(t, i18n.language, state, { level, includeStudentWriting }));
   }, [t, i18n.language, projectName, table, config, data, current, evaluation, trials, problems, notes, modelCard, level, includeStudentWriting]);
-  const hasEvaluation = script?.scenes.some((s) => s.visual.kind === 'evaluation' || s.visual.kind === 'regression') ?? false;
-  return {
-    script,
-    images: NO_LECTURE_IMAGES,
-    imagesPhase: 'ready',
-    isBusy: false,
-    notices: hasEvaluation ? [] : [{ text: t('lecture.panel.noEvaluation'), tone: 'muted' }],
-  };
+  return trialLectureSource(t, script);
 }
 
 /** Hộp thoại video bài giảng của dự án bảng số. */

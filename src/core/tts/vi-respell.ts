@@ -7,7 +7,9 @@ import { parseSyllable } from './vi-syllable';
  */
 const LEXICON: ReadonlyMap<string, string> = new Map(Object.entries({
   ai: 'ây ai',
+  alpha: 'an pha',
   batch: 'bát',
+  bayes: 'bây',
   bit: 'bít',
   bits: 'bít',
   cam: 'cam',
@@ -31,6 +33,7 @@ const LEXICON: ReadonlyMap<string, string> = new Map(Object.entries({
   mobilenet: 'mô bai nét',
   mobilenetv2: 'mô bai nét vê hai',
   mp4: 'em pê bốn',
+  naive: 'nai ív',
   pca: 'pê xê a',
   pixel: 'pích xeo',
   pixels: 'pích xeo',

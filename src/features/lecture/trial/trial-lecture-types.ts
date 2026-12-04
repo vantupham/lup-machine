@@ -46,7 +46,7 @@ export interface TrialLectureInput {
   readonly sample: { readonly show: SampleShow; readonly features: readonly string[] } | null;
   readonly vector: { readonly caption: string; readonly cells: readonly VectorCell[]; readonly total: number } | null;
   /** Đặc trưng ảnh hưởng nhiều nhất; `method`: đọc từ trọng số (mô hình tuyến tính) hay từ cây quyết định. */
-  readonly importance: { readonly method: 'weights' | 'tree'; readonly items: readonly { readonly label: string; readonly value: number }[] } | null;
+  readonly importance: { readonly method: 'weights' | 'tree' | 'words'; readonly items: readonly { readonly label: string; readonly value: number }[] } | null;
   readonly prediction: Omit<Extract<SceneVisual, { kind: 'prediction' }>, 'kind'> | null;
   readonly notes: readonly { readonly step: string; readonly text: string }[];
   readonly modelCard: ModelCardFields | null;

@@ -2871,7 +2871,11 @@
       "scoreR2Train": "Trên dữ liệu đã học, điểm {{rsq}} của máy là {{train}}.",
       "useRight": "Thử với một {{unit}} mới, máy đoán là {{predicted}}, đúng rồi.",
       "useWrong": "Thử với một {{unit}} mới, máy đoán là {{predicted}}, nhưng thật ra là {{actual}}.",
-      "useValue": "Thử với một {{unit}} mới, máy đoán {{predicted}}, còn giá trị thật là {{actual}}."
+      "useValue": "Thử với một {{unit}} mới, máy đoán {{predicted}}, còn giá trị thật là {{actual}}.",
+      "learn_text": "Các bạn cho máy học {{train}} câu, rồi giữ lại {{test}} câu để kiểm tra.",
+      "learnNoTest_text": "Các bạn cho máy học {{train}} câu.",
+      "score_text": "Câu đã học, máy đúng {{train}}. Câu mới, máy chỉ đúng {{test}}.",
+      "scoreTrain_text": "Câu đã học, máy đúng {{train}}."
     },
     "share": {
       "title": "Đăng lên mạng xã hội",
@@ -2899,7 +2903,8 @@
       "chapterEnd": "Tổng kết",
       "postTitleRegression": "{{name}}: máy tính có tự đoán được {{classes}} không?",
       "postBody_tabular": "Video làm bằng LUP Machine: tự dạy máy học từ bảng số ngay trên trình duyệt, xem từng bước máy học.",
-      "changesVoice": "Thay đổi so với bản gốc: giọng máy là mô hình Piper đã lượng tử hóa (và nâng cao độ nếu dùng kiểu trẻ em)."
+      "changesVoice": "Thay đổi so với bản gốc: giọng máy là mô hình Piper đã lượng tử hóa (và nâng cao độ nếu dùng kiểu trẻ em).",
+      "postBody_text": "Video làm bằng LUP Machine: tự dạy máy hiểu câu chữ ngay trên trình duyệt, xem từng bước máy học."
     },
     "canvas": {
       "brand": "Video bài giảng LUP Machine",
@@ -2999,7 +3004,13 @@
       "harder_tabular": "Thêm dòng mới, hoặc đổi các cột rồi so sánh điểm.",
       "question_tabular": "Khi dùng thật, mô hình sẽ gặp những trường hợp nào nó chưa từng thấy?",
       "unknownImage_tabular": "Trường hợp khác hẳn",
-      "coverTagline_tabular": "Video bài giảng: dạy máy học từ bảng số"
+      "coverTagline_tabular": "Video bài giảng: dạy máy học từ bảng số",
+      "summaryLabel_text": "câu Kiểm tra đoán đúng",
+      "summaryTrainLabel_text": "câu Huấn luyện đoán đúng",
+      "harder_text": "Viết thêm câu với cách nói khác rồi so sánh điểm.",
+      "question_text": "Khi dùng thật, mô hình sẽ gặp những câu nào nó chưa từng thấy?",
+      "unknownImage_text": "Câu nói khác hẳn",
+      "coverTagline_text": "Video bài giảng: dạy máy hiểu câu chữ"
     },
     "panel": {
       "open": "Video bài giảng",
@@ -3032,7 +3043,8 @@
       "voicedNote": "Video có giọng đã thu ở {{done}}/{{total}} cảnh. Cảnh chưa thu chỉ có phụ đề.",
       "mixedNote": "Video có giọng đã thu ở {{recorded}} cảnh và giọng máy ở {{machine}} cảnh.",
       "shortNote": "Bản ngắn: khổ dọc, Full HD, phụ đề chữ to sáng từng từ, vài khoảnh khắc đáng xem nhất của dự án.",
-      "privacyNote_tabular": "Video có tên dự án và dữ liệu thật của bảng. Hỏi ý kiến trước khi chia sẻ."
+      "privacyNote_tabular": "Video có tên dự án và dữ liệu thật của bảng. Hỏi ý kiến trước khi chia sẻ.",
+      "privacyNote_text": "Video có tên dự án và các câu thật của dự án. Hỏi ý kiến trước khi chia sẻ."
     },
     "options": {
       "format": "Định dạng",
@@ -3183,13 +3195,18 @@
         "notes-3": "Ghi chép bước 3",
         "notes-4": "Ghi chép bước 4",
         "notes-5": "Ghi chép bước 5",
-        "notes-6": "Ghi chép bước 6"
+        "notes-6": "Ghi chép bước 6",
+        "sample_text": "Một vài câu thật",
+        "vector_text": "Câu thành dãy số",
+        "importance_text": "Từ nghiêng về từng lớp",
+        "prediction_text": "Thử với câu mới"
       },
       "title": {
         "intro": "Dự án {{name}} dạy máy phân biệt {{count}} lớp: {{classes}}.",
         "intro_tabular": "Dự án {{name}} dạy máy đọc bảng số để phân biệt {{count}} lớp: {{classes}}.",
         "introRegression": "Dự án {{name}} dạy máy đọc bảng số để dự đoán {{target}}.",
-        "goal": "Video này kể lại máy đã học từ chính dữ liệu của dự án như thế nào."
+        "goal": "Video này kể lại máy đã học từ chính dữ liệu của dự án như thế nào.",
+        "intro_text": "Dự án {{name}} dạy máy đọc câu để phân biệt {{count}} lớp: {{classes}}."
       },
       "data": {
         "total": "Dự án có {{total}} {{unit}}: {{train}} {{unit}} để huấn luyện, {{test}} {{unit}} để kiểm tra.",
@@ -3201,7 +3218,9 @@
         "lead": "Đây là vài mẫu thật của dự án.",
         "lead_tabular": "Mỗi dòng là một mẫu. Máy được xem {{count}} cột: {{features}}.",
         "target": "Mỗi mẫu đều có đáp án đúng để máy học theo.",
-        "target_tabular": "Cột {{target}} là đáp án máy cần học cách đoán."
+        "target_tabular": "Cột {{target}} là đáp án máy cần học cách đoán.",
+        "lead_text": "Đây là vài câu thật của dự án, mỗi câu có màu theo lớp của nó.",
+        "target_text": "Mỗi câu đã được gắn lớp đúng để máy học theo."
       },
       "quality": {
         "lead": "Trước khi học, trợ lý soát dữ liệu xem có vấn đề gì không.",
@@ -3216,7 +3235,9 @@
         "lead": "Máy không hiểu {{unit}} như chúng ta: mỗi {{unit}} thành {{total}} con số.",
         "lead_tabular": "Máy không đọc bảng như chúng ta: mỗi dòng thành {{total}} con số.",
         "how": "Mẫu nào cũng được đo thành các con số theo cùng một thứ tự, nên máy so sánh được.",
-        "how_tabular": "Cột chữ thành các cột 0 và 1. Cột số được chuẩn hóa: trừ trung bình rồi chia độ lệch chuẩn."
+        "how_tabular": "Cột chữ thành các cột 0 và 1. Cột số được chuẩn hóa: trừ trung bình rồi chia độ lệch chuẩn.",
+        "lead_text": "Máy không đọc câu như chúng ta: nó đếm từng từ, nên mỗi câu thành {{total}} con số.",
+        "how_text": "Đây là cách túi từ: chỉ đếm số lần mỗi từ xuất hiện, không quan tâm thứ tự các từ."
       },
       "trials": {
         "setup": "Ở lần huấn luyện thứ {{number}}, máy học bằng {{model}}.",
@@ -3254,7 +3275,9 @@
         "next": "Tiếp theo là {{name}}.",
         "howWeights": "Mỗi thanh dài theo độ lớn trọng số máy gán cho đặc trưng đó, sau khi đưa các cột về cùng thang đo.",
         "howTree": "Mỗi thanh dài theo mức cây quyết định dùng cột đó để chia dữ liệu cho gọn hơn.",
-        "plain": "Thanh càng dài, điều đó càng ảnh hưởng nhiều tới câu trả lời của máy."
+        "plain": "Thanh càng dài, điều đó càng ảnh hưởng nhiều tới câu trả lời của máy.",
+        "top_text": "Từ nghiêng rõ nhất là {{name}}.",
+        "howWords": "Mỗi thanh dài theo mức từ đó kéo câu về phía một lớp, so với các lớp còn lại."
       },
       "prediction": {
         "lead": "Bây giờ dùng mô hình với một {{unit}} nó chưa từng học: một {{unit}} {{actual}}.",
@@ -3279,7 +3302,8 @@
         "improve": "Muốn tốt hơn, thêm {{unit}} {{actual}} đa dạng hơn rồi xem máy còn nhầm sang {{predicted}} không.",
         "harder": "Bước tiếp theo: thử thêm dữ liệu mới, khác với những gì máy đã học.",
         "harder_tabular": "Bước tiếp theo: thêm dòng mới, hoặc bớt và thêm cột rồi so sánh điểm.",
-        "question": "Câu hỏi cho cả lớp: khi dùng thật, mô hình sẽ gặp những trường hợp nào nó chưa từng thấy?"
+        "question": "Câu hỏi cho cả lớp: khi dùng thật, mô hình sẽ gặp những trường hợp nào nó chưa từng thấy?",
+        "harder_text": "Bước tiếp theo: viết thêm câu mới, câu dài, câu ngắn, cách nói khác, rồi so sánh điểm."
       },
       "notes": {
         "lead": "Ghi chép của học sinh ở bước này: {{text}}"
@@ -3289,12 +3313,14 @@
         "tree": "cây quyết định",
         "knn": "k láng giềng gần nhất",
         "linear": "hồi quy tuyến tính",
-        "knn-regression": "k láng giềng gần nhất"
+        "knn-regression": "k láng giềng gần nhất",
+        "naive-bayes": "Naive Bayes"
       },
       "settings": {
         "c": "C = {{value}}",
         "k": "k = {{value}}",
-        "maxDepth": "độ sâu tối đa {{value}}"
+        "maxDepth": "độ sâu tối đa {{value}}",
+        "alpha": "alpha = {{value}}"
       },
       "rowCaption": "Dòng {{row}}"
     }
